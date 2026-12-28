@@ -21,6 +21,15 @@ const rootVariables = declarationsFor(':root')
 const darkVariables = new Map([...rootVariables, ...declarationsFor('[data-theme="dark"]')])
 const warmVariables = new Map([...rootVariables, ...declarationsFor('[data-tint="warm"]')])
 
+test('exports the mono stack and Korean font through CSS, TypeScript, and Tailwind', () => {
+  assert.equal(rootVariables.get('--font-family-mono'), 'JetBrains Mono, Orbit, ui-monospace, monospace')
+  assert.equal(rootVariables.get('--font-family-mono-ko'), 'Orbit')
+  assert.equal(tokens.font.family.mono, 'var(--font-family-mono)')
+  assert.equal(tokens.font.family.monoKo, 'var(--font-family-mono-ko)')
+  assert.equal(tailwindPreset.theme.extend.fontFamily.mono, tokens.font.family.mono)
+  assert.equal(tailwindPreset.theme.extend.fontFamily['mono-ko'], tokens.font.family.monoKo)
+})
+
 test('exports motion uses as aliases for durations and easing curves', () => {
   for (const duration of [50, 100, 150, 200, 250, 300, 400, 500, 600]) {
     assert.equal(rootVariables.get(`--duration-${duration}`), `${duration}ms`)

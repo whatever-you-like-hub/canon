@@ -5,6 +5,8 @@ navigation: component
 
 사용자가 누르는 키를 표시합니다.
 
+웹 Kbd는 12px 크기와 Regular(400) 굵기를 사용하고 행간은 문장에서 상속합니다. 자세한 값은 [Typography](../foundations/typography.md)를 참고합니다.
+
 ## 선택
 
 ### 언제 쓰나
