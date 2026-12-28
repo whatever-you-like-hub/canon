@@ -9,7 +9,11 @@ navigationOrder: 2
 
 웹의 [Code](../components/code.md)와 [Kbd](../components/kbd.md)는 `--font-family-mono`를 사용합니다.
 이 스택은 영문과 숫자에 JetBrains Mono Regular, 한글에 Orbit Regular를 사용하고, 글리프를 찾지 못하면 시스템 모노스페이스 폰트를 사용합니다.
-Orbit은 `--font-family-mono-ko`로도 참조할 수 있습니다.
+JetBrains Mono가 없고 Orbit을 사용할 수 있으면 영문도 Orbit으로 표시됩니다.
+Figma Variables와 Dev Mode에서 `font/family/mono`는 `var(--font-family-mono)`에 대응합니다.
+`font/family/mono-ko`는 Orbit 단독 토큰인 `var(--font-family-mono-ko)`에 대응합니다.
+Figma의 `Mono/14`와 `Mono/14 Korean`은 14px 크기, 22px 행간, Regular 굵기로 고정합니다.
+웹의 Code와 Kbd는 부모의 글자 크기, 행간, 굵기를 상속합니다.
 웹 앱에서 두 폰트를 사용하려면 각각 굵기 400의 웹폰트를 로드하거나 기기에 설치합니다.
 
 ## 1. Text styles
@@ -50,56 +54,56 @@ Orbit은 `--font-family-mono-ko`로도 참조할 수 있습니다.
 
 ## 2. Naming and role rules
 
-1. **이름에는 `large`, `md` 같은 크기 단어 대신 실제 크기 숫자를 쓴다.**
-   - 이유: 크기 단어는 몇 px인지 스타일을 열어 봐야 안다.
-2. **굵기는 역할에 고정한다.** Display는 Bold, Heading은 SemiBold, Body는 Regular, Label은 Medium, Caption은 Regular다.
-   - 이유: 같은 역할의 굵기를 스타일마다 다시 판단하지 않게 한다.
-3. **강조는 Body와 Label에만 두고, 이름에 굵기 `SemiBold`를 그대로 쓴다.**
-   - 이유: 기본 스타일과 강조 스타일의 관계를 두 역할 안에서만 예측할 수 있게 한다.
-4. **10px, 11px, 12px는 Label과 Caption에서 쓴다.** Label은 배지, 태그, 탭에 쓴다.
-   - 이유: 작은 크기에서도 컨트롤용 글자와 보조 설명의 역할을 구분한다.
+1. **이름에는 `large`, `md` 같은 크기 단어 대신 실제 크기 숫자를 씁니다.**
+   - 이유: 크기 단어는 몇 px인지 스타일을 열어 봐야 알 수 있습니다.
+2. **굵기는 역할에 고정합니다.** Display는 Bold, Heading은 SemiBold, Body는 Regular, Label은 Medium, Caption은 Regular입니다.
+   - 이유: 같은 역할의 굵기를 스타일마다 다시 판단하지 않게 합니다.
+3. **강조는 Body와 Label에만 두고, 이름에 굵기 `SemiBold`를 그대로 씁니다.**
+   - 이유: 기본 스타일과 강조 스타일의 관계를 두 역할 안에서만 예측할 수 있게 합니다.
+4. **10px, 11px, 12px는 Label과 Caption에서 씁니다.** Label은 배지, 태그, 탭에 씁니다.
+   - 이유: 작은 크기에서도 컨트롤용 글자와 보조 설명의 역할을 구분합니다.
 
 ## 3. Line height rules
 
-1. **행간은 한글을 우선해 영문 기준보다 넉넉하게 잡는다.** Body는 1.54에서 1.63, Heading은 약 1.33, Display는 1.2~1.25이고, 20px 미만은 대체로 1.5 이상이다.
-   - 이유: 한글 가독성을 확보한다.
-2. **행간은 4px 단위를 기본으로 한다.** Body는 한글 가독성을 위해 14px 글자에 22px, 16px 글자에 26px를 쓴다. Label/15도 22px를 쓴다.
-   - 이유: 기본 단위를 유지하면서 필요한 크기에서 한글 행간을 확보한다.
-3. **Label의 행간은 고정값으로 둔다.**
-   - 이유: Label이 들어가는 컨트롤 높이가 흔들리지 않게 한다.
+1. **행간은 한글을 우선해 영문 기준보다 넉넉하게 잡습니다.** Body는 1.54에서 1.63, Heading은 약 1.33, Display는 1.2~1.25이고, 20px 미만은 대체로 1.5 이상입니다.
+   - 이유: 한글 가독성을 확보합니다.
+2. **행간은 4px 단위를 기본으로 합니다.** Body는 한글 가독성을 위해 14px 글자에 22px, 16px 글자에 26px를 씁니다. Label/15도 22px를 씁니다.
+   - 이유: 기본 단위를 유지하면서 필요한 크기에서 한글 행간을 확보합니다.
+3. **Label의 행간은 고정값으로 둡니다.**
+   - 이유: Label이 들어가는 컨트롤 높이가 흔들리지 않게 합니다.
 
 ## 4. Variable bindings
 
-모든 스타일의 크기, 행간, 굵기를 변수에 바인딩한다.
+모든 스타일의 크기, 행간, 굵기를 변수에 바인딩합니다.
 
 | 속성 | 변수 | 값 규칙 |
 | --- | --- | --- |
-| 크기 | `font/size/*` | px 크기를 그대로 쓴다. 예: `font/size/30`, `font/size/36` |
-| 행간 | `line-height/*` | px을 4로 나눈다. 소수점의 `.`은 `_`로 쓴다. 예: 18px은 `line-height/4_5`, 22px은 `line-height/5_5`, 26px은 `line-height/6_5`, 72px은 `line-height/18` |
+| 크기 | `font/size/*` | px 크기를 그대로 씁니다. 예: `font/size/30`, `font/size/36` |
+| 행간 | `line-height/*` | px을 4로 나눕니다. 소수점의 `.`은 `_`로 씁니다. 예: 18px은 `line-height/4_5`, 22px은 `line-height/5_5`, 26px은 `line-height/6_5`, 72px은 `line-height/18` |
 | 굵기 | `font/weight/*` | regular 400, medium 500, semibold 600, bold 700 |
 
-이번에 `font/size/30`, `font/size/36`과 행간 18px, 22px, 26px, 72px 변수를 추가했다.
+이번에 `font/size/30`, `font/size/36`과 행간 18px, 22px, 26px, 72px 변수를 추가했습니다.
 
-1. **크기, 행간, 굵기는 값을 직접 넣지 않고 해당 변수에 바인딩한다.**
-   - 이유: 텍스트 스타일과 변수의 값이 따로 어긋나지 않게 한다.
-2. **행간 변수 이름의 소수점은 `_`로 쓴다.**
-   - 이유: 변수 이름에는 `.`을 쓸 수 없다.
+1. **크기, 행간, 굵기는 값을 직접 넣지 않고 해당 변수에 바인딩합니다.**
+   - 이유: 텍스트 스타일과 변수의 값이 따로 어긋나지 않게 합니다.
+2. **행간 변수 이름의 소수점은 `_`로 씁니다.**
+   - 이유: 변수 이름에는 `.`을 쓸 수 없습니다.
 
 ## 5. How to change
 
-1. [tools/figma-plugins/type-styles/code.js](../tools/figma-plugins/type-styles/code.js)의 `SPEC`을 고친다.
-2. Pretendard Variable이 컴퓨터에 설치되어 있는지 확인한다.
-3. Figma 데스크톱에서 Canon 파일을 연다.
-4. 처음 한 번은 `Plugins > Development > Import plugin from manifest`로 플러그인을 가져온다.
-5. `Canon Type Styles`를 실행한다.
+1. [tools/figma-plugins/type-styles/code.js](../tools/figma-plugins/type-styles/code.js)의 `SPEC`을 고칩니다.
+2. Pretendard Variable이 컴퓨터에 설치되어 있는지 확인합니다.
+3. Figma 데스크톱에서 Canon 파일을 엽니다.
+4. 처음 한 번은 `Plugins > Development > Import plugin from manifest`로 플러그인을 가져옵니다.
+5. `Canon Type Styles`를 실행합니다.
 
-플러그인은 같은 이름의 스타일이 있으면 업데이트하고, 없으면 만든다. 없는 크기와 행간 변수도 추가한다.
+플러그인은 같은 이름의 스타일이 있으면 업데이트하고, 없으면 만듭니다. 없는 크기와 행간 변수도 추가합니다.
 
-1. **텍스트 스타일 작업은 Figma 데스크톱 플러그인으로 한다.**
-   - 이유: Figma MCP의 `use_figma`는 로컬 폰트를 읽지 못해 Pretendard Variable로 텍스트 스타일을 만들거나 교체할 수 없다.
-2. **플러그인을 실행하기 전에 Pretendard Variable을 설치한다.**
-   - 이유: 스타일을 만들 때 해당 로컬 폰트를 읽어야 한다.
+1. **텍스트 스타일 작업은 Figma 데스크톱 플러그인으로 합니다.**
+   - 이유: Figma MCP의 `use_figma`는 로컬 폰트를 읽지 못해 Pretendard Variable로 텍스트 스타일을 만들거나 교체할 수 없습니다.
+2. **플러그인을 실행하기 전에 Pretendard Variable을 설치합니다.**
+   - 이유: 스타일을 만들 때 해당 로컬 폰트를 읽어야 합니다.
 
 ## 6. History
 
-Chakra에서 온 옛 스타일 96개는 새 스타일로 교체한 뒤 삭제했다. 옛 이름은 `text-md/lineHeight-6/font-bold`처럼 크기, 행간, 굵기를 이어 붙인 형태였다.
+Chakra에서 온 옛 스타일 96개는 새 스타일로 교체한 뒤 삭제했습니다. 옛 이름은 `text-md/lineHeight-6/font-bold`처럼 크기, 행간, 굵기를 이어 붙인 형태였습니다.
