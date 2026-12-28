@@ -12,8 +12,10 @@ navigationOrder: 2
 JetBrains Mono가 없고 Orbit을 사용할 수 있으면 영문도 Orbit으로 표시됩니다.
 Figma Variables와 Dev Mode에서 `font/family/mono`는 `var(--font-family-mono)`에 대응합니다.
 `font/family/mono-ko`는 Orbit 단독 토큰인 `var(--font-family-mono-ko)`에 대응합니다.
-Figma의 `Mono/14`와 `Mono/14 Korean`은 14px 크기, 22px 행간, Regular 굵기로 고정합니다.
-웹의 Code와 Kbd는 부모의 글자 크기, 행간, 굵기를 상속합니다.
+Figma의 `Mono/12`와 `Mono/12 Korean`은 12px 크기, 22px 고정 행간, Regular(400) 굵기, 자간 0을 사용합니다.
+Figma의 Kbd는 `Mono/12`를 적용하고 웹 Kbd는 같은 값을 사용합니다.
+Figma의 Code는 텍스트 스타일을 적용하지 않고 14px 크기, 22px 행간, Regular 굵기를 사용합니다.
+웹 Code는 부모의 글자 크기, 행간, 굵기를 상속합니다.
 웹 앱에서 두 폰트를 사용하려면 각각 굵기 400의 웹폰트를 로드하거나 기기에 설치합니다.
 
 ## 1. Text styles

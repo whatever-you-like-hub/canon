@@ -5,6 +5,8 @@ navigation: component
 
 사용자가 누르는 키를 표시합니다.
 
+웹 Kbd는 Figma의 `Mono/12`에 맞춰 12px 크기, 22px 행간, Regular(400) 굵기, 자간 0을 사용합니다.
+
 ## 선택
 
 ### 언제 쓰나
