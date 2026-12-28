@@ -5,7 +5,12 @@ navigationOrder: 2
 ---
 # Typography
 
-폰트는 Pretendard Variable이다. 텍스트 스타일은 역할과 실제 글자 크기로 이름을 붙인 31개다.
+본문 폰트는 Pretendard Variable입니다. 텍스트 스타일은 역할과 실제 글자 크기로 이름을 붙인 31개입니다.
+
+웹의 [Code](../components/code.md)와 [Kbd](../components/kbd.md)는 `--font-family-mono`를 사용합니다.
+이 스택은 영문과 숫자에 JetBrains Mono Regular, 한글에 Orbit Regular를 사용하고, 글리프를 찾지 못하면 시스템 모노스페이스 폰트를 사용합니다.
+Orbit은 `--font-family-mono-ko`로도 참조할 수 있습니다.
+웹 앱에서 두 폰트를 사용하려면 각각 굵기 400의 웹폰트를 로드하거나 기기에 설치합니다.
 
 ## 1. Text styles
 

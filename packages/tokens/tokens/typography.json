@@ -6,7 +6,11 @@
         "$type": "fontFamily"
       },
       "mono": {
-        "$value": "JetBrains Mono, ui-monospace, monospace",
+        "$value": "JetBrains Mono, Orbit, ui-monospace, monospace",
+        "$type": "fontFamily"
+      },
+      "mono-ko": {
+        "$value": "Orbit",
         "$type": "fontFamily"
       }
     },

@@ -248,6 +248,7 @@ export const tokens = {
     family: {
       sans: cssVar('font-family-sans'),
       mono: cssVar('font-family-mono'),
+      monoKo: cssVar('font-family-mono-ko'),
     },
     size: {
       10: cssVar('font-size-10'),
