@@ -4,7 +4,7 @@
 **Generated:** 2026-11-22 · **Updated:** 2026-11-28
 
 ## Purpose
-`apps/`에는 배포하는 문서 사이트 `docs/`(`@canon/docs`)와 배포하지 않는 시안 도구 `drafts/`(`@canon/drafts`)가 있다. `symbol/`은 문서 사이트의 `/symbol/`로 배포하는 단일 HTML 페이지다. `apps/docs`는 Next.js App Router 정적 사이트로, 저장소 루트의 `DESIGN.md`와 `docs/**/*.md`(`docs/maintainers/` 제외)를 읽어 문서 web, 사이드바, 검색, 컴포넌트 playground를 만든다. 이 파일이 `apps/docs` 하위 트리 전체의 유일한 설명 문서다.
+`apps/`에는 배포하는 문서 사이트 `docs/`(`@canon/docs`)와 배포하지 않는 시안 도구 `drafts/`(`@canon/drafts`)와 그리기 프로토타입 `draw/`(`@canon/draw`)가 있다. `symbol/`은 문서 사이트의 `/symbol/`로 배포하는 단일 HTML 페이지다. `apps/docs`는 Next.js App Router 정적 사이트로, 저장소 루트의 `DESIGN.md`와 `docs/**/*.md`(`docs/maintainers/` 제외)를 읽어 문서 web, 사이드바, 검색, 컴포넌트 playground를 만든다. 이 파일이 `apps/docs` 하위 트리 전체의 유일한 설명 문서다.
 
 ## Key Files
 
@@ -30,6 +30,16 @@
 | `drafts/src/site.tsx`, `drafts/src/base.css` | `draft site`가 고른 방향만 담아 만드는 페이지의 시작점과 두 화면이 함께 쓰는 바탕 CSS. |
 | `drafts/parts/<이름>/` | Canon에 없는 부품의 후보. `part.json`의 `chosen`은 사용자가 고른 후보이며 `draft choose`로만 바꾼다. 정식 컴포넌트가 아니다. `@canon/react`로 옮긴 부품은 폴더를 지우고 화면이 `@canon/react`에서 가져오게 한다. 지금은 남은 부품 시안이 없어 폴더가 없다. |
 | `drafts/drafts/<이름>/` | 시안 하나. `brief.md`, `draft.json`, 방향마다 `<id>.tsx`. |
+
+## draw/
+
+Apple Pencil용 iPad 디자인 도구의 첫 프로토타입(`@canon/draw`, private)이다. 가로 화면에 도구 막대, 레이어 목록, 캔버스, 속성 패널을 두고 `@canon/react`를 쓴다. 배포하지 않는다. `packages/*`를 빌드한 뒤 `pnpm --filter @canon/draw start`로 `http://localhost:4300`을 연다. 같은 네트워크의 iPad는 esbuild가 출력하는 Network 주소로 연다.
+
+| 경로 | 설명 |
+|------|------|
+| `draw/src/model.ts` | 획, 실행 취소, 부분 지우기, 선택 판정, 손바닥 입력 거르기를 담은 순수 함수. `model.test.mjs`가 검증한다. |
+| `draw/src/Canvas.tsx` | pointer 이벤트와 SVG 렌더링. |
+| `draw/src/main.tsx`, `draw/src/app.css` | 화면 배치. 색 선택(`Swatches`)은 Canon에 없어 앱 안에 둔 부품이다. |
 
 ## symbol/
 

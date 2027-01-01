@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { build } from 'esbuild'
+
+const { outputFiles } = await build({ entryPoints: [`${import.meta.dirname}/model.ts`], format: 'esm', write: false })
+const model = await import(`data:text/javascript,${encodeURIComponent(outputFiles[0].text)}`)
+
+const at = (x, y) => ({ x, y, pressure: 1 })
+const line = { id: 1, color: 'red', width: 2, points: [at(0, 0), at(100, 0)] }
+
+test('erasing the middle splits one stroke into two, even between sparse points', () => {
+  const result = model.erase([line], at(50, -10), at(50, 10), 5)
+  assert.deepEqual(result.map((stroke) => stroke.id), [1, 2])
+  assert.ok(result[0].points.at(-1).x < 45 && result[1].points[0].x > 55)
+})
+
+test('an eraser that misses keeps the same array, so no undo step is added', () => {
+  const strokes = [line]
+  assert.equal(model.erase(strokes, at(50, 50), at(60, 50), 5), strokes)
+  const history = model.commit(model.emptyHistory, strokes)
+  assert.equal(model.commit(history, strokes), history)
+})
+
+test('undo, redo and merged commits', () => {
+  let history = model.commit(model.emptyHistory, [line])
+  history = model.commit(history, [{ ...line, width: 3 }], 'width:1')
+  history = model.commit(history, [{ ...line, width: 4 }], 'width:1')
+  assert.equal(model.undo(history).present[0].width, 2)
+  assert.equal(model.redo(model.undo(history)).present[0].width, 4)
+  assert.deepEqual(model.undo(model.undo(history)).present, [])
+})
+
+test('hit test finds the top stroke near the line only', () => {
+  const strokes = [line, { ...line, id: 2 }]
+  assert.equal(model.hitTest(strokes, at(50, 5), 8).id, 2)
+  assert.equal(model.hitTest(strokes, at(50, 30), 8), undefined)
+})
+
+test('touch is ignored once a pen was used, and only pen pressure changes width', () => {
+  assert.equal(model.acceptsPointer({ pointerType: 'touch', button: 0 }, false), true)
+  assert.equal(model.acceptsPointer({ pointerType: 'touch', button: 0 }, true), false)
+  assert.equal(model.acceptsPointer({ pointerType: 'mouse', button: 2 }, false), false)
+  assert.equal(model.pressureScale('mouse', 0.5), 1)
+  assert.ok(model.pressureScale('pen', 0.9) > model.pressureScale('pen', 0.1))
+})

@@ -1,0 +1,93 @@
+export type Point = { x: number; y: number; pressure: number }
+export type Stroke = { id: number; points: Point[]; color: string; width: number }
+export type History = { past: Stroke[][]; present: Stroke[]; future: Stroke[][]; key?: string }
+
+export const emptyHistory: History = { past: [], present: [], future: [] }
+
+/** 같은 key가 이어지면 실행 취소 한 단계로 합친다. 굵기 슬라이더를 끄는 동안 쓴다. */
+export function commit(history: History, next: Stroke[], key?: string): History {
+  if (next === history.present) return history
+  const merged = key !== undefined && key === history.key
+  return { past: merged ? history.past : [...history.past, history.present], present: next, future: [], key }
+}
+
+export function undo(history: History): History {
+  const previous = history.past.at(-1)
+  if (!previous) return history
+  return { past: history.past.slice(0, -1), present: previous, future: [history.present, ...history.future] }
+}
+
+export function redo(history: History): History {
+  const [next, ...future] = history.future
+  if (!next) return history
+  return { past: [...history.past, history.present], present: next, future }
+}
+
+export const nextId = (strokes: Stroke[]) => Math.max(0, ...strokes.map((stroke) => stroke.id)) + 1
+
+function distanceToSegment(point: Point, from: Point, to: Point) {
+  const dx = to.x - from.x
+  const dy = to.y - from.y
+  const lengthSquared = dx * dx + dy * dy
+  const along = lengthSquared ? Math.max(0, Math.min(1, ((point.x - from.x) * dx + (point.y - from.y) * dy) / lengthSquared)) : 0
+  return Math.hypot(point.x - from.x - along * dx, point.y - from.y - along * dy)
+}
+
+/** 점 사이가 넓으면 지우개가 그 사이를 통과하므로 2px 이하 간격으로 채운다. */
+function densify(points: Point[]) {
+  return points.flatMap((point, index) => {
+    const previous = points[index - 1]
+    if (!previous) return [point]
+    const steps = Math.max(1, Math.ceil(Math.hypot(point.x - previous.x, point.y - previous.y) / 2))
+    return Array.from({ length: steps }, (_, step) => {
+      const ratio = (step + 1) / steps
+      return {
+        x: previous.x + (point.x - previous.x) * ratio,
+        y: previous.y + (point.y - previous.y) * ratio,
+        pressure: previous.pressure + (point.pressure - previous.pressure) * ratio,
+      }
+    })
+  })
+}
+
+/** 지우개가 지나간 선분에 닿은 부분만 없애고 남은 조각을 별도 획으로 나눈다. 닿지 않으면 같은 배열을 돌려준다. */
+export function erase(strokes: Stroke[], from: Point, to: Point, radius: number): Stroke[] {
+  let id = nextId(strokes)
+  let changed = false
+
+  const result = strokes.flatMap((stroke) => {
+    const reach = radius + stroke.width / 2
+    const pieces: Point[][] = [[]]
+    let hit = false
+    for (const point of densify(stroke.points)) {
+      if (distanceToSegment(point, from, to) <= reach) {
+        hit = true
+        pieces.push([])
+      } else {
+        pieces.at(-1)!.push(point)
+      }
+    }
+    if (!hit) return [stroke]
+
+    changed = true
+    return pieces
+      .filter((points) => points.length > 1)
+      .map((points, index) => ({ ...stroke, id: index === 0 ? stroke.id : id++, points }))
+  })
+
+  return changed ? result : strokes
+}
+
+/** 위에 그린 획부터 찾는다. */
+export function hitTest(strokes: Stroke[], point: Point, slack: number) {
+  return strokes.findLast((stroke) =>
+    stroke.points.some((to, index) => distanceToSegment(point, stroke.points[index - 1] ?? to, to) <= stroke.width / 2 + slack))
+}
+
+/** 펜을 한 번이라도 쓴 뒤의 손가락 입력은 손바닥으로 보고 버린다. */
+export function acceptsPointer(pointer: { pointerType: string; button: number }, penSeen: boolean) {
+  return pointer.button === 0 && !(penSeen && pointer.pointerType === 'touch')
+}
+
+/** 펜만 필압을 굵기에 반영한다. 마우스와 손가락의 pressure는 실제 측정값이 아니다. */
+export const pressureScale = (pointerType: string, pressure: number) => (pointerType === 'pen' ? 0.4 + pressure * 1.2 : 1)
