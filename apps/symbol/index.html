@@ -3049,6 +3049,7 @@
       function stopDemo() {
         if (!demo) return;
         clearInterval(demoTimer);
+
         if (state.isPlaying !== demoSaved.isPlaying) {
           togglePlay();
           state.beatTime = demoSaved.beatTime;
@@ -3057,6 +3058,7 @@
         Object.assign(state, demoSaved.settings);
         frozen = demoSaved.frozen;
         placeAngle(demoSaved.q);
+
         demo = null;
         els.studio.classList.remove('demo');
         demoButtons.forEach(button => { button.textContent = t(button.dataset.label); });
@@ -3122,8 +3124,11 @@
         }
         get('sound').textContent = t(state.audioOn ? '사운드 끄기' : '사운드 켜기');
         get('freeze').textContent = t(frozen ? '회전 다시 시작' : '현재 각도 고정');
-        get('local-status').textContent = '';
-        get('record-status').textContent = '';
+        for (const status of [get('local-status'), get('record-status')]) {
+          const korean = Object.keys(EN).find(key => [key, EN[key]].includes(status.textContent));
+          if (korean) status.textContent = t(korean);
+        }
+        demoButtons.forEach(button => { button.textContent = t(button.dataset.label); });
         syncUI();
       }
       bind('btnLang', () => {

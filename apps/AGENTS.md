@@ -37,7 +37,7 @@ Canon Symbol Studio. 매듭 심볼을 보고 로고·아이콘·영상을 뽑는
 
 | 경로 | 설명 |
 |------|------|
-| `symbol/index.html` | 화면, 렌더러, 사운드, 추출이 모두 들어 있는 정본. 화면 CSS는 Canon 토큰 변수만 쓰고 컴포넌트 값은 `packages/react`의 CSS를 옮겼다. 매듭과 추출 결과물의 색은 렌더러가 직접 가지며 토큰이 아니다. |
+| `symbol/index.html` | 화면, 렌더러, 사운드, 추출이 모두 들어 있는 정본. 화면 CSS는 Canon 토큰 변수만 쓰고 컴포넌트 값은 `packages/react`의 CSS를 옮겼다. 매듭과 추출 결과물의 색은 렌더러가 직접 가지며 토큰이 아니다. 화면 문구는 한국어가 원문이고 `EN` 사전의 키다. 한국어 문구를 고치면 키도 함께 고친다(빠지면 영어 화면에 한국어가 남는다). |
 | `symbol/sync-tokens.mjs` | `canon-tokens` 표시 사이를 `packages/tokens/dist/css/variables.css`로 다시 쓴다. `pnpm --filter @canon/tokens build` 뒤에 `node apps/symbol/sync-tokens.mjs`, 어긋남 확인은 `--check`다. 표시 안은 직접 고치지 않는다. |
 
 ## Subdirectories
