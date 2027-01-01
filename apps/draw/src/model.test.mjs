@@ -6,11 +6,13 @@ const { outputFiles } = await build({ entryPoints: [`${import.meta.dirname}/mode
 const model = await import(`data:text/javascript,${encodeURIComponent(outputFiles[0].text)}`)
 
 const at = (x, y) => ({ x, y, pressure: 1 })
-const line = { id: 1, color: 'red', width: 2, points: [at(0, 0), at(100, 0)] }
+const line = { id: 1, label: '1', color: 'red', width: 2, points: [at(0, 0), at(100, 0)] }
 
 test('erasing the middle splits one stroke into two, even between sparse points', () => {
   const result = model.erase([line], at(50, -10), at(50, 10), 5)
   assert.deepEqual(result.map((stroke) => stroke.id), [1, 2])
+  assert.deepEqual(result.map((stroke) => stroke.label), ['1-1', '1-2'])
+  assert.equal(model.nextLabel(result), '2')
   assert.ok(result[0].points.at(-1).x < 45 && result[1].points[0].x > 55)
 })
 
@@ -51,6 +53,7 @@ test('hit test finds the top stroke near the line only', () => {
 test('touch is ignored once a pen was used, and only pen pressure changes width', () => {
   assert.equal(model.acceptsPointer({ pointerType: 'touch', button: 0 }, false), true)
   assert.equal(model.acceptsPointer({ pointerType: 'touch', button: 0 }, true), false)
+  assert.equal(model.acceptsPointer({ pointerType: 'touch', button: 0 }, true, true), true)
   assert.equal(model.acceptsPointer({ pointerType: 'mouse', button: 2 }, false), false)
   assert.equal(model.pressureScale('mouse', 0.5), 1)
   assert.ok(model.pressureScale('pen', 0.9) > model.pressureScale('pen', 0.1))

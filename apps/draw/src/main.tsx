@@ -78,7 +78,12 @@ function App() {
       else if (key === 'e') changeTool('eraser')
       else if (key === 'v') changeTool('select')
       else if (key === 'escape') setSelectedId(null)
-      else if ((key === 'delete' || key === 'backspace') && selected) removeSelected()
+      else if ((key === 'delete' || key === 'backspace') && selected) {
+        // 색 견본이나 슬라이더를 조절하던 중의 Backspace가 획을 지우지 않게 한다.
+        // 일부 브라우저는 입력에서 Backspace를 뒤로 가기로 처리해 그림이 사라지므로 기본 동작도 막는다.
+        event.preventDefault()
+        if (!(event.target as Element).closest('.draw-swatches, input[type="range"]')) removeSelected()
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -115,7 +120,7 @@ function App() {
           >
             {strokes.toReversed().map((stroke) => (
               <SelectableCard key={stroke.id} value={String(stroke.id)} description={colorName(stroke.color)}>
-                {`획 ${stroke.id}`}
+                {`획 ${stroke.label}`}
               </SelectableCard>
             ))}
           </SelectableCardGroup>
@@ -137,7 +142,7 @@ function App() {
         <Heading level={2} size={20} id="properties-title">속성</Heading>
         {selected && (
           <>
-            <Text size={14} weight="semibold">{`획 ${selected.id}`}</Text>
+            <Text size={14} weight="semibold">{`획 ${selected.label}`}</Text>
             <Swatches label="선택한 획의 색" value={selected.color} onChange={(value) => changeSelected({ color: value })} />
             <div onPointerUp={() => setHistory(seal)} onKeyUp={() => setHistory(seal)}>
               <Slider label="선택한 획의 굵기" minValue={1} maxValue={32} value={selected.width} onValueChange={(value) => changeSelected({ width: value }, `width:${selected.id}`)} />

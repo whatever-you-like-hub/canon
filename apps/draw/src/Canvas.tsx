@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { acceptsPointer, erase, hitTest, nextId, pressureScale, type Point, type Stroke } from './model'
+import { acceptsPointer, erase, hitTest, nextId, nextLabel, pressureScale, type Point, type Stroke } from './model'
 
 export type Tool = 'pen' | 'eraser' | 'select'
 
@@ -44,17 +44,19 @@ export function Canvas({ strokes, tool, color, width, eraserRadius, selectedId, 
       if (drag.current.pointerType === 'touch') end()
       return
     }
-    if (!acceptsPointer(event, penSeen.current)) return
+    if (!acceptsPointer(event, penSeen.current, tool === 'select')) return
 
     const point = toPoint(event, event.currentTarget.getBoundingClientRect())
     if (tool === 'select') {
-      onSelect(hitTest(strokes, point, 8)?.id ?? null)
+      const hit = hitTest(strokes, point, 8)
+      // 펜을 쓴 뒤의 손가락은 손바닥일 수 있어, 빈 곳을 눌러도 선택을 풀지 않는다.
+      if (hit || !(penSeen.current && event.pointerType === 'touch')) onSelect(hit?.id ?? null)
       return
     }
 
     event.currentTarget.setPointerCapture(event.pointerId)
     const next = tool === 'pen'
-      ? [...strokes, { id: nextId(strokes), color, width, points: [point] }]
+      ? [...strokes, { id: nextId(strokes), label: nextLabel(strokes), color, width, points: [point] }]
       : erase(strokes, point, point, eraserRadius)
     drag.current = { pointerId: event.pointerId, pointerType: event.pointerType, tool, base: strokes, last: point, strokes: next }
     setDraft(next)

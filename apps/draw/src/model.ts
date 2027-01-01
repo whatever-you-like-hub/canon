@@ -1,5 +1,5 @@
 export type Point = { x: number; y: number; pressure: number }
-export type Stroke = { id: number; points: Point[]; color: string; width: number }
+export type Stroke = { id: number; label: string; points: Point[]; color: string; width: number }
 export type History = { past: Stroke[][]; present: Stroke[]; future: Stroke[][]; key?: string }
 
 export const emptyHistory: History = { past: [], present: [], future: [] }
@@ -35,6 +35,9 @@ function distanceToSegment(point: Point, from: Point, to: Point) {
   const along = lengthSquared ? Math.max(0, Math.min(1, ((point.x - from.x) * dx + (point.y - from.y) * dy) / lengthSquared)) : 0
   return Math.hypot(point.x - from.x - along * dx, point.y - from.y - along * dy)
 }
+
+/** 지워서 나뉜 조각(1-1, 1-2)이 번호를 쓰지 않도록 앞 번호만 센다. */
+export const nextLabel = (strokes: Stroke[]) => String(Math.max(0, ...strokes.map((stroke) => parseInt(stroke.label, 10))) + 1)
 
 /** 점 사이가 넓으면 지우개가 그 사이를 통과하므로 2px 이하 간격으로 채운다. */
 function densify(points: Point[]) {
@@ -72,9 +75,13 @@ export function erase(strokes: Stroke[], from: Point, to: Point, radius: number)
     if (!hit) return [stroke]
 
     changed = true
-    return pieces
-      .filter((points) => points.length > 1)
-      .map((points, index) => ({ ...stroke, id: index === 0 ? stroke.id : id++, points }))
+    const kept = pieces.filter((points) => points.length > 1)
+    return kept.map((points, index) => ({
+      ...stroke,
+      id: index === 0 ? stroke.id : id++,
+      label: kept.length > 1 ? `${stroke.label}-${index + 1}` : stroke.label,
+      points,
+    }))
   })
 
   return changed ? result : strokes
@@ -89,9 +96,9 @@ export function hitTest(strokes: Stroke[], point: Point, slack: number) {
     }))
 }
 
-/** 펜을 한 번이라도 쓴 뒤의 손가락 입력은 손바닥으로 보고 버린다. */
-export function acceptsPointer(pointer: { pointerType: string; button: number }, penSeen: boolean) {
-  return pointer.button === 0 && !(penSeen && pointer.pointerType === 'touch')
+/** 펜을 한 번이라도 쓴 뒤의 손가락 입력은 손바닥으로 보고 버린다. 획을 바꾸지 않는 선택은 예외다. */
+export function acceptsPointer(pointer: { pointerType: string; button: number }, penSeen: boolean, selecting = false) {
+  return pointer.button === 0 && (selecting || !(penSeen && pointer.pointerType === 'touch'))
 }
 
 /** 펜만 필압을 굵기에 반영한다. 마우스와 손가락의 pressure는 실제 측정값이 아니다. */
