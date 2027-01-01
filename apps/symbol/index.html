@@ -780,6 +780,9 @@
     }
     .dock-btn[aria-pressed="true"] { background-color: var(--semantic-control-selected); color: var(--semantic-text-inverse); }
 
+    .dock-btn[aria-pressed="true"]:hover, .basso-chip.active:not(.is-minor):hover { background-color: var(--semantic-control-selected-hover); background-image: none; }
+    .dock-btn[aria-pressed="true"]:active, .basso-chip.active:not(.is-minor):active { background-color: var(--semantic-control-selected-pressed); background-image: none; }
+
     /* SegmentedControl (sm) */
     .view-switch, .seg-pill {
       --canon-corner-radius: var(--radius-xl);
@@ -907,7 +910,7 @@
 
     /* Card(fieldset), Accordion(details) */
     #studio fieldset { --canon-corner-radius: var(--radius-2xl); display: flex; flex-direction: column; gap: var(--spacing-100); min-width: 0; padding: var(--spacing-200); border: var(--border-width-default) solid var(--semantic-border-default); border-radius: var(--canon-corner-radius); }
-    #studio fieldset > label { justify-content: space-between; }
+    #studio fieldset > label, #studio details label { flex-direction: column; align-items: stretch; gap: var(--spacing-075); }
     #studio legend { padding: 0 var(--spacing-050); font: var(--typography-label-14-semibold-font-weight) var(--typography-label-14-semibold-font-size) / var(--typography-label-14-semibold-line-height) var(--typography-label-14-semibold-font-family); }
     #studio details { border-bottom: var(--border-width-default) solid var(--semantic-border-default); padding: var(--spacing-150) 0; }
     #studio summary { cursor: pointer; font: var(--typography-body-14-semibold-font-weight) var(--typography-body-14-semibold-font-size) / var(--typography-body-14-semibold-line-height) var(--typography-body-14-semibold-font-family); }
@@ -920,7 +923,7 @@
     .pv-appicon { width: var(--size-48); height: var(--size-48); display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--radius-lg); background: var(--semantic-control-selected); }
     .export-list { display: flex; flex-direction: column; gap: var(--spacing-100); }
     .exp-btn { width: 100%; justify-content: space-between; }
-    .exp-btn span + span { font-family: var(--font-family-mono); font-weight: var(--font-weight-regular); color: var(--semantic-text-low); font-size: var(--typography-caption-12-font-size); }
+    .exp-btn span.mono { color: var(--semantic-text-low); font-size: var(--typography-caption-12-font-size); }
     .lockup-previews { display: grid; align-items: center; justify-items: start; gap: var(--spacing-050); }
     .lockup-previews canvas { display: block; max-width: 100%; }
 
@@ -942,6 +945,11 @@
         border-radius: calc(var(--canon-corner-radius) * var(--corner-surface-scale, 1)); corner-shape: var(--corner-surface-curve, round);
       }
       .studio-nav button { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    }
+
+    @media (forced-colors: active) {
+      button[aria-pressed="true"], .basso-chip.active, .gal-card.active { border-color: currentColor; }
+      input[type="range"] { appearance: auto; -webkit-appearance: auto; }
     }
 
     @media (min-width: 820px) {
@@ -1012,113 +1020,111 @@
       <button type="button" role="tab" id="tab-exports" data-panel="exports" aria-controls="exports" aria-selected="false" tabindex="-1">추출</button>
     </div>
     <section id="explore" role="tabpanel" aria-labelledby="tab-explore">
-      <div class="view-switch" role="group" aria-label="보기 전환">
-      <button class="view-btn active" data-view="main" type="button">매듭 감상</button>
-      <button class="view-btn" data-view="multi" type="button">다각도</button>
-      <button class="view-btn" data-view="gallery" type="button">구간 갤러리</button>
-    </div>
-      <div class="field"><span class="field-label">재생과 회전</span>
-        <button id="btnPlay" class="play-pill" type="button">
-        <svg id="playIcon" width="9" height="9" viewBox="0 0 24 24" fill="currentColor">
-          <polygon points="7,4 20,12 7,20"></polygon>
-        </svg>
-        <span id="playLabel">재생</span>
-      </button>
-        <div class="seg-pill" role="group" aria-label="베이스 회전 방식">
-        <button class="dock-btn" data-rotmode="off" type="button">끔</button>
-        <button class="dock-btn active" data-rotmode="random" type="button">임의 회전</button>
-        <button class="dock-btn" data-rotmode="spring" type="button">탄성 도약</button>
-        <button class="dock-btn" data-rotmode="chord" type="button">화음 고정각</button>
-      </div>
-      </div>
-      <div id="rotLogHud" class="rot-log-hud mono">
-    <strong id="hudNote">대기 · D3</strong>
-    <span>|</span>
-    <span id="hudAngle">회전 +0°</span>
-    <span>|</span>
-    <span id="hudMode">임의 회전</span>
-  </div>
-      <section id="detailDrawer" class="detail-drawer" aria-label="조형 및 세부 설정">
-      <div class="field"><span class="field-label">매듭 형태</span>
-        <div class="seg-pill" role="group" aria-label="매듭 형태">
-          <button class="dock-btn active" data-shape="trefoil" type="button">3엽 매듭</button>
-          <button class="dock-btn" data-shape="ribbon" type="button">리본 고리</button>
-          <button class="dock-btn" data-shape="crown" type="button">공명 고리</button>
+        <div class="view-switch" role="group" aria-label="보기 전환">
+          <button class="view-btn active" data-view="main" type="button">매듭 감상</button>
+          <button class="view-btn" data-view="multi" type="button">다각도</button>
+          <button class="view-btn" data-view="gallery" type="button">구간 갤러리</button>
         </div>
-      </div>
-      <div class="field"><div class="field-head"><span class="field-label">분해 보기</span><span id="valExplode" class="mono">0%</span></div>
-        <input id="rngExplode" type="range" aria-label="분해 보기" min="0" max="100" step="1" value="0" />
-      </div>
-      <div class="field"><span class="field-label">붓 필압</span>
-        <div class="seg-pill" role="group" aria-label="붓 필압">
-          <button class="dock-btn" data-pressure="off" type="button">끔</button>
-          <button class="dock-btn" data-pressure="soft" type="button">은은</button>
-          <button class="dock-btn active" data-pressure="clear" type="button">선명</button>
-          <button class="dock-btn" data-pressure="bold" type="button">강조</button>
+        <div class="field"><span class="field-label">재생과 회전</span>
+          <button id="btnPlay" class="play-pill" type="button">
+            <svg id="playIcon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M234.49,111.07,90.41,22.94A20,20,0,0,0,60,39.87V216.13a20,20,0,0,0,30.41,16.93l144.08-88.13a19.82,19.82,0,0,0,0-33.86ZM84,208.85V47.15L216.16,128Z"></path></svg>
+            <span id="playLabel">재생</span>
+          </button>
+          <div class="seg-pill" role="group" aria-label="베이스 회전 방식">
+            <button class="dock-btn" data-rotmode="off" type="button">끔</button>
+            <button class="dock-btn active" data-rotmode="random" type="button">임의 회전</button>
+            <button class="dock-btn" data-rotmode="spring" type="button">탄성 도약</button>
+            <button class="dock-btn" data-rotmode="chord" type="button">화음 고정각</button>
+          </div>
         </div>
-      </div>
-      <div class="field"><div class="field-head"><span class="field-label">회전 강도</span><span id="valStrength" class="mono">100%</span></div>
-        <input id="rngStrength" type="range" aria-label="회전 강도" min="30" max="160" step="1" value="100" />
-      </div>
-      <div class="field"><span class="field-label">회전감</span>
-        <div class="seg-pill" role="group" aria-label="회전감">
-          <button class="dock-btn" data-feel="heavy" type="button">묵직함</button>
-          <button class="dock-btn active" data-feel="balanced" type="button">균형</button>
-          <button class="dock-btn" data-feel="light" type="button">경쾌함</button>
+        <div id="rotLogHud" class="rot-log-hud mono">
+          <strong id="hudNote">대기 · D3</strong>
+          <span>|</span>
+          <span id="hudAngle">회전 +0°</span>
+          <span>|</span>
+          <span id="hudMode">임의 회전</span>
         </div>
-      </div>
-      <div class="field"><span class="field-label">시점</span>
-        <div class="seg-pill" role="group" aria-label="시점">
-          <button class="dock-btn active" data-cam="oblique" type="button">입체</button>
-          <button class="dock-btn" data-cam="front" type="button">정면 대칭</button>
+        <section id="detailDrawer" class="detail-drawer" aria-label="조형 및 세부 설정">
+          <div class="field"><span class="field-label">매듭 형태</span>
+            <div class="seg-pill" role="group" aria-label="매듭 형태">
+              <button class="dock-btn active" data-shape="trefoil" type="button">3엽 매듭</button>
+              <button class="dock-btn" data-shape="ribbon" type="button">리본 고리</button>
+              <button class="dock-btn" data-shape="crown" type="button">공명 고리</button>
+            </div>
+          </div>
+          <div class="field"><div class="field-head"><span class="field-label">분해 보기</span><span id="valExplode" class="mono">0%</span></div>
+            <input id="rngExplode" type="range" aria-label="분해 보기" min="0" max="100" step="1" value="0" />
+          </div>
+          <div class="field"><span class="field-label">붓 필압</span>
+            <div class="seg-pill" role="group" aria-label="붓 필압">
+              <button class="dock-btn" data-pressure="off" type="button">끔</button>
+              <button class="dock-btn" data-pressure="soft" type="button">은은</button>
+              <button class="dock-btn active" data-pressure="clear" type="button">선명</button>
+              <button class="dock-btn" data-pressure="bold" type="button">강조</button>
+            </div>
+          </div>
+          <div class="field"><div class="field-head"><span class="field-label">회전 강도</span><span id="valStrength" class="mono">100%</span></div>
+            <input id="rngStrength" type="range" aria-label="회전 강도" min="30" max="160" step="1" value="100" />
+          </div>
+          <div class="field"><span class="field-label">회전감</span>
+            <div class="seg-pill" role="group" aria-label="회전감">
+              <button class="dock-btn" data-feel="heavy" type="button">묵직함</button>
+              <button class="dock-btn active" data-feel="balanced" type="button">균형</button>
+              <button class="dock-btn" data-feel="light" type="button">경쾌함</button>
+            </div>
+          </div>
+          <div class="field"><span class="field-label">시점</span>
+            <div class="seg-pill" role="group" aria-label="시점">
+              <button class="dock-btn active" data-cam="oblique" type="button">입체</button>
+              <button class="dock-btn" data-cam="front" type="button">정면 대칭</button>
+            </div>
+          </div>
+          <div class="field"><span class="field-label">화면 표시</span>
+            <div class="button-row"><button id="btnAxis" class="dock-btn" type="button">회전 축 표시</button><button id="btnVoiceDist" class="dock-btn active" type="button">성부 구분</button><button id="btnLogHud" class="dock-btn active" type="button">회전 기록</button></div>
+            <div class="button-row"><button id="btnRandomOnce" class="dock-btn" type="button" title="단축키 R">임의 각도 한 번</button><button id="btnIntro" class="dock-btn" type="button">1→2→3 진입</button></div>
+          </div>
+          <div class="field"><span class="field-label">음색</span>
+            <div class="seg-pill" role="group" aria-label="음색">
+              <button class="dock-btn active" data-timbre="strings" type="button">현악</button>
+              <button class="dock-btn" data-timbre="organ" type="button">오르간</button>
+            </div>
+          </div>
+          <div class="field"><span class="field-label">조율</span>
+            <div class="seg-pill" role="group" aria-label="조율">
+              <button class="dock-btn" data-tuning="just" type="button">순정률</button>
+              <button class="dock-btn active" data-tuning="equal" type="button">평균율</button>
+            </div>
+          </div>
+          <div class="field"><span class="field-label">템포</span>
+            <div class="seg-pill" role="group" aria-label="템포">
+              <button class="dock-btn active" data-tempo="60" type="button">원곡 60</button>
+              <button class="dock-btn" data-tempo="96" type="button">빠르게 96</button>
+            </div>
+          </div>
+          <div class="field"><span class="field-label">베이스 강조</span>
+            <div class="seg-pill" role="group" aria-label="베이스 강조">
+              <button class="dock-btn" data-bass="soft" type="button">약</button>
+              <button class="dock-btn active" data-bass="mid" type="button">보통</button>
+              <button class="dock-btn" data-bass="rich" type="button">풍부</button>
+            </div>
+          </div>
+        </section>
+        <label class="field"><span class="field-label">성부 솔로</span>
+          <select id="solo">
+            <option value="-1">전체</option><option value="0">1성부</option>
+            <option value="1">2성부</option><option value="2">3성부</option>
+          </select>
+        </label>
+        <div class="field local-audio">
+          <label class="field"><span class="field-label">내 음원 파일</span> <input id="local-file" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav"></label>
+          <button id="local-back" type="button" hidden>내장 캐논으로 복귀</button>
+          <p id="local-status" role="status"></p>
         </div>
-      </div>
-      <div class="field"><span class="field-label">화면 표시</span>
-        <div class="button-row"><button id="btnAxis" class="dock-btn" type="button">회전 축 표시</button><button id="btnVoiceDist" class="dock-btn active" type="button">성부 구분</button><button id="btnLogHud" class="dock-btn active" type="button">회전 기록</button></div>
-        <div class="button-row"><button id="btnRandomOnce" class="dock-btn" type="button" title="단축키 R">임의 각도 한 번</button><button id="btnIntro" class="dock-btn" type="button">1→2→3 진입</button></div>
-      </div>
-      <div class="field"><span class="field-label">음색</span>
-        <div class="seg-pill" role="group" aria-label="음색">
-          <button class="dock-btn active" data-timbre="strings" type="button">현악</button>
-          <button class="dock-btn" data-timbre="organ" type="button">오르간</button>
-        </div>
-      </div>
-      <div class="field"><span class="field-label">조율</span>
-        <div class="seg-pill" role="group" aria-label="조율">
-          <button class="dock-btn" data-tuning="just" type="button">순정률</button>
-          <button class="dock-btn active" data-tuning="equal" type="button">평균율</button>
-        </div>
-      </div>
-      <div class="field"><span class="field-label">템포</span>
-        <div class="seg-pill" role="group" aria-label="템포">
-          <button class="dock-btn active" data-tempo="60" type="button">원곡 60</button>
-          <button class="dock-btn" data-tempo="96" type="button">빠르게 96</button>
-        </div>
-      </div>
-      <div class="field"><span class="field-label">베이스 강조</span>
-        <div class="seg-pill" role="group" aria-label="베이스 강조">
-          <button class="dock-btn" data-bass="soft" type="button">약</button>
-          <button class="dock-btn active" data-bass="mid" type="button">보통</button>
-          <button class="dock-btn" data-bass="rich" type="button">풍부</button>
-        </div>
-      </div>
-      </section>
-      <label class="field"><span class="field-label">성부 솔로</span>
-        <select id="solo">
-          <option value="-1">전체</option><option value="0">1성부</option>
-          <option value="1">2성부</option><option value="2">3성부</option>
-        </select>
-      </label>
-      <div class="field local-audio">
-        <label class="field"><span class="field-label">내 음원 파일</span> <input id="local-file" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav"></label>
-        <button id="local-back" type="button" hidden>내장 캐논으로 복귀</button>
-        <p id="local-status" role="status"></p>
-      </div>
-      <details>
-        <summary>도움말</summary>
-        <p>매듭을 드래그하면 회전합니다. R 키로 즉시 회전하고, 스페이스바로 재생하거나 정지합니다.</p>
-        <p>바소 콘티누오의 저음 칩을 누르면 매듭이 회전합니다. 사운드를 켜면 해당 저음도 들립니다.</p>
-      </details>
+        <details>
+          <summary>도움말</summary>
+          <p>매듭을 드래그하면 회전합니다. R 키로 즉시 회전하고, 스페이스바로 재생하거나 정지합니다.</p>
+          <p>바소 콘티누오의 저음 칩을 누르면 매듭이 회전합니다. 사운드를 켜면 해당 저음도 들립니다.</p>
+        </details>
       </section>
     <section id="exports" role="tabpanel" aria-labelledby="tab-exports" hidden>
       <div class="pv-grid">
@@ -1140,7 +1146,7 @@
         <button id="btnPng1024" class="exp-btn" type="button"><span>이미지 1024px</span><span class="mono">1024 × 1024</span></button>
         <button id="btnPng2048" class="exp-btn" type="button"><span>이미지 2048px</span><span class="mono">2048 × 2048</span></button>
         <button id="btnSvg512" class="exp-btn" type="button"><span>벡터 파일 512px</span><span class="mono">512 × 512</span></button>
-        <button id="btnSvg1024" class="exp-btn" type="button"><span>벡터 파일 1024픽셀</span><span>1024 × 1024</span></button>
+        <button id="btnSvg1024" class="exp-btn" type="button"><span>벡터 파일 1024px</span><span class="mono">1024 × 1024</span></button>
         <button id="btnSheet8" class="exp-btn" type="button"><span>8구간 시트 이미지</span><span class="mono">2400 × 1320</span></button>
       </div>
 
@@ -1975,8 +1981,8 @@
 
         els.playLabel.textContent = state.isPlaying ? '정지' : '재생';
         els.playIcon.innerHTML = state.isPlaying
-          ? '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>'
-          : '<polygon points="7,4 20,12 7,20"></polygon>';
+          ? '<path d="M200,28H160a20,20,0,0,0-20,20V208a20,20,0,0,0,20,20h40a20,20,0,0,0,20-20V48A20,20,0,0,0,200,28Zm-4,176H164V52h32ZM96,28H56A20,20,0,0,0,36,48V208a20,20,0,0,0,20,20H96a20,20,0,0,0,20-20V48A20,20,0,0,0,96,28ZM92,204H60V52H92Z"></path>'
+          : '<path d="M234.49,111.07,90.41,22.94A20,20,0,0,0,60,39.87V216.13a20,20,0,0,0,30.41,16.93l144.08-88.13a19.82,19.82,0,0,0,0-33.86ZM84,208.85V47.15L216.16,128Z"></path>';
 
         document.querySelectorAll('[data-rotmode]').forEach((b) => b.classList.toggle('active', b.dataset.rotmode === state.rotMode));
         document.querySelectorAll('[data-shape]').forEach((b) => b.classList.toggle('active', b.dataset.shape === state.shape));
