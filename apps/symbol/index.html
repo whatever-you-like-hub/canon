@@ -872,7 +872,7 @@
     .studio-nav button[aria-selected="true"] { border-bottom-color: currentColor; }
 
     /* 간격: 라벨과 컨트롤 075, 같은 묶음의 컨트롤 100, 묶음 사이 300 */
-    #explore, #exports, .detail-drawer { display: flex; flex-direction: column; gap: var(--spacing-300); }
+    #explore, #exports, #about, .detail-drawer { display: flex; flex-direction: column; gap: var(--spacing-300); }
     #studio .field { display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-075); min-width: 0; }
     .field-head { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-100); }
     .field-label { color: var(--semantic-text-low); font: var(--typography-label-14-font-weight) var(--typography-label-14-font-size) / var(--typography-label-14-line-height) var(--typography-label-14-font-family); }
@@ -915,6 +915,21 @@
     #studio details { border-bottom: var(--border-width-default) solid var(--semantic-border-default); padding: var(--spacing-150) 0; }
     #studio summary { cursor: pointer; font: var(--typography-body-14-semibold-font-weight) var(--typography-body-14-semibold-font-size) / var(--typography-body-14-semibold-line-height) var(--typography-body-14-semibold-font-family); }
     #studio details > :not(summary) { margin-top: var(--spacing-100); }
+
+    /* 소개 */
+    .about-item { --canon-corner-radius: var(--radius-2xl); display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-100); padding: var(--spacing-200); border: var(--border-width-default) solid var(--semantic-border-default); border-radius: var(--canon-corner-radius); }
+    #about :is(h2, h3, p) { word-break: keep-all; }
+    #about h2 { font: var(--typography-body-14-semibold-font-weight) var(--typography-body-14-semibold-font-size) / var(--typography-body-14-semibold-line-height) var(--typography-body-14-semibold-font-family); }
+    #about h3 { font: var(--typography-label-14-font-weight) var(--typography-label-14-font-size) / var(--typography-label-14-line-height) var(--typography-label-14-font-family); }
+    /* 좁은 화면의 서랍은 매듭을 가린다. 보기 중에는 아래 절반으로 줄여 위에 매듭을 보인다. */
+    @media (max-width: 819px) {
+      #studio.demo { inset: auto 0 0 0; margin: auto 0 0; width: 100%; height: 50dvh; border-left: 0; border-top: var(--border-width-default) solid var(--semantic-border-default); }
+      #studio.demo::backdrop { background: transparent; }
+      body:has(#studio.demo) .site-actions { visibility: hidden; } /* 모달 뒤라 누를 수 없고 매듭 자리를 가린다. */
+      body:has(#studio.demo) #heroCanvas { top: var(--spacing-800); height: calc(50dvh - var(--spacing-800) - var(--spacing-800)); }
+      body:has(#studio.demo) .site-footer { bottom: calc(50dvh + var(--spacing-100)); }
+      body:has(#studio.demo) .site-footer p { display: none; }
+    }
 
     /* 추출 */
     .pv-grid { display: grid; grid-template-columns: 1fr 1fr; flex: none; gap: var(--spacing-100); }
@@ -981,6 +996,7 @@
       <button id="btnTheme" type="button">밝은 테마</button>
       <button id="sound" type="button">사운드 켜기</button>
       <button id="btnOpenExport" type="button" aria-haspopup="dialog" aria-expanded="false">스튜디오 열기</button>
+      <button id="btnLang" type="button" lang="en">EN</button>
     </div>
   </header>
 
@@ -1018,6 +1034,7 @@
     <div class="studio-nav" role="tablist" aria-label="스튜디오 메뉴">
       <button type="button" role="tab" id="tab-explore" data-panel="explore" aria-controls="explore" aria-selected="true">탐색</button>
       <button type="button" role="tab" id="tab-exports" data-panel="exports" aria-controls="exports" aria-selected="false" tabindex="-1">추출</button>
+      <button type="button" role="tab" id="tab-about" data-panel="about" aria-controls="about" aria-selected="false" tabindex="-1">소개</button>
     </div>
     <section id="explore" role="tabpanel" aria-labelledby="tab-explore">
         <div class="view-switch" role="group" aria-label="보기 전환">
@@ -1122,8 +1139,8 @@
         </div>
         <details>
           <summary>도움말</summary>
-          <p>매듭을 드래그하면 회전합니다. R 키로 즉시 회전하고, 스페이스바로 재생하거나 정지합니다.</p>
-          <p>바소 콘티누오의 저음 칩을 누르면 매듭이 회전합니다. 사운드를 켜면 해당 저음도 들립니다.</p>
+          <p>스튜디오를 닫으면 매듭을 드래그해 돌리고 스페이스바로 재생하거나 정지할 수 있습니다. R 키를 누르면 바로 회전합니다.</p>
+          <p>스튜디오를 닫고 바소 콘티누오의 저음 칩을 누르면 매듭이 회전합니다. 사운드를 켜면 해당 저음도 들립니다.</p>
         </details>
       </section>
     <section id="exports" role="tabpanel" aria-labelledby="tab-exports" hidden>
@@ -1180,6 +1197,26 @@
         <textarea id="embed-code" aria-label="삽입 코드" rows="3" readonly hidden></textarea>
       </details>
     </section>
+    <section id="about" role="tabpanel" aria-labelledby="tab-about" hidden>
+      <h2 lang="en">The Canon Design System</h2>
+      <p>Canon은 설치하면 바로 좋은 기본 디자인을 갖추는 디자인 시스템입니다. 심볼은 파헬벨의 《캐논》에서 출발했습니다. 이 매듭에는 Canon이 일하는 방식을 담았습니다.</p>
+      <div class="about-item">
+        <h3>형태</h3>
+        <p id="about-shape">끊기지 않는 선 하나가 같은 모양의 세 부분을 만듭니다. Canon도 색, 글자, 간격의 기준을 한곳에서 정합니다.</p>
+        <button type="button" class="dock-btn" data-demo="shape" data-label="분해해 보기" aria-describedby="about-shape">분해해 보기</button>
+      </div>
+      <div class="about-item">
+        <h3>움직임</h3>
+        <p id="about-voice">빛은 하나의 선을 시간차를 두고 따라갑니다. 같은 기준에서 출발한 화면은 늘어나도 결이 이어집니다.</p>
+        <button type="button" class="dock-btn" data-demo="voice" data-label="흐름 보기" aria-describedby="about-voice">흐름 보기</button>
+      </div>
+      <div class="about-item">
+        <h3>소리</h3>
+        <p id="about-bass">저음이 바뀌면 보는 각도는 달라지지만 형태는 그대로입니다. 제품마다 상황이 달라도 같은 규칙에서 출발합니다.</p>
+        <button type="button" class="dock-btn" data-demo="bass" data-label="음 눌러 보기" aria-describedby="about-bass">음 눌러 보기</button>
+      </div>
+      <p>개발자도, 디자이너도, AI로 제품을 만드는 사람도 같은 기준에서 시작합니다.</p>
+    </section>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </dialog>
   <div id="site-status" class="toast" role="status" aria-live="polite"></div>
@@ -1192,6 +1229,198 @@
        * 1. 수학 상수 & 쿼터니언(짐벌 락 없음, NaN 방어 포함)
        * ===================================================================== */
       const TWO_PI = Math.PI * 2;
+      // 화면 문구는 한국어를 원문으로 두고 영어만 사전으로 바꾼다. 추출 결과물은 한국어 원문을 그대로 쓴다.
+      const EN = {
+        '밝은 테마': 'Light theme',
+        '어두운 테마': 'Dark theme',
+        '사운드 켜기': 'Sound on',
+        '사운드 끄기': 'Sound off',
+        '스튜디오 열기': 'Open studio',
+        '대표 각도로 돌아가기': 'Return to the saved angle',
+        '캐논 매듭 3D 쿼터니언 회전 심볼': 'Rotating 3D Canon knot symbol',
+        '다각도 동시 보기': 'Multiple angles',
+        '8구간 갤러리': 'Gallery of 8 sections',
+        '바소 콘티누오 8음': 'Eight basso continuo notes',
+        '캐논 디자인 시스템 인터랙티브 심볼': 'Canon design system interactive symbol',
+        '닫기': 'Close',
+        '현재 각도 고정': 'Lock this angle',
+        '회전 다시 시작': 'Resume rotation',
+        '대표 각도 저장': 'Save angle',
+        '대표 각도 불러오기': 'Load angle',
+        '스튜디오 메뉴': 'Studio menu',
+        '탐색': 'Explore',
+        '추출': 'Export',
+        '소개': 'About',
+        '보기 전환': 'Switch view',
+        '매듭 감상': 'Knot',
+        '다각도': 'Angles',
+        '구간 갤러리': 'Gallery',
+        '재생과 회전': 'Playback and rotation',
+        '재생': 'Play',
+        '정지': 'Pause',
+        '베이스 회전 방식': 'Bass rotation',
+        '끔': 'Off',
+        '임의 회전': 'Random',
+        '탄성 도약': 'Spring',
+        '화음 고정각': 'Chord angle',
+        '대기': 'Idle',
+        '저음': 'Low',
+        '중음': 'Mid',
+        '회전': 'Turn',
+        '조형 및 세부 설정': 'Shape and details',
+        '매듭 형태': 'Knot shape',
+        '3엽 매듭': 'Trefoil',
+        '리본 고리': 'Ribbon',
+        '공명 고리': 'Crown',
+        '분해 보기': 'Exploded view',
+        '붓 필압': 'Brush pressure',
+        '은은': 'Soft',
+        '선명': 'Clear',
+        '강조': 'Bold',
+        '회전 강도': 'Rotation strength',
+        '회전감': 'Rotation feel',
+        '묵직함': 'Heavy',
+        '균형': 'Balanced',
+        '경쾌함': 'Light',
+        '시점': 'Viewpoint',
+        '입체': 'Oblique',
+        '정면 대칭': 'Front',
+        '화면 표시': 'Display',
+        '회전 축 표시': 'Rotation axis',
+        '성부 구분': 'Voices',
+        '회전 기록': 'Rotation log',
+        '단축키 R': 'Shortcut: R',
+        '임의 각도 한 번': 'One random angle',
+        '1→2→3 진입': '1→2→3 entry',
+        '음색': 'Tone',
+        '현악': 'Strings',
+        '오르간': 'Organ',
+        '조율': 'Tuning',
+        '순정률': 'Just',
+        '평균율': 'Equal',
+        '템포': 'Tempo',
+        '원곡 60': 'Original 60',
+        '빠르게 96': 'Fast 96',
+        '베이스 강조': 'Bass emphasis',
+        '약': 'Low',
+        '보통': 'Medium',
+        '풍부': 'Rich',
+        '성부 솔로': 'Solo voice',
+        '전체': 'All',
+        '1성부': 'Voice 1',
+        '2성부': 'Voice 2',
+        '3성부': 'Voice 3',
+        '내 음원 파일': 'My audio file',
+        '내장 캐논으로 복귀': 'Back to built-in Canon',
+        '도움말': 'Help',
+        '스튜디오를 닫으면 매듭을 드래그해 돌리고 스페이스바로 재생하거나 정지할 수 있습니다. R 키를 누르면 바로 회전합니다.': 'Close the studio to drag the knot, or to play and pause with the space bar. Press R to rotate right away.',
+        '스튜디오를 닫고 바소 콘티누오의 저음 칩을 누르면 매듭이 회전합니다. 사운드를 켜면 해당 저음도 들립니다.': 'Close the studio and press a basso continuo chip to rotate the knot. With sound on, you also hear the note.',
+        '24픽셀 아이콘': '24px icon',
+        '44픽셀 앱 아이콘': '44px app icon',
+        '배경 투명': 'Transparent background',
+        '이미지 1024px': 'Image 1024px',
+        '이미지 2048px': 'Image 2048px',
+        '벡터 파일 512px': 'Vector 512px',
+        '벡터 파일 1024px': 'Vector 1024px',
+        '8구간 시트 이미지': '8-section sheet image',
+        '단색 심볼과 웹 이미지': 'Mono symbol and web images',
+        '심볼 색상': 'Symbol color',
+        '흰색': 'White',
+        '검은색': 'Black',
+        '단색 로고 벡터': 'Mono logo vector',
+        '파비콘 벡터': 'Favicon vector',
+        '홈 화면 아이콘 · 180 × 180': 'Home screen icon · 180 × 180',
+        '공유 이미지 · 1200 × 630': 'Share image · 1200 × 630',
+        '웹 이미지 세트 받기': 'Get web image set',
+        '가로형 워드마크': 'Horizontal wordmark',
+        '24픽셀, 44픽셀, 헤더 크기 미리보기': 'Previews at 24px, 44px, and header size',
+        '워드마크 이미지': 'Wordmark image',
+        '워드마크 벡터': 'Wordmark vector',
+        '모션': 'Motion',
+        '빛결 애니메이션 벡터': 'Light animation vector',
+        '녹화 길이': 'Recording length',
+        '4초': '4 sec',
+        '8초': '8 sec',
+        '반복 영상 녹화': 'Record loop video',
+        '녹화 진행률': 'Recording progress',
+        '삽입 코드': 'Embed code',
+        '공개 페이지 주소': 'Public page URL',
+        '삽입 코드 복사': 'Copy embed code',
+        '정면': 'Front',
+        'X–Y 직교': 'X–Y plane',
+        '측면': 'Side',
+        'Z–Y 깊이': 'Z–Y depth',
+        '위': 'Top',
+        'X–Z 평면': 'X–Z plane',
+        '자유 입체': 'Free 3D',
+        '쿼터니언 동기화': 'Quaternion synced',
+        '도입': 'Opening',
+        '아르페지오': 'Arpeggio',
+        '물결': 'Waves',
+        '대표 선율': 'Main melody',
+        '도약 절정': 'Leap climax',
+        '종지': 'Cadence',
+        '주제 A': 'Theme A',
+        '주제 B': 'Theme B',
+        '8분음표': '8th notes',
+        '도약': 'Leaps',
+        '16분음표': '16th notes',
+        '절정': 'Climax',
+        '2옥타브': '2 octaves',
+        '수렴': 'Resolve',
+        '차분하게 하행하는 첫 주제 A': 'Theme A descends calmly',
+        '3도 아래에서 화음을 이루는 주제 B': 'Theme B harmonizes a third below',
+        '세 성부가 맞물리는 대표 3성부': 'Three voices interlock',
+        '화음을 가로지르는 유려한 도약': 'Fluid leaps across the chords',
+        '상하로 흐르는 16분음표 물결': '16th notes flow up and down',
+        '2분 지점의 비상하는 대표 선율': 'The soaring melody at the two-minute mark',
+        '2옥타브를 넘나드는 장엄한 화음': 'Grand harmony across two octaves',
+        '고요한 호흡으로 처음 고리에 회귀': 'A quiet return to the first loop',
+        'Canon은 설치하면 바로 좋은 기본 디자인을 갖추는 디자인 시스템입니다. 심볼은 파헬벨의 《캐논》에서 출발했습니다. 이 매듭에는 Canon이 일하는 방식을 담았습니다.': 'Canon is a design system with good design built in from the moment you install it. The mark starts from Pachelbel\'s Canon and reflects how Canon works.',
+        '형태': 'Shape',
+        '움직임': 'Motion',
+        '소리': 'Sound',
+        '끊기지 않는 선 하나가 같은 모양의 세 부분을 만듭니다. Canon도 색, 글자, 간격의 기준을 한곳에서 정합니다.': 'A single line forms three matching parts. Canon defines color, type, and spacing in one place, too.',
+        '빛은 하나의 선을 시간차를 두고 따라갑니다. 같은 기준에서 출발한 화면은 늘어나도 결이 이어집니다.': 'Light follows the same line, a beat apart. Screens that start from the same standard stay consistent as they grow.',
+        '저음이 바뀌면 보는 각도는 달라지지만 형태는 그대로입니다. 제품마다 상황이 달라도 같은 규칙에서 출발합니다.': 'Each bass note changes the view, not the shape. Products differ, but they start from the same rules.',
+        '분해해 보기': 'Take it apart',
+        '흐름 보기': 'Show the motion',
+        '음 눌러 보기': 'Try a note',
+        '돌아가기': 'Go back',
+        '개발자도, 디자이너도, AI로 제품을 만드는 사람도 같은 기준에서 시작합니다.': 'Developers, designers, and people building with AI all start from the same standard.',
+        '1성부 출발 → 2마디마다 2·3성부 합류': 'Voice 1 starts; voices 2 and 3 join every 2 bars',
+        '기본 입체 각도로 복귀했습니다': 'Back to the default angle',
+        '저장 완료': 'saved',
+        '대표 각도를 저장했습니다.': 'Angle saved.',
+        '브라우저에서 대표 각도를 저장할 수 없습니다.': 'This browser cannot save the angle.',
+        '저장된 대표 각도가 없습니다.': 'There is no saved angle.',
+        '대표 각도를 불러왔습니다.': 'Angle loaded.',
+        '이 브라우저에서는 사운드를 켤 수 없습니다.': 'This browser cannot play sound.',
+        '내 음원을 재생할 수 없습니다.': 'Your audio cannot be played.',
+        '파일을 만들 수 없습니다. 다시 시도해 주십시오.': 'The file could not be created. Please try again.',
+        '공개 페이지의 주소를 입력해 주십시오.': 'Enter the public page URL.',
+        '삽입 코드를 복사했습니다.': 'Embed code copied.',
+        '선택된 삽입 코드를 복사해 주십시오.': 'Copy the selected embed code.',
+        '이미지 변환 실패': 'Image conversion failed',
+        '이 브라우저에서는 영상 녹화를 지원하지 않습니다.': 'This browser does not support video recording.',
+        '이 브라우저에서는 웹엠 녹화를 지원하지 않습니다.': 'This browser does not support WebM recording.',
+        '영상 녹화 중 오류가 발생했습니다.': 'Something went wrong while recording.',
+        '녹화 중입니다. 이 탭을 화면에 유지해 주십시오.': 'Recording. Keep this tab on screen.',
+        '화면을 벗어나 녹화를 취소했습니다.': 'Recording canceled because you left the screen.',
+        '웹엠 영상 파일을 만들 수 없습니다.': 'Could not create the WebM file.',
+        '녹화를 마쳤습니다.': 'Recording finished.',
+        '영상 녹화에 실패했습니다.': 'Recording failed.',
+        '스튜디오를 닫고 상단에서 사운드를 켠 다음 음원을 선택해 주십시오.': 'Close the studio, turn sound on at the top, then choose a file.',
+        '내 음원을 재생 중입니다.': 'Playing your audio.',
+        '내 음원 재생을 마쳤습니다.': 'Your audio finished.',
+        '이 음원을 재생할 수 없습니다.': 'This file cannot be played.',
+        '내장 캐논으로 돌아왔습니다.': 'Back to the built-in Canon.',
+      };
+      const langKey = 'canon-symbol-studio-lang';
+      let lang = 'ko';
+      try { if (localStorage.getItem(langKey) === 'en') lang = 'en'; } catch (_) {}
+      const t = (korean) => lang === 'en' ? EN[korean] ?? korean : korean;
+
       const TOTAL_BEATS = 64; // 8구간 × 8박
 
       const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
@@ -1530,7 +1759,7 @@
         const status = els.studio.open ? els.toast : document.getElementById('site-status');
         els.toast.classList.remove('show');
         document.getElementById('site-status').classList.remove('show');
-        status.textContent = msg;
+        status.textContent = t(msg);
         status.classList.add('show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => status.classList.remove('show'), 2500);
@@ -1917,7 +2146,6 @@
       BASSO_LINE.forEach((b, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.setAttribute('aria-label', `${b.chord} 화음, ${b.note} 저음, ${idx + 1}번째 박`);
         btn.className = 'basso-chip' + (b.minor ? ' is-minor' : '');
         btn.innerHTML = `<span class="b-gauge"></span><span>${b.chord}</span>`;
         btn.addEventListener('click', () => {
@@ -1944,7 +2172,7 @@
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'gal-card';
-        card.innerHTML = `<div class="gal-head"><span class="gal-title">${st.num} ${st.name}</span><span class="gal-badge">${st.badge}</span></div><div class="gal-canvas-wrap"><canvas></canvas></div><div class="gal-desc">${st.desc}</div>`;
+        card.innerHTML = `<div class="gal-head"><span class="gal-title">${st.num} <span>${st.name}</span></span><span class="gal-badge">${st.badge}</span></div><div class="gal-canvas-wrap"><canvas></canvas></div><div class="gal-desc">${st.desc}</div>`;
         card.addEventListener('click', () => {
           state.introMode = false; state.beatTime = idx * 8 + 2.2; lastScheduledStep = -1; setView('main');
         });
@@ -1968,18 +2196,18 @@
       const MODE_LABELS = { off: '끔', random: '임의 회전', spring: '탄성 도약', chord: '화음 고정각' };
 
       function syncUI() {
-        els.btnTheme.textContent = state.theme === 'dark' ? '밝은 테마' : '어두운 테마';
+        els.btnTheme.textContent = t(state.theme === 'dark' ? '밝은 테마' : '어두운 테마');
 
         bassoBtns.forEach((b, i) => b.classList.toggle('active', i === state.activeBassIdx));
         const stageIdx = clamp(Math.floor(((state.beatTime % TOTAL_BEATS) + TOTAL_BEATS) % TOTAL_BEATS / 8), 0, 7);
         galCards.forEach((c, i) => c.classList.toggle('active', i === stageIdx));
 
-        els.hudNote.textContent = state.lastBassLabel;
-        els.hudAngle.textContent = `회전 +${state.lastRotDeg}°`;
-        els.hudMode.textContent = MODE_LABELS[state.rotMode] || '임의 회전';
+        els.hudNote.textContent = state.lastBassLabel.split(' · ').map(t).join(' · ');
+        els.hudAngle.textContent = `${t('회전')} +${state.lastRotDeg}°`;
+        els.hudMode.textContent = t(MODE_LABELS[state.rotMode] || '임의 회전');
         els.rotLogHud.classList.toggle('hidden', !state.showLogHud);
 
-        els.playLabel.textContent = state.isPlaying ? '정지' : '재생';
+        els.playLabel.textContent = t(state.isPlaying ? '정지' : '재생');
         els.playIcon.innerHTML = state.isPlaying
           ? '<path d="M200,28H160a20,20,0,0,0-20,20V208a20,20,0,0,0,20,20h40a20,20,0,0,0,20-20V48A20,20,0,0,0,200,28Zm-4,176H164V52h32ZM96,28H56A20,20,0,0,0,36,48V208a20,20,0,0,0,20,20H96a20,20,0,0,0,20-20V48A20,20,0,0,0,96,28ZM92,204H60V52H92Z"></path>'
           : '<path d="M234.49,111.07,90.41,22.94A20,20,0,0,0,60,39.87V216.13a20,20,0,0,0,30.41,16.93l144.08-88.13a19.82,19.82,0,0,0,0-33.86ZM84,208.85V47.15L216.16,128Z"></path>';
@@ -2096,7 +2324,7 @@
           if (d.w > 0) {
             heroCtx.setTransform(d.dpr, 0, 0, d.dpr, 0, 0);
             renderKnot(heroCtx, d.w, d.h, {
-              ...common, N: 900, q: state.q, showVoiceMarkers: els.studio.open && !get('explore').hidden,
+              ...common, N: 900, q: state.q, showVoiceMarkers: els.studio.open && (!get('explore').hidden || demo === 'voice'),
               baseWidth: state.baseWidth * (Math.min(d.w, d.h) / 680),
               centerY: d.h * 0.50
             });
@@ -2222,7 +2450,7 @@
         const a = document.createElement('a'); a.href = url; a.download = name;
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`${name} 저장 완료`);
+        showToast(`${name} ${t('저장 완료')}`);
       }
 
       function exportPng(size) {
@@ -2323,7 +2551,7 @@
         frozen = value;
         state.angVel = 0;
         state.qTarget = null;
-        get('freeze').textContent = value ? '회전 다시 시작' : '현재 각도 고정';
+        get('freeze').textContent = t(value ? '회전 다시 시작' : '현재 각도 고정');
       }
 
       function knotOptions() {
@@ -2505,7 +2733,7 @@
         const button = get('record'), meter = get('progress'), status = get('record-status');
         const size = 720, cv = surface(size, size), ctx = cv.getContext('2d');
         if (!cv.captureStream || typeof MediaRecorder === 'undefined') {
-          status.textContent = '이 브라우저에서는 영상 녹화를 지원하지 않습니다.';
+          status.textContent = t('이 브라우저에서는 영상 녹화를 지원하지 않습니다.');
           return;
         }
         const duration = Number(get('duration').value) * 1000;
@@ -2538,7 +2766,7 @@
           meter.hidden = false;
           meter.value = 0;
           button.disabled = true;
-          status.textContent = '녹화 중입니다. 이 탭을 화면에 유지해 주세요.';
+          status.textContent = t('녹화 중입니다. 이 탭을 화면에 유지해 주십시오.');
           recorder.start();
           const started = performance.now();
           let cancelled = false;
@@ -2571,9 +2799,9 @@
           const type = recorder.mimeType || chunks[0]?.type || '';
           if (!type.startsWith('video/webm') || !chunks.length) throw new Error('웹엠 영상 파일을 만들 수 없습니다.');
           downloadBlob(`canon-symbol-studio-${duration / 1000}초.webm`, new Blob(chunks, { type }));
-          status.textContent = '녹화를 마쳤습니다.';
+          status.textContent = t('녹화를 마쳤습니다.');
         } catch (error) {
-          status.textContent = error.message || '영상 녹화에 실패했습니다.';
+          status.textContent = t(error.message || '영상 녹화에 실패했습니다.');
         } finally {
           cancelAnimationFrame(renderId);
           stream?.getTracks().forEach(track => track.stop());
@@ -2625,7 +2853,7 @@
         if (!file) return;
         if (!state.audioOn) {
           event.target.value = '';
-          get('local-status').textContent = '상단에서 사운드를 켠 다음 음원을 선택해 주세요.';
+          get('local-status').textContent = t('스튜디오를 닫고 상단에서 사운드를 켠 다음 음원을 선택해 주십시오.');
           return;
         }
         stopLocalAudio();
@@ -2641,13 +2869,13 @@
           get('local-back').hidden = false;
           await audio.play();
           if (audio !== localAudio) return;
-          get('local-status').textContent = '내 음원을 재생 중입니다.';
-          audio.addEventListener('ended', () => { get('local-status').textContent = '내 음원 재생을 마쳤습니다.'; });
+          get('local-status').textContent = t('내 음원을 재생 중입니다.');
+          audio.addEventListener('ended', () => { get('local-status').textContent = t('내 음원 재생을 마쳤습니다.'); });
         } catch (_) {
           if (localAudio && audio !== localAudio) return;
           if (!localAudio && localUrl) URL.revokeObjectURL(localUrl);
           stopLocalAudio();
-          get('local-status').textContent = '이 음원을 재생할 수 없습니다.';
+          get('local-status').textContent = t('이 음원을 재생할 수 없습니다.');
         }
       });
 
@@ -2660,7 +2888,7 @@
           output.hidden = false;
           output.value = `<iframe src="${escapeMarkup(url.href)}" title="${escapeMarkup(CONFIG.description)}" width="640" height="480" loading="lazy" style="border:0;max-width:100%"></iframe>`;
         } catch (_) {
-          showToast('공개 페이지의 주소를 입력해 주세요.');
+          showToast('공개 페이지의 주소를 입력해 주십시오.');
           get('embed-url').focus();
           return;
         }
@@ -2670,7 +2898,7 @@
         } catch (_) {
           output.focus();
           output.select();
-          showToast('선택된 삽입 코드를 복사해 주세요.');
+          showToast('선택된 삽입 코드를 복사해 주십시오.');
         }
       }
 
@@ -2678,7 +2906,7 @@
       function downloadAction(id, name, create) {
         bind(id, async () => {
           try { downloadBlob(name, await create()); }
-          catch (_) { showToast('파일을 만들 수 없습니다. 다시 시도해 주세요.'); }
+          catch (_) { showToast('파일을 만들 수 없습니다. 다시 시도해 주십시오.'); }
         });
       }
       downloadAction('mono', 'canon-symbol-studio-mark.svg', () => vectorBlob(svgRoot(512, 512, flatMark(512, inkColor(), 22))));
@@ -2703,13 +2931,12 @@
       bind('embed', copyEmbed);
       bind('local-back', () => {
         stopLocalAudio();
-        get('local-status').textContent = '내장 캐논으로 돌아왔습니다.';
+        get('local-status').textContent = t('내장 캐논으로 돌아왔습니다.');
       });
 
       for (const size of [24, 44, 56]) {
         const canvas = surface(1, 1);
         canvas.dataset.size = size;
-        canvas.setAttribute('aria-label', size === 56 ? '헤더 워드마크' : `${size}픽셀 워드마크`);
         canvas.setAttribute('role', 'img');
         canvas.style.height = `${size}px`;
         get('lockups').append(canvas);
@@ -2737,7 +2964,7 @@
           showToast('이 브라우저에서는 사운드를 켤 수 없습니다.');
         }
         if (audioCtx && masterGain) masterGain.gain.setTargetAtTime(state.audioOn ? .44 : 0, audioCtx.currentTime, .015);
-        get('sound').textContent = state.audioOn ? '사운드 끄기' : '사운드 켜기';
+        get('sound').textContent = t(state.audioOn ? '사운드 끄기' : '사운드 켜기');
         if (localAudio) {
           if (state.audioOn) localAudio.play().catch(() => showToast('내 음원을 재생할 수 없습니다.'));
           else localAudio.pause();
@@ -2751,11 +2978,13 @@
       });
       bind('btnCloseExport', () => els.studio.close());
       els.studio.addEventListener('close', () => {
+        stopDemo();
         els.btnOpenExport.setAttribute('aria-expanded', 'false');
         els.btnOpenExport.focus();
       });
       const tabs = Array.from(document.querySelectorAll('[data-panel]'));
       function selectTab(selected) {
+        stopDemo();
         for (const tab of tabs) {
           const active = tab === selected;
           tab.setAttribute('aria-selected', active);
@@ -2775,6 +3004,76 @@
           target.focus();
         });
       });
+      // 소개 탭의 보기: 이미 있는 기능을 잠시 켜고, 돌아갈 때 이전 상태를 되돌린다.
+      let demo = null;
+      let demoSaved = null;
+      let demoTimer = null;
+      const demoButtons = Array.from(document.querySelectorAll('[data-demo]'));
+      function startDemo(name) {
+        demoSaved = {
+          frozen, view: state.view, q: [...state.q], isPlaying: state.isPlaying, beatTime: state.beatTime,
+          settings: {
+            shape: state.shape, explode: state.explode, showVoiceDist: state.showVoiceDist, rotMode: state.rotMode,
+            introMode: state.introMode, activeBassIdx: state.activeBassIdx, lastBassLabel: state.lastBassLabel, lastRotDeg: state.lastRotDeg
+          }
+        };
+        demo = name;
+        setView('main');
+
+        if (name === 'shape') {
+          // 120° 대칭은 3엽 매듭을 정면에서 볼 때 드러난다.
+          state.shape = 'trefoil';
+          state.explode = 0.6;
+          frozen = true;
+          placeAngle(Q_FRONT);
+        } else if (name === 'voice') {
+          state.showVoiceDist = true;
+          state.introMode = false;
+          if (!state.isPlaying) togglePlay();
+        } else {
+          if (state.rotMode === 'off') state.rotMode = 'random';
+          state.manualPauseUntil = 0;
+          frozen = false;
+          let remaining = 8;
+          const ringNext = () => {
+            bassoBtns[(state.activeBassIdx + 1) % 8].click();
+            if (--remaining === 0) clearInterval(demoTimer);
+          };
+          demoTimer = setInterval(ringNext, 1200);
+          ringNext();
+        }
+
+        els.studio.classList.add('demo');
+        syncUI();
+      }
+      function stopDemo() {
+        if (!demo) return;
+        clearInterval(demoTimer);
+
+        if (state.isPlaying !== demoSaved.isPlaying) {
+          togglePlay();
+          state.beatTime = demoSaved.beatTime;
+          lastScheduledStep = -1;
+        }
+        Object.assign(state, demoSaved.settings);
+        frozen = demoSaved.frozen;
+        placeAngle(demoSaved.q);
+
+        demo = null;
+        els.studio.classList.remove('demo');
+        demoButtons.forEach(button => { button.textContent = t(button.dataset.label); });
+        setView(demoSaved.view);
+      }
+      demoButtons.forEach(button => button.addEventListener('click', () => {
+        const wasShowing = demo === button.dataset.demo;
+        stopDemo();
+        if (wasShowing) return;
+
+        startDemo(button.dataset.demo);
+        button.textContent = t('돌아가기');
+        button.scrollIntoView({ block: 'nearest' });
+      }));
+
       window.addEventListener('keydown', event => {
         if (event.ctrlKey || event.altKey || event.metaKey) return;
         if (event.target.closest('input, select, textarea, [contenteditable]')) return;
@@ -2788,9 +3087,60 @@
 
       get('home').textContent = CONFIG.brand;
       get('tagline').textContent = CONFIG.description;
+
+      // 처음 화면의 한국어 문구를 기억해 두고 언어를 바꿀 때 다시 쓴다.
+      const staticTexts = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (node.parentElement.closest('script') || !(node.nodeValue.trim() in EN)) continue;
+        staticTexts.push({ node, korean: node.nodeValue });
+      }
+      const staticAttributes = [];
+      for (const name of ['aria-label', 'title']) {
+        for (const element of document.body.querySelectorAll(`[${name}]`)) {
+          const korean = element.getAttribute(name);
+          if (korean in EN) staticAttributes.push({ element, name, korean });
+        }
+      }
+
+      function applyLanguage() {
+        els.html.lang = lang;
+        get('btnLang').textContent = lang === 'en' ? 'KR' : 'EN';
+        get('btnLang').lang = lang === 'en' ? 'ko' : 'en';
+        for (const { node, korean } of staticTexts) node.nodeValue = korean.replace(korean.trim(), t(korean.trim()));
+        for (const { element, name, korean } of staticAttributes) element.setAttribute(name, t(korean));
+
+        bassoBtns.forEach((button, index) => {
+          const { chord, note } = BASSO_LINE[index];
+          button.setAttribute('aria-label', lang === 'en'
+            ? `${chord} chord, ${note} bass, beat ${index + 1}`
+            : `${chord} 화음, ${note} 저음, ${index + 1}번째 박`);
+        });
+        for (const canvas of get('lockups').children) {
+          const size = Number(canvas.dataset.size);
+          const label = size === 56 ? (lang === 'en' ? 'Header wordmark' : '헤더 워드마크') : (lang === 'en' ? `${size}px wordmark` : `${size}픽셀 워드마크`);
+          canvas.setAttribute('aria-label', label);
+        }
+        get('sound').textContent = t(state.audioOn ? '사운드 끄기' : '사운드 켜기');
+        get('freeze').textContent = t(frozen ? '회전 다시 시작' : '현재 각도 고정');
+        for (const status of [get('local-status'), get('record-status')]) {
+          const korean = Object.keys(EN).find(key => [key, EN[key]].includes(status.textContent));
+          if (korean) status.textContent = t(korean);
+        }
+        demoButtons.forEach(button => { button.textContent = t(button.dataset.label); });
+        syncUI();
+      }
+      bind('btnLang', () => {
+        lang = lang === 'en' ? 'ko' : 'en';
+        try { localStorage.setItem(langKey, lang); } catch (_) {}
+        applyLanguage();
+      });
+
       els.html.dataset.theme = CONFIG.theme;
       if (['http:', 'https:'].includes(location.protocol)) get('embed-url').value = location.href;
       setFrozen(frozen);
+      applyLanguage();
       get('site-icon').href = URL.createObjectURL(vectorBlob(svgRoot(64, 64, flatMark(64, '#7C879A', 4.8, 144))));
       syncUI();
       reducedMotion.addEventListener('change', event => { if (event.matches) placeAngle(state.q); });
