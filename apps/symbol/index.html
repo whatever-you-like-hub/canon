@@ -2187,11 +2187,7 @@
 
       // 수동 드래그 쿼터니언 회전 (베이스 임펄스 0.6s 일시 중지)
       function attachDrag(el) {
-        let lastMove = 0;
-        let dragAxis = [0, 1, 0];
-        let dragVelocity = 0;
         el.addEventListener('pointerdown', (e) => {
-          dragVelocity = 0; lastMove = e.timeStamp;
           state.isDragging = true; state.qTarget = null; state.angVel = 0;
           state.lastX = e.clientX; state.lastY = e.clientY;
           try { el.setPointerCapture(e.pointerId); } catch (_) {}
@@ -2199,12 +2195,6 @@
         el.addEventListener('pointermove', (e) => {
           if (!state.isDragging) return;
           const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
-          const speed = Math.hypot(dx, dy);
-          if (speed > 0) {
-            dragAxis = [dy / speed, dx / speed, 0];
-            dragVelocity = clamp(speed * .008 / Math.max(.012, (e.timeStamp - lastMove) / 1000), 0, 4.8);
-          }
-          lastMove = e.timeStamp;
           const qy = qFromAxisAngle(0, 1, 0, dx * 0.008);
           const qx = qFromAxisAngle(1, 0, 0, dy * 0.008);
           state.q = qMul(qMul(qy, qx), state.q);
@@ -2213,10 +2203,6 @@
         const stop = (e) => {
           if (!state.isDragging) return;
           state.isDragging = false;
-          if (e.type === 'pointerup' && e.timeStamp - lastMove < 90 && !reducedMotion.matches && !frozen) {
-            state.angAxis = dragAxis;
-            state.angVel = dragVelocity;
-          }
           state.manualPauseUntil = state.clock + 0.6;
           try { el.releasePointerCapture(e.pointerId); } catch (_) {}
         };
