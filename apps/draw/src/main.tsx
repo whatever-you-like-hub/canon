@@ -6,11 +6,12 @@ import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Radio, RadioGroup } from 'react-aria-components'
 import {
-  Button, EmptyState, Heading, List, ListItem, SegmentedControl, SegmentedControlOption, Slider, Text, ToggleButton, Toolbar,
+  Button, EmptyState, Heading, SegmentedControl, SegmentedControlOption, SelectableCard, SelectableCardGroup, Slider, Text, Toolbar,
 } from '@canon/react'
 import { Canvas, type Tool } from './Canvas'
-import { commit, emptyHistory, redo, undo, type Stroke } from './model'
+import { commit, emptyHistory, redo, seal, undo, type Stroke } from './model'
 
+// 잉크 색은 사용자가 고르는 콘텐츠 값이라 semantic 역할이 없어 primitive 팔레트를 쓴다.
 const COLORS = [
   { name: '먹', value: 'var(--semantic-text-default)' },
   { name: '빨강', value: 'var(--color-red-600)' },
@@ -64,7 +65,8 @@ function App() {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      const key = event.key.toLowerCase()
+      // 한글 입력 상태에서도 단축키가 듣도록 글자 키는 물리 키로 읽는다.
+      const key = event.code.startsWith('Key') ? event.code.slice(3).toLowerCase() : event.key.toLowerCase()
       if ((event.metaKey || event.ctrlKey) && key === 'z') {
         event.preventDefault()
         setHistory(event.shiftKey ? redo : undo)
@@ -102,29 +104,21 @@ function App() {
         {strokes.length === 0 ? (
           <EmptyState level={3} title="획이 없습니다" description="펜으로 캔버스에 그려 보세요." />
         ) : (
-          <List>
+          <SelectableCardGroup
+            aria-label="레이어"
+            selectionMode="single"
+            value={selected ? String(selected.id) : null}
+            onValueChange={(value) => {
+              setTool('select')
+              setSelectedId(Number(value))
+            }}
+          >
             {strokes.toReversed().map((stroke) => (
-              <ListItem
-                key={stroke.id}
-                description={colorName(stroke.color)}
-                leading={<span className="draw-dot" style={{ background: stroke.color }} aria-hidden />}
-                trailing={(
-                  <ToggleButton
-                    size="sm"
-                    checked={stroke.id === selectedId}
-                    onCheckedChange={(checked) => {
-                      if (checked) setTool('select')
-                      setSelectedId(checked ? stroke.id : null)
-                    }}
-                  >
-                    선택
-                  </ToggleButton>
-                )}
-              >
+              <SelectableCard key={stroke.id} value={String(stroke.id)} description={colorName(stroke.color)}>
                 {`획 ${stroke.id}`}
-              </ListItem>
+              </SelectableCard>
             ))}
-          </List>
+          </SelectableCardGroup>
         )}
       </aside>
 
@@ -145,7 +139,9 @@ function App() {
           <>
             <Text size={14} weight="semibold">{`획 ${selected.id}`}</Text>
             <Swatches label="선택한 획의 색" value={selected.color} onChange={(value) => changeSelected({ color: value })} />
-            <Slider label="선택한 획의 굵기" minValue={1} maxValue={32} value={selected.width} onValueChange={(value) => changeSelected({ width: value }, `width:${selected.id}`)} />
+            <div onPointerUp={() => setHistory(seal)} onKeyUp={() => setHistory(seal)}>
+              <Slider label="선택한 획의 굵기" minValue={1} maxValue={32} value={selected.width} onValueChange={(value) => changeSelected({ width: value }, `width:${selected.id}`)} />
+            </div>
             <Button variant="destructive" onPress={removeSelected}>획 삭제</Button>
           </>
         )}

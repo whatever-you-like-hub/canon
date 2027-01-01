@@ -14,7 +14,8 @@ type Props = {
   onCommit: (strokes: Stroke[]) => void
 }
 
-type Drag = { pointerId: number; pointerType: string; last: Point; strokes: Stroke[] }
+// base는 끌기를 시작할 때의 획이다. 그 사이 실행 취소 등으로 바뀌면 이 끌기는 버린다.
+type Drag = { pointerId: number; pointerType: string; tool: Tool; base: Stroke[]; last: Point; strokes: Stroke[] }
 
 export function Canvas({ strokes, tool, color, width, eraserRadius, selectedId, onSelect, onCommit }: Props) {
   const drag = useRef<Drag | null>(null)
@@ -55,7 +56,7 @@ export function Canvas({ strokes, tool, color, width, eraserRadius, selectedId, 
     const next = tool === 'pen'
       ? [...strokes, { id: nextId(strokes), color, width, points: [point] }]
       : erase(strokes, point, point, eraserRadius)
-    drag.current = { pointerId: event.pointerId, pointerType: event.pointerType, last: point, strokes: next }
+    drag.current = { pointerId: event.pointerId, pointerType: event.pointerType, tool, base: strokes, last: point, strokes: next }
     setDraft(next)
     if (tool === 'eraser') setEraserAt(point)
   }
@@ -63,12 +64,13 @@ export function Canvas({ strokes, tool, color, width, eraserRadius, selectedId, 
   function move(event: PointerEvent<SVGSVGElement>) {
     const current = drag.current
     if (!current || current.pointerId !== event.pointerId) return
+    if (current.base !== strokes) return end()
 
     const box = event.currentTarget.getBoundingClientRect()
     const samples = event.nativeEvent.getCoalescedEvents?.() ?? []
     for (const sample of samples.length ? samples : [event.nativeEvent]) {
       const point = toPoint(sample, box)
-      if (tool === 'pen') {
+      if (current.tool === 'pen') {
         const stroke = current.strokes.at(-1)!
         current.strokes = [...current.strokes.slice(0, -1), { ...stroke, points: [...stroke.points, point] }]
       } else {
@@ -84,7 +86,7 @@ export function Canvas({ strokes, tool, color, width, eraserRadius, selectedId, 
     const current = drag.current
     if (!current || current.pointerId !== event.pointerId) return
     // 아무것도 지우지 않았으면 strokes와 같은 배열이라 실행 취소 단계가 늘지 않는다.
-    onCommit(current.strokes)
+    if (current.base === strokes) onCommit(current.strokes)
     end()
   }
 

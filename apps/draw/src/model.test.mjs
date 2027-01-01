@@ -21,6 +21,18 @@ test('an eraser that misses keeps the same array, so no undo step is added', () 
   assert.equal(model.commit(history, strokes), history)
 })
 
+test('a hard-pressed stroke is erased and hit at its drawn edge', () => {
+  const thick = [{ ...line, width: 20, points: line.points.map((point) => ({ ...point, pressure: 1.6 })) }]
+  assert.notEqual(model.erase(thick, at(50, 18), at(50, 18), 4), thick)
+  assert.equal(model.hitTest(thick, at(50, 18), 4).id, 1)
+})
+
+test('a sealed commit starts a new undo step', () => {
+  let history = model.commit(model.emptyHistory, [line], 'width:1')
+  history = model.commit(model.seal(history), [{ ...line, width: 9 }], 'width:1')
+  assert.equal(model.undo(history).present[0].width, 2)
+})
+
 test('undo, redo and merged commits', () => {
   let history = model.commit(model.emptyHistory, [line])
   history = model.commit(history, [{ ...line, width: 3 }], 'width:1')

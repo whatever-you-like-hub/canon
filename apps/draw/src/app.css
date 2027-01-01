@@ -59,13 +59,6 @@ body {
   stroke: var(--semantic-border-emphasis);
 }
 
-.draw-dot {
-  flex: none;
-  inline-size: var(--size-12);
-  block-size: var(--size-12);
-  border-radius: var(--radius-full);
-}
-
 .draw-swatches { display: flex; flex-wrap: wrap; gap: var(--spacing-050); }
 
 .draw-swatch {

@@ -11,6 +11,9 @@ export function commit(history: History, next: Stroke[], key?: string): History 
   return { past: merged ? history.past : [...history.past, history.present], present: next, future: [], key }
 }
 
+/** 끌기 하나가 끝나면 합치기를 닫아 다음 조절이 새 실행 취소 단계가 되게 한다. */
+export const seal = (history: History): History => ({ ...history, key: undefined })
+
 export function undo(history: History): History {
   const previous = history.past.at(-1)
   if (!previous) return history
@@ -56,11 +59,10 @@ export function erase(strokes: Stroke[], from: Point, to: Point, radius: number)
   let changed = false
 
   const result = strokes.flatMap((stroke) => {
-    const reach = radius + stroke.width / 2
     const pieces: Point[][] = [[]]
     let hit = false
     for (const point of densify(stroke.points)) {
-      if (distanceToSegment(point, from, to) <= reach) {
+      if (distanceToSegment(point, from, to) <= radius + (stroke.width * point.pressure) / 2) {
         hit = true
         pieces.push([])
       } else {
@@ -81,7 +83,10 @@ export function erase(strokes: Stroke[], from: Point, to: Point, radius: number)
 /** 위에 그린 획부터 찾는다. */
 export function hitTest(strokes: Stroke[], point: Point, slack: number) {
   return strokes.findLast((stroke) =>
-    stroke.points.some((to, index) => distanceToSegment(point, stroke.points[index - 1] ?? to, to) <= stroke.width / 2 + slack))
+    stroke.points.some((end, index) => {
+      const start = stroke.points[index - 1] ?? end
+      return distanceToSegment(point, start, end) <= (stroke.width * end.pressure) / 2 + slack
+    }))
 }
 
 /** 펜을 한 번이라도 쓴 뒤의 손가락 입력은 손바닥으로 보고 버린다. */
