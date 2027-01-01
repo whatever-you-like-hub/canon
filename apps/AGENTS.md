@@ -4,7 +4,7 @@
 **Generated:** 2026-11-22 · **Updated:** 2026-11-28
 
 ## Purpose
-`apps/`에는 배포하는 문서 사이트 `docs/`(`@canon/docs`)와 배포하지 않는 시안 도구 `drafts/`(`@canon/drafts`)가 있다. `apps/docs`는 Next.js App Router 정적 사이트로, 저장소 루트의 `DESIGN.md`와 `docs/**/*.md`(`docs/maintainers/` 제외)를 읽어 문서 web, 사이드바, 검색, 컴포넌트 playground를 만든다. 이 파일이 `apps/docs` 하위 트리 전체의 유일한 설명 문서다.
+`apps/`에는 배포하는 문서 사이트 `docs/`(`@canon/docs`)와 배포하지 않는 시안 도구 `drafts/`(`@canon/drafts`)가 있다. `symbol/`은 문서 사이트의 `/symbol/`로 배포하는 단일 HTML 페이지다. `apps/docs`는 Next.js App Router 정적 사이트로, 저장소 루트의 `DESIGN.md`와 `docs/**/*.md`(`docs/maintainers/` 제외)를 읽어 문서 web, 사이드바, 검색, 컴포넌트 playground를 만든다. 이 파일이 `apps/docs` 하위 트리 전체의 유일한 설명 문서다.
 
 ## Key Files
 
@@ -30,6 +30,15 @@
 | `drafts/src/site.tsx`, `drafts/src/base.css` | `draft site`가 고른 방향만 담아 만드는 페이지의 시작점과 두 화면이 함께 쓰는 바탕 CSS. |
 | `drafts/parts/<이름>/` | Canon에 없는 부품의 후보. `part.json`의 `chosen`은 사용자가 고른 후보이며 `draft choose`로만 바꾼다. 정식 컴포넌트가 아니다. `@canon/react`로 옮긴 부품은 폴더를 지우고 화면이 `@canon/react`에서 가져오게 한다. 지금은 남은 부품 시안이 없어 폴더가 없다. |
 | `drafts/drafts/<이름>/` | 시안 하나. `brief.md`, `draft.json`, 방향마다 `<id>.tsx`. |
+
+## symbol/
+
+Canon Symbol Studio. 매듭 심볼을 보고 로고·아이콘·영상을 뽑는 자립형 페이지다. `symbol/index.html`을 브라우저로 바로 연다. CDN과 외부 파일이 없고, pnpm workspace 패키지가 아니며, `.github/workflows/docs.yml`이 `index.html`만 `apps/docs/out/symbol/`로 복사해 배포한다.
+
+| 경로 | 설명 |
+|------|------|
+| `symbol/index.html` | 화면, 렌더러, 사운드, 추출이 모두 들어 있는 정본. 화면 CSS는 Canon 토큰 변수만 쓰고 컴포넌트 값은 `packages/react`의 CSS를 옮겼다. 매듭과 추출 결과물의 색은 렌더러가 직접 가지며 토큰이 아니다. |
+| `symbol/sync-tokens.mjs` | `canon-tokens` 표시 사이를 `packages/tokens/dist/css/variables.css`로 다시 쓴다. `pnpm --filter @canon/tokens build` 뒤에 `node apps/symbol/sync-tokens.mjs`, 어긋남 확인은 `--check`다. 표시 안은 직접 고치지 않는다. |
 
 ## Subdirectories
 

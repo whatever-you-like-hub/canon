@@ -40,6 +40,9 @@ jobs:
       - name: Build docs
         run: pnpm --filter @canon/docs... build
 
+      - name: Copy Canon Symbol Studio
+        run: mkdir -p apps/docs/out/symbol && cp apps/symbol/index.html apps/docs/out/symbol/index.html
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
