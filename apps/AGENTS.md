@@ -4,7 +4,7 @@
 **Generated:** 2026-11-22 · **Updated:** 2026-11-28
 
 ## Purpose
-`apps/`에는 배포하는 문서 사이트 `docs/`(`@canon/docs`)와 배포하지 않는 시안 도구 `drafts/`(`@canon/drafts`)가 있다. `symbol/`은 아직 배포하지 않는 단일 HTML 페이지다. `apps/docs`는 Next.js App Router 정적 사이트로, 저장소 루트의 `DESIGN.md`와 `docs/**/*.md`(`docs/maintainers/` 제외)를 읽어 문서 web, 사이드바, 검색, 컴포넌트 playground를 만든다. 이 파일이 `apps/docs` 하위 트리 전체의 유일한 설명 문서다.
+`apps/`에는 배포하는 문서 사이트 `docs/`(`@canon/docs`)와 배포하지 않는 시안 도구 `drafts/`(`@canon/drafts`)가 있다. `symbol/`은 문서 사이트의 `/symbol/`로 배포하는 단일 HTML 페이지다. `apps/docs`는 Next.js App Router 정적 사이트로, 저장소 루트의 `DESIGN.md`와 `docs/**/*.md`(`docs/maintainers/` 제외)를 읽어 문서 web, 사이드바, 검색, 컴포넌트 playground를 만든다. 이 파일이 `apps/docs` 하위 트리 전체의 유일한 설명 문서다.
 
 ## Key Files
 
@@ -33,7 +33,7 @@
 
 ## symbol/
 
-Canon Symbol Studio. 매듭 심볼을 보고 로고·아이콘·영상을 뽑는 자립형 페이지다. `symbol/index.html`을 브라우저로 바로 연다. CDN과 외부 파일이 없고, pnpm workspace 패키지가 아니며, 문서 배포(`apps/docs/out`)에 포함되지 않는다.
+Canon Symbol Studio. 매듭 심볼을 보고 로고·아이콘·영상을 뽑는 자립형 페이지다. `symbol/index.html`을 브라우저로 바로 연다. CDN과 외부 파일이 없고, pnpm workspace 패키지가 아니며, `.github/workflows/docs.yml`이 `index.html`만 `apps/docs/out/symbol/`로 복사해 배포한다.
 
 | 경로 | 설명 |
 |------|------|
