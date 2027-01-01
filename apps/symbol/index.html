@@ -2776,9 +2776,9 @@
         });
       });
       window.addEventListener('keydown', event => {
-        if (event.ctrlKey || event.altKey || event.metaKey || event.repeat) return;
+        if (event.ctrlKey || event.altKey || event.metaKey) return;
         if (event.target.closest('input, select, textarea, [contenteditable]')) return;
-        if (event.code === 'Space' && !els.studio.open && !event.target.closest('button, summary, a')) {
+        if (event.code === 'Space' && !event.repeat && !els.studio.open && !event.target.closest('button, summary, a')) {
           event.preventDefault();
           togglePlay();
         } else if (event.key.toLowerCase() === 'r') {
