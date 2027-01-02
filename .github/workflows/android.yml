@@ -10,7 +10,6 @@ on:
       - 'packages/tokens/**'
       - .github/workflows/android.yml
   pull_request:
-    branches: [main]
     paths:
       - 'android/**'
       - 'packages/tokens/**'
