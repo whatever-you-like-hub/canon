@@ -10,7 +10,7 @@
 
 | File | Description |
 |------|-------------|
-| `package.json` | `exports`(`.`, `./css`, `./tailwind`, `./tokens/*.json`, `./build`)와 `files` 배포 목록을 정의한다. `style-dictionary`는 optional peer 의존성이다. |
+| `package.json` | `exports`(`.`, `./css`(타입 검사용 `css.d.cts` 조건 포함), `./tailwind`, `./tokens/*.json`, `./build`)와 `files` 배포 목록을 정의한다. `style-dictionary`는 optional peer 의존성이다. |
 | `tsup.config.ts` | `src/index.ts`를 `dist/index.cjs`·`dist/index.mjs`·`dist/index.d.ts`로 묶는다. `clean: false`이므로 `dist/css`, `dist/tailwind`를 지우지 않는다. watch 모드에서는 `dts`를 끄고 `onSuccess`로 `node scripts/build.js && tsup --dts-only`를 실행해 CSS·Tailwind와 타입을 다시 만든다. |
 | `tsconfig.json` | `../../tsconfig.base.json`을 상속하고 `src`만 포함한다. |
 | `CHANGELOG.md` | changesets가 관리한다. 직접 편집하지 않는다. |
