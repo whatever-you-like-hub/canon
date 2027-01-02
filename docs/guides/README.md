@@ -19,7 +19,7 @@ navigationOrder: 2
 
 ## Current status
 
-`@canon/react`는 Button, IconButton, Checkbox, Dialog, Field, Menu, NumberField, Popover, RadioGroup, SegmentedControl, Select, Switch, Tabs, TextArea, TextField, ToggleButton, Tooltip을 제공하지만, 컴포넌트 사이의 선택을 일반화할 만큼 확인된 제품 사용 사례는 아직 없다. 따라서 현재 확정된 컴포넌트 선택 가이드는 없다. 가이드가 없는 질문은 일반적인 관행이나 외부 디자인 시스템을 Canon 규칙으로 추정하지 않고 미확인으로 남긴다.
+`@canon/react`는 Button, IconButton, Checkbox, Dialog, Field, Menu, NumberField, Popover, RadioGroup, SegmentedControl, Select, Switch, Tabs, TextArea, TextField, ToggleButton, Tooltip을 제공하지만, 컴포넌트 사이의 선택을 일반화할 만큼 확인된 제품 사용 사례는 아직 없다. 저장 결과를 알리는 방법만 [Save feedback guide](./save-failure.md)에 확정되어 있고, 그 밖에 확정된 컴포넌트 선택 가이드는 없다. 가이드가 없는 질문은 일반적인 관행이나 외부 디자인 시스템을 Canon 규칙으로 추정하지 않고 미확인으로 남긴다.
 
 Button, Checkbox, Dialog, Field, NumberField, RadioGroup, SegmentedControl, Select, Switch, Tabs, TextArea, TextField, ToggleButton의 실제 사용 근거가 생기면 컴포넌트 이름 하나보다 선택 질문 단위로 가이드를 추가한다. 예를 들면 `overlays`, `selection`, `fields`처럼 여러 컴포넌트의 경계를 비교하는 문서다.
 
@@ -73,6 +73,7 @@ Badge, Spinner, ToastProvider, Banner의 사용 기준은 [Components](../compon
 | 가이드 | 답하는 질문 | 근거 수준 |
 | --- | --- | --- |
 | [Overlay selection guide](./overlays.md) | Menu, 패널, Select, Tooltip, Dialog 중 무엇으로 여는가 | 확정 전. 공개 예제와 각색한 흐름으로 썼고 아래 「Sources」의 2번과 3번은 미확인 |
+| [Save feedback guide](./save-failure.md) | 폼의 저장 성공과 실패를 어디에 알리는가 | 소유자 승인 2027-01-02. Figma와 제품 사용 사례는 미확인 |
 
 ## Sources
 
