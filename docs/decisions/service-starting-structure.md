@@ -38,7 +38,9 @@ Canon에서 서비스 종류별로 시작하는 데 필요한 표현 축과 레�
 ## 3. 기존 규칙과의 관계
 
 - [Component selection guide](../patterns/README.md)의 Sources는 가이드를 추가하기 전에 실제 제품 또는 Canon 예제의 선택 맥락을 확인하도록 한다.
-- 레시피는 외부 사례를 제안의 근거로 쓴다. Canon 컴포넌트 선택 규칙은 기존 패턴에서 확인한다.
+- 레시피는 외부 사례를 제안의 근거로 쓴다. 컴포넌트별 쓰임과 선택 기준은 [Components](../components/README.md)에서 해당 문서의 「선택」 절을 확인한다.
+- 여러 컴포넌트가 함께 쓰이는 상황의 안내와 승인 상태는 [Component selection guide](../patterns/README.md)의 「Guides」 표를 확인한다.
+- [Save feedback guide](../patterns/save-failure.md)의 승인 범위는 저장 버튼으로 제출하는 폼이다. [Overlay selection guide](../patterns/overlays.md)는 확정 전 가이드다.
 - 기존 Canon 원칙에 따라 가이드에 없는 선택은 미확인으로 남긴다. [Canon design docs](../../DESIGN.md)
 - 표현 축과 컴포넌트별 `size`의 관계는 [표현 축](../expression/README.md)에서 확인한다.
 - 표현 값은 한 화면에 한 벌을 제안한다. 지원 범위는 [표현 축](../expression/README.md)과 [Mobile tokens](./mobile-tokens.md)에 있다.

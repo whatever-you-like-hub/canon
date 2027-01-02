@@ -91,7 +91,7 @@ Canon Symbol Studio. 매듭 심볼을 보고 로고·아이콘·영상을 뽑는
 - `feedback-playground.mjs`: 상태 색 예제와 Spinner 크기 목록을 제공한다.
 - `content-navigation-playground.mjs`: Avatar 크기와 Skeleton 모양 예제를 제공한다.
 - `docs.mjs`: `readDocuments()`가 `DESIGN.md`와 repo `docs/` 아래 모든 `.md`를 재귀로 읽되 `PRIVATE_DOCS_DIRECTORY`(`docs/maintainers`)는 건너뛴다. `sourceToRoute`는 `DESIGN.md` → `/`, `docs/README.md` → `/docs`처럼 매핑한다(`README`는 디렉터리 route). `toWebHref`는 상대 `.md` 링크를 web route로(`docs/maintainers/` 문서는 제외), 그 밖의 repo 경로와 `docs/maintainers/` 문서 링크를 `https://github.com/whatever-you-like-hub/canon/(blob|tree)/main/...`으로 바꾼다. `parseDocument`는 frontmatter의 `navigation`, `navigationOrder`, 첫 heading(title), headings, 검색용 body를 뽑는다. `getDocumentIndex()`는 `markdown` 본문을 뺀 색인이다.
-- `navigation.mjs`: 사이드바 섹션 키는 `getting-started`, `foundation`, `architecture`, 컴포넌트는 `navigation: component`다. `navigationOrder`가 없으면 맨 뒤에서 title 순이다. `/docs/components`는 컴포넌트 목록 맨 앞으로 옮긴다.
+- `navigation.mjs`: 사이드바 섹션 키는 `getting-started`, `recipe`, `foundation`, `architecture` 순이다. 컴포넌트는 `navigation: component`다. `navigationOrder`가 없으면 맨 뒤에서 title 순이다. `/docs/components`는 컴포넌트 목록 맨 앞으로 옮긴다.
 - `search.mjs`: 모든 검색어가 title·headings·body 중 하나에 있어야 하고 점수는 title 3, headings 2, body 1이다. 기본 8건이다.
 - `button-playground.mjs`: `initialButtonPlaygroundState`(동결 객체, 기본 `variant: 'secondary'`, `size: 'lg'`)와 `getButtonPlaygroundModel(state)`. 모델은 미리보기 props와 복사용 `jsx` 문자열을 돌려주는 순수 함수다. `component`가 `'icon'`이면 IconButton 모델이고 `destructive` variant는 `secondary`로 바꾼다.
 - `choice-playground.mjs`: `getChoicePlaygroundModel(component, size)`가 Tabs, SegmentedControl, ToggleButton의 미리보기 항목과 복사용 JSX를 만든다.
@@ -106,7 +106,7 @@ Canon Symbol Studio. 매듭 심볼을 보고 로고·아이콘·영상을 뽑는
 - 앱은 `@canon/react`, `@canon/tokens`의 빌드 산출물(`dist`)을 쓴다. 컴포넌트를 고친 뒤에는 `pnpm --filter @canon/react build`를 다시 실행해야 playground에 반영된다(`@canon/react`에는 watch 스크립트가 없다).
 - 새 컴포넌트 문서(`docs/components/<name>.md`, `navigation: component`)를 추가하면 함께 확인한다: 1) `lib/<name>-playground.mjs`와 `components/<Name>Playground.jsx`를 만들고 2) `app/docs/[...slug]/page.jsx`의 import와 `playgrounds` 키(`/docs/components/<name>`)를 추가하고 3) `globals.css`에 `.playground-<name>-stage`를 더하고 4) `lib/docs.test.mjs`의 컴포넌트 route 목록과 해당 playground 테스트를 갱신한다. playground 없이 문서만 추가하더라도 `docs.test.mjs`의 컴포넌트 route 목록은 갱신해야 한다.
 - 문서 파일명·위치를 바꾸면 route가 바뀐다. `docs.test.mjs`의 route 기대값과 다른 문서의 상대 링크를 함께 확인한다.
-- 사이드바 그룹은 문서 frontmatter가 정한다. 새 문서에 `navigation`(`getting-started`/`foundation`/`architecture`/`component`)이 없으면 사이드바에 나타나지 않고, 일반 문서의 순서는 `navigationOrder`가 정한다.
+- 사이드바 그룹은 문서 frontmatter가 정한다. 새 문서에 `navigation`(`getting-started`/`recipe`/`foundation`/`architecture`/`component`)이 없으면 사이드바에 나타나지 않고, 일반 문서의 순서는 `navigationOrder`가 정한다.
 - `docs/components/README.md`(`/docs/components`)는 `navigation: component`지만 playground가 없는 Overview이며 `app/docs/[...slug]/page.jsx`의 `playgrounds`에도 없다.
 - 검색 색인은 `layout.jsx`에서 클라이언트로 전달되는 전체 문서 본문 텍스트(`body`)를 포함한다. 비공개 내용은 `docs/`에 두지 않는다.
 - 정적 export라서 서버 런타임 기능(route handler, 동적 데이터)을 쓰지 않는다. 빌드 때 파일을 만드는 `force-static` handler인 `app/llms.txt/route.js`만 예외다. 개발 서버는 `basePath`가 빈 값이라 `http://localhost:3000/docs/components/button/`처럼 연다.

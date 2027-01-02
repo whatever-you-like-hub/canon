@@ -11,20 +11,15 @@ navigationOrder: 6
 | 축 | 값 | 바꾸는 것 | 웹에서 고르는 곳 | 기준 문서 |
 | --- | --- | --- | --- | --- |
 | `tint` | `cool`(기본), `warm` | 중립 면의 색조 | `html`의 `data-tint` | [Color](../foundations/color.md)의 「Theme axes」 |
-| `brand` | `default` | 링크, 포커스, 강조 버튼에 쓰이는 `brand/50`에서 `brand/1000`까지의 색상 램프 | 전역 CSS의 `:root`에서 `--brand-*` 재정의 | [Color](../foundations/color.md)의 「Theme axes」 |
+| `brand` | `default` | 링크, 포커스, 강조 버튼의 색 | 전역 CSS의 `:root`에서 `--brand-*` 재정의 | [Color](../foundations/color.md)의 「Theme axes」 |
 | `shape` | `default`(기본), `sharp` | 모서리 반경 단계 | `html`의 `data-shape` | [Color](../foundations/color.md)의 「4. Size tokens」 |
 | light·dark | 시스템 설정을 따름 | semantic 색 전체 | `html`의 `data-theme`으로 고정 | [토큰 빌드 스크립트](../../packages/tokens/scripts/build.js)의 CSS 출력 |
 
 **축마다 확인할 점**
 
-- `tint`는 `background/low`, `surface/*`, `border/default`·`emphasis`·`disabled`, `control/neutral`, `control/disabled`에 영향을 줍니다.
-  - 다크 모드에서는 `cool`과 `warm`이 같은 중립색을 씁니다. [Mobile tokens](../decisions/mobile-tokens.md)
-- `brand`의 기본값은 회색 팔레트입니다.
-  - 라이트의 링크와 포커스는 `--brand-600`을 씁니다. 강조 버튼은 라이트에서 `--brand-1000`, 다크에서 `--brand-400`을 씁니다.
-  - 브랜드 모드를 추가할 때는 `data-brand="<mode>"`를 씁니다. 현재 제공하는 모드는 `default`입니다.
-  - 브랜드 색을 재정의한 뒤 `canon check-contrast`로 대비를 확인합니다.
-- `shape`의 단계별 반경은 [Color](../foundations/color.md)의 「4. Size tokens」에서 확인합니다.
-  - 옛 값 `data-shape="soft"`는 기본 모서리를 씁니다.
+- `tint`의 두 값은 다크 모드에서 같은 중립색을 씁니다. [Mobile tokens](../decisions/mobile-tokens.md)
+- 브랜드 모드를 추가할 때는 `data-brand="<mode>"`를 씁니다.
+- 브랜드 색을 재정의한 뒤 `canon check-contrast`로 대비를 확인합니다.
 - light·dark는 semantic 토큰의 두 모드입니다. `data-theme`을 생략하면 시스템 설정을 따르고 `data-theme="light"`로 밝은 모드에 고정할 수 있습니다.
 
 **적용 위치**
