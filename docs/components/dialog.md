@@ -29,6 +29,7 @@ import { Button, Dialog, DialogClose, DialogDescription, DialogFooter, DialogTit
 목록의 각 행에서 삭제를 확인받는 예시입니다.
 
 - `deleteDocument`는 삭제에 실패하면 reject합니다.
+- 처리 중에는 창을 닫을 수 없으므로 `deleteDocument`에 시간 제한을 두고, 응답이 없으면 reject합니다.
 - 처음 포커스는 가장 덜 파괴적인 동작인 취소에 둡니다.
 - 처리 중에는 `closeOnEscape={!pending}`과 취소의 `disabled={pending}`으로 창을 닫지 못하게 합니다. 바깥 클릭은 기본값에서 창을 닫지 않습니다.
 - 사용자의 연타는 삭제 버튼의 `pending`이 막으므로 별도 가드를 두지 않습니다. 코드가 한 작업 안에서 누르기를 여러 번 일으키면 `pending`이 반영되기 전이라 막히지 않습니다.
@@ -110,11 +111,11 @@ export function DocumentList({ initialDocuments, deleteDocument }: {
   function handleDeleted(id: string) {
     const index = documents.findIndex((doc) => doc.id === id)
     const remaining = documents.filter((doc) => doc.id !== id)
-    const next = remaining[index] ?? remaining[index - 1]
+    const neighbor = remaining[index] ?? remaining[index - 1]
 
-    // 행과 창을 먼저 화면에서 없앤다. 창이 열려 있는 동안 옮긴 포커스는 창이 다시 가져간다.
-    flushSync(() => setDocuments(remaining))
-    document.getElementById(next ? `delete-${next.id}` : 'document-list-title')?.focus()
+    // 행과 창을 먼저 화면에서 없앤다. 창이 남아 있을 때 옮긴 포커스는 유지되지 않는다.
+    flushSync(() => setDocuments((current) => current.filter((doc) => doc.id !== id)))
+    document.getElementById(neighbor ? `delete-${neighbor.id}` : 'document-list-title')?.focus()
   }
 
   return (
