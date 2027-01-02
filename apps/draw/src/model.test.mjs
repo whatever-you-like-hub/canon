@@ -29,6 +29,20 @@ test('a hard-pressed stroke is erased and hit at its drawn edge', () => {
   assert.equal(model.hitTest(thick, at(50, 18), 4).id, 1)
 })
 
+test('a one-point piece the eraser did not touch survives', () => {
+  const result = model.erase([line], at(93, 0), at(93, 0), 4)
+  assert.deepEqual(result.map((stroke) => stroke.points.length > 1), [true, false])
+  assert.equal(result[1].points[0].x, 100)
+})
+
+test('erasing the visible edge of a pressure-thickened segment removes it and keeps the drawn width', () => {
+  // 선분은 끝점 필압의 굵기(32px)로 그려지므로 y=16까지 보인다.
+  const stroke = { ...line, width: 20, points: [{ ...at(0, 0), pressure: 0.4 }, { ...at(100, 0), pressure: 1.6 }] }
+  const result = model.erase([stroke], at(10, 18), at(10, 18), 4)
+  assert.equal(result.length, 2)
+  assert.deepEqual([...new Set(result[1].points.slice(1).map((point) => model.segmentWidth(stroke, point)))], [32])
+})
+
 test('a sealed commit starts a new undo step', () => {
   let history = model.commit(model.emptyHistory, [line], 'width:1')
   history = model.commit(model.seal(history), [{ ...line, width: 9 }], 'width:1')
