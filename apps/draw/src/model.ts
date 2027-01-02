@@ -46,7 +46,8 @@ export const segmentWidth = (stroke: Stroke, end: Point) => stroke.width * end.p
 function densify(points: Point[]) {
   return points.flatMap((point, index) => {
     const previous = points[index - 1]
-    if (!previous) return [point]
+    // 첫 점의 필압은 그려지지 않으므로 첫 선분의 굵기에 맞춘다.
+    if (!previous) return [{ ...point, pressure: (points[1] ?? point).pressure }]
     const steps = Math.max(1, Math.ceil(Math.hypot(point.x - previous.x, point.y - previous.y) / 2))
     return Array.from({ length: steps }, (_, step) => {
       const ratio = (step + 1) / steps
@@ -83,11 +84,11 @@ export function erase(strokes: Stroke[], from: Point, to: Point, radius: number)
 
     changed = true
     const kept = pieces.filter((piece) => piece.length > 0)
-    return kept.map((points, index) => ({
+    return kept.map((piece, index) => ({
       ...stroke,
       id: index === 0 ? stroke.id : id++,
       label: kept.length > 1 ? `${stroke.label}-${index + 1}` : stroke.label,
-      points,
+      points: piece,
     }))
   })
 
@@ -99,7 +100,9 @@ export function hitTest(strokes: Stroke[], point: Point, slack: number) {
   return strokes.findLast((stroke) =>
     stroke.points.some((end, index) => {
       const start = stroke.points[index - 1] ?? end
-      return distanceToSegment(point, start, end) <= segmentWidth(stroke, end) / 2 + slack
+      // 첫 점은 첫 선분의 굵기로 보인다.
+      const drawnEnd = index === 0 ? stroke.points[1] ?? end : end
+      return distanceToSegment(point, start, end) <= segmentWidth(stroke, drawnEnd) / 2 + slack
     }))
 }
 

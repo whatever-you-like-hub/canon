@@ -43,6 +43,13 @@ test('erasing the visible edge of a pressure-thickened segment removes it and ke
   assert.deepEqual([...new Set(result[1].points.slice(1).map((point) => model.segmentWidth(stroke, point)))], [32])
 })
 
+test('the undrawn pressure of the first point does not widen erase or hit', () => {
+  // 첫 선분은 둘째 점의 필압(8px)으로 그려진다.
+  const strokes = [{ ...line, width: 20, points: [{ ...at(0, 0), pressure: 1.6 }, { ...at(100, 0), pressure: 0.4 }] }]
+  assert.equal(model.erase(strokes, at(0, 16), at(0, 16), 4), strokes)
+  assert.equal(model.hitTest(strokes, at(0, 16), 4), undefined)
+})
+
 test('a sealed commit starts a new undo step', () => {
   let history = model.commit(model.emptyHistory, [line], 'width:1')
   history = model.commit(model.seal(history), [{ ...line, width: 9 }], 'width:1')
