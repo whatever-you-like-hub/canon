@@ -1954,28 +1954,25 @@
        * ===================================================================== */
       const PRESSURE_MULT = { off: 0, soft: 0.45, clear: 0.85, bold: 1.32 };
 
-      const DRAWING_SECONDS = 3.2;
-      const TRAIL_SECONDS = 0.74;
-      const VOICE_DELAY_SECONDS = 1.45;
       const DRAWING_LOOP_SECONDS = 6.4;
+      const TRAIL_SECONDS = 1.24;
+      const VOICE_DELAY_SECONDS = 1.45;
+      const TRACE_ENTER_SECONDS = 0.24;
 
       function drawingProgress(seconds) {
-        const progress = clamp(seconds / DRAWING_SECONDS, 0, 1);
+        const progress = seconds / DRAWING_LOOP_SECONDS;
         return progress - 0.48 * Math.sin(progress * TWO_PI) / TWO_PI;
       }
 
-      function drawingWindows(time) {
+      function drawingTraces(time) {
         return [0, 1, 2].flatMap(voice => {
           const elapsed = time - voice * VOICE_DELAY_SECONDS;
           if (elapsed <= 0) return [];
-          const age = elapsed % DRAWING_LOOP_SECONDS;
-          if (age >= DRAWING_SECONDS + TRAIL_SECONDS) return [];
 
-          // 뒤따르는 성부도 같은 속도 변화로 같은 곡선을 그린다.
-          const front = drawingProgress(age);
-          const tail = drawingProgress(age - TRAIL_SECONDS);
-          const opacity = lerp(1, 0.18, smoothstep(0.88, 2.22, age));
-          return [{ voice, front, tail, opacity }];
+          // 지연된 시각을 같은 곡선에 대입하고, 이음새를 넘는 획의 길이를 보존한다.
+          const progress = drawingProgress(elapsed);
+          const length = progress - drawingProgress(Math.max(0, elapsed - TRAIL_SECONDS));
+          return [{ voice, front: progress % 1, length, entrance: smoothstep(0, TRACE_ENTER_SECONDS, elapsed) }];
         });
       }
 
@@ -2060,9 +2057,10 @@
         } = opts;
 
         const isDark = theme === 'dark';
+        const background = drawing && `rgb(${drawing.background.join(',')})`;
         ctx.clearRect(0, 0, width, height);
-        if (!transparentBg) {
-          ctx.fillStyle = isDark ? '#000000' : '#FFFFFF';
+        if (!transparentBg || drawing) {
+          ctx.fillStyle = background || (isDark ? '#000000' : '#FFFFFF');
           ctx.fillRect(0, 0, width, height);
         }
 
@@ -2107,25 +2105,28 @@
         for (let i = 0; i < N; i++) {
           const vertex = verts[i];
           const depth = clamp((vertex.rz - zMin) / zSpan, 0, 1);
-          let { glow, domV } = vertex;
-          let opacity = 1;
+          let rgb = shadeRgb(theme, depth, vertex.glow, vertex.domV, showVoiceDist);
           if (drawing) {
             const progress = i / N;
             let reveal = 0;
-            for (const { voice, front, tail, opacity: windowOpacity } of drawing.windows) {
-              if (progress <= tail || progress >= front) continue;
-              const tailFade = smoothstep(tail, tail + 0.11, progress);
-              const frontFade = smoothstep(front, front - 0.014, progress);
-              reveal = tailFade * frontFade * windowOpacity;
-              domV = voice;
+            let traceRgb = rgb;
+            for (const { voice, front, length, entrance } of drawing.traces) {
+              const distance = front >= progress ? front - progress : 1 + front - progress;
+              if (distance >= length) continue;
+              const frontFade = smoothstep(0, Math.min(0.012, length * 0.25), distance);
+              const tailFade = 1 - smoothstep(length * 0.18, length, distance);
+              reveal = frontFade * tailFade * entrance;
+              traceRgb = shadeRgb(theme, depth, 1, voice, showVoiceDist);
               break;
             }
-            opacity = lerp(drawing.backdrop, 1, reveal);
-            if (opacity === 0) continue;
-            if (reveal > 0) glow = lerp(glow, 1, drawing.amount);
+            if (drawing.backdrop === 0 && reveal === 0) continue;
+            rgb = rgb.map((channel, index) => {
+              const base = lerp(drawing.background[index], channel, drawing.backdrop);
+              const trace = lerp(channel, traceRgb[index], drawing.amount);
+              return Math.round(lerp(base, trace, reveal));
+            });
           }
-          const rgb = shadeRgb(theme, depth, glow, domV, showVoiceDist).join(',');
-          strokeColors[i] = opacity === 1 ? `rgb(${rgb})` : `rgba(${rgb},${opacity})`;
+          strokeColors[i] = `rgb(${rgb.join(',')})`;
         }
 
         const segs = [];
@@ -2134,9 +2135,11 @@
           if (!strokeColors[i] && !strokeColors[j]) continue;
           segs.push({ i, j, zMid: 0.5 * (verts[i].rz + verts[j].rz) });
         }
-        segs.sort((a, b) => a.zMid - b.zMid);
+        if (!drawing) segs.sort((a, b) => a.zMid - b.zMid);
 
         ctx.save();
+        // 배경과 섞은 불투명 색의 대비만 취해 둥근 끝과 교차점의 농도가 누적되지 않는다.
+        if (drawing) ctx.globalCompositeOperation = isDark ? 'lighten' : 'darken';
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         for (let s = 0; s < segs.length; s++) {
@@ -2147,15 +2150,19 @@
           if (len < 0.08) ctx.strokeStyle = c1 ?? c0;
           else {
             const grad = ctx.createLinearGradient(p0.sx, p0.sy, p1.sx, p1.sy);
-            grad.addColorStop(0, c0 ?? 'transparent');
-            grad.addColorStop(1, c1 ?? 'transparent');
+            grad.addColorStop(0, c0 ?? background);
+            grad.addColorStop(1, c1 ?? background);
             ctx.strokeStyle = grad;
           }
           ctx.lineWidth = Math.max(0.75, 0.5 * (p0.w + p1.w));
           ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
         }
 
-        if (!drawing && !isExport && showVoiceDist && showVoiceMarkers) {
+        if (!isExport && showVoiceDist && showVoiceMarkers && drawing?.backdrop !== 0) {
+          if (drawing) {
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = drawing.backdrop;
+          }
           voices.forEach((vo) => {
             if (!vo.active) return;
             const idx = Math.floor((vo.tHead / TWO_PI) * N) % N;
@@ -2246,9 +2253,7 @@
         els.hudMode.textContent = t(MODE_LABELS[state.rotMode] || '임의 회전');
         els.rotLogHud.classList.toggle('hidden', !state.showLogHud);
 
-        const drawing = state.drawing;
-        const playing = state.isPlaying || (drawing && !drawing.paused && !reducedMotion.matches);
-        els.btnPlay.disabled = !!drawing && reducedMotion.matches && !state.isPlaying && !drawing.resumeScore;
+        const playing = state.isPlaying;
         els.playLabel.textContent = t(playing ? '정지' : '재생');
         els.playIcon.innerHTML = playing
           ? '<path d="M200,28H160a20,20,0,0,0-20,20V208a20,20,0,0,0,20,20h40a20,20,0,0,0,20-20V48A20,20,0,0,0,200,28Zm-4,176H164V52h32ZM96,28H56A20,20,0,0,0,36,48V208a20,20,0,0,0,20,20H96a20,20,0,0,0,20-20V48A20,20,0,0,0,96,28ZM92,204H60V52H92Z"></path>'
@@ -2337,18 +2342,7 @@
           syncUI();
         }
 
-        let drawing;
-        if (state.drawing) {
-          // 분해 중에는 획만 움직이고 자동 회전은 멈춘다.
-          state.qTarget = null;
-          state.angVel = 0;
-          if (!state.drawing.paused && !reducedMotion.matches) state.drawing.time += dt;
-          drawing = {
-            amount: state.decomposition,
-            backdrop: (1 - state.decomposition) ** 2,
-            windows: drawingWindows(reducedMotion.matches ? 0.95 : state.drawing.time)
-          };
-        } else if (!state.isDragging && !frozen) {
+        if (!state.isDragging && !frozen) {
           if (state.qTarget) {
             state.q = qSlerp(state.q, state.qTarget, 1 - Math.exp(-6.0 * dt));
             const dot = Math.abs(state.q[0]*state.qTarget[0] + state.q[1]*state.qTarget[1] + state.q[2]*state.qTarget[2] + state.q[3]*state.qTarget[3]);
@@ -2362,6 +2356,22 @@
             const damp = DAMP_MAP[state.rotFeel] ?? 3.3;
             state.angVel *= Math.exp(-damp * dt);
           }
+        }
+
+        let drawing;
+        if (state.drawing) {
+          if (!state.drawing.paused && !reducedMotion.matches) state.drawing.time += dt;
+          let background = state.theme === 'dark' ? [0, 0, 0] : [255, 255, 255];
+          if (state.view !== 'main') {
+            const cards = state.view === 'multi' ? els.multiGrid : els.galleryGrid;
+            background = getComputedStyle(cards.firstElementChild).backgroundColor.match(/\d+/g).slice(0, 3).map(Number);
+          }
+          drawing = {
+            amount: state.decomposition,
+            backdrop: (1 - state.decomposition) ** 2,
+            background,
+            traces: drawingTraces(reducedMotion.matches ? 0.95 : state.drawing.time)
+          };
         }
 
         const common = {
@@ -2422,28 +2432,12 @@
 
       function togglePlay() {
         state.isPlaying = !state.isPlaying;
+        if (state.drawing) state.drawing.paused = !state.isPlaying;
         if (state.isPlaying) { ensureAudio(); startScheduler(); }
         else stopScheduler();
         syncUI();
       }
-      function togglePlayback() {
-        const drawing = state.drawing;
-        if (!drawing) {
-          togglePlay();
-          return;
-        }
-        if (state.isPlaying) {
-          drawing.paused = true;
-          drawing.resumeScore = true;
-          togglePlay();
-          return;
-        }
-        if (reducedMotion.matches && !drawing.resumeScore) return;
-        drawing.paused = !drawing.paused;
-        if (!drawing.paused && drawing.resumeScore) togglePlay();
-        else syncUI();
-      }
-      els.btnPlay.addEventListener('click', togglePlayback);
+      els.btnPlay.addEventListener('click', togglePlay);
 
 
       els.btnIntro.addEventListener('click', () => {
@@ -2458,13 +2452,6 @@
         const prev = state.rotMode;
         if (prev === 'off') state.rotMode = 'random';
         triggerBassImpulse(state.activeBassIdx, true);
-        if (state.drawing) {
-          if (state.qTarget) placeAngle(state.qTarget);
-          else if (state.angVel) {
-            const angle = state.lastRotDeg * Math.PI / 180;
-            placeAngle(qMul(qFromAxisAngle(...state.angAxis, angle), state.q));
-          }
-        }
         if (prev === 'off') state.rotMode = 'off';
       });
 
@@ -2483,14 +2470,14 @@
       document.querySelectorAll('[data-cam]').forEach((b) => b.addEventListener('click', () => {
         state.camPreset = b.dataset.cam;
         const angle = state.camPreset === 'front' ? Q_FRONT : Q_OBLIQUE;
-        if (frozen || reducedMotion.matches || state.drawing) placeAngle(angle);
+        if (frozen || reducedMotion.matches) placeAngle(angle);
         else state.qTarget = [...angle];
         state.angVel = 0; syncUI();
       }));
 
       function restartDrawing() {
         state.drawing = {
-          time: 0, paused: false, resumeScore: false,
+          time: TRACE_ENTER_SECONDS, paused: false,
           beatTime: state.beatTime, introMode: state.introMode
         };
       }
@@ -3170,7 +3157,7 @@
         if (event.target.closest('input, select, textarea, [contenteditable]')) return;
         if (event.code === 'Space' && !event.repeat && !els.studio.open && !event.target.closest('button, summary, a')) {
           event.preventDefault();
-          togglePlayback();
+          togglePlay();
         } else if (event.key.toLowerCase() === 'r') {
           els.btnRandomOnce.click();
         }
@@ -3236,7 +3223,6 @@
       syncUI();
       reducedMotion.addEventListener('change', event => {
         if (event.matches) placeAngle(state.q);
-        if (state.drawing) syncUI();
       });
       document.addEventListener('visibilitychange', updateVisibility);
       if ('IntersectionObserver' in window) {
