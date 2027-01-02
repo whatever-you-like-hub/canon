@@ -1717,7 +1717,9 @@
         const scaleY = 1.84 / Math.max(1, aspect) / (top - bottom);
         return phase => {
           const { x, y, z } = align(phase);
-          return [(x - centerX) * scaleX, (y - centerY) * scaleY, z];
+          // 구간이 바뀌어도 같은 위상의 깊이 파동이 세 성부 사이의 간격을 받쳐 준다.
+          const depth = .8 * z + .36 * Math.cos(phase - 1.22);
+          return [(x - centerX) * scaleX, (y - centerY) * scaleY, depth];
         };
       }
 
@@ -1731,43 +1733,42 @@
           [.87, .60], [.73, .86], [.48, .99], [.16, .94], [-.08, .75], [-.20, .49], [-.15, .27]
         ]),
         drawnLoop([
-          [-.85, .47], [-.68, .74], [-.36, .59], [-.03, .23], [.23, .01], [.47, -.09],
-          [.72, -.03], [.88, .21], [.89, .52], [.66, .73], [.34, .56], [.02, .23],
-          [-.26, -.16], [-.33, -.44], [-.2, -.61], [.04, -.66], [.3, -.51], [.36, -.34],
-          [.44, -.09], [.56, .11], [.72, .2], [.87, .1], [.78, -.27], [.49, -.62],
+          [-.89, .475], [-.72, .735], [-.336, .761], [-.03, .23], [.23, .01], [.468, -.12],
+          [.728, -.08], [.88, .128], [.883, .392], [.71, .606], [.39, .61], [.02, .23],
+          [-.26, -.16], [-.33, -.44], [-.18, -.662], [.11, -.699], [.33, -.55], [.42, -.342],
+          [.438, -.14], [.52, .045], [.71, .11], [.88, -.01], [.877, -.328], [.474, -.667],
           [.14, -.8], [-.2, -.74], [-.51, -.45], [-.75, -.05], [-.87, .21]
         ]),
         // 넓게 벌어지는 교차와 그 아래를 가로지르는 고리.
-        stageLoop([[-.94, .41, .14], [-.65, .68, .34], [-.14, .29, .64], [.46, -.07, .40],
-          [.94, .44, .07], [.80, .67, -.21], [.29, .31, -.49], [-.19, -.73, -.31],
-          [-.58, -.62, -.05], [.36, -.21, .17], [.72, -.45, -.33], [.42, -.77, -.48], [-.52, -.56, -.22]]),
+        stageLoop([[-1.049, .187, .278], [-.68, .6, .053], [-.031, .46, .153], [.46, -.07, .184], [.995, .114, -.002],
+          [.84, .543, -.181], [.12, .336, -.142], [-.117, -.852, .006], [-.65, -.662, .227], [-.14, -.075, -.092],
+          [.793, -.246, -.156], [.622, -.8, .038], [-.47, -.789, .077]]),
         // 좌우에 작은 고리가 둘씩 달린 비대칭 직조.
         drawnLoop([
-          [-.88, -.12], [-.72, .22], [-.34, .47], [-.43, .72], [-.72, .61], [-.65, .3],
-          [-.32, .11], [.12, -.06], [.55, -.27], [.69, -.52], [.52, -.66], [.33, -.5],
-          [.41, -.25], [.72, .09], [.88, .37], [.74, .64], [.5, .57], [.43, .32],
-          [.26, .08], [-.29, -.39], [-.61, -.69], [-.89, -.47]
+          [-.88, -.12], [-.645, .171], [-.3, .459], [-.322, .77], [-.602, .819], [-.806, .494],
+          [-.537, .114], [.12, -.06], [.56, -.199], [.75, -.414], [.69, -.68], [.396, -.766],
+          [.235, -.424], [.644, .013], [.917, .34], [.842, .64], [.529, .666], [.251, .356],
+          [.135, .155], [-.29, -.39], [-.64, -.671], [-.911, -.495]
         ]),
         // 양쪽 바깥 고리의 안으로 각각 한 번 더 감긴다.
-        stageLoop([[-.94, .16, .15], [-.78, .54, .44], [-.36, .68, .38], [.23, .40, .11],
-          [.57, -.17, -.45], [.38, -.38, -.49], [.14, -.15, -.14], [.26, .42, .26],
-          [.67, .69, .55], [.92, .30, .48], [.79, -.34, .15], [.45, -.59, -.29],
-          [-.08, -.49, -.49], [-.50, -.13, -.40], [-.57, .28, .11], [-.32, .26, .64],
-          [-.29, -.19, .45], [-.61, -.53, -.01], [-.92, -.36, -.29]]),
+        stageLoop([[-.94, .088, .135], [-.78, .377, .229], [-.36, .68, .205], [.203, .53, .033], [.684, .16, -.263],
+          [.59, -.41, -.266], [.106, -.448, -.044], [-.113, .331, .163], [.636, .607, .254], [.92, .331, .201],
+          [.79, -.258, -.023], [.45, -.552, -.155], [-.08, -.49, -.265], [-.418, -.235, -.182], [-.65, .115, .223],
+          [-.46, .41, .199], [-.027, .302, .081], [-.53, -.39, -.075], [-.936, -.241, -.078]]),
         // 작은 윗고리와 넓은 아랫고리가 비스듬히 맞물린다.
         drawnLoop([
-          [-.14, .10], [-.38, .46], [-.31, .88], [-.03, 1], [.19, .88], [.07, .62],
-          [-.25, .39], [-.60, .13], [-.73, -.18], [-.64, -.52], [-.33, -.69], [.01, -.58],
-          [.32, -.28], [.47, .06], [.36, .39], [.06, .43], [-.03, .20], [.08, -.04],
-          [.39, -.26], [.67, -.47], [.65, -.65], [.39, -.69], [.06, -.53], [-.14, -.28]
+          [-.14, .1], [-.38, .46], [-.31, .88], [-.052, 1.034], [.131, .88], [.05, .601],
+          [-.25, .39], [-.6, .13], [-.73, -.18], [-.64, -.52], [-.33, -.69], [.01, -.58],
+          [.32, -.28], [.559, .06], [.463, .504], [.11, .513], [-.069, .2], [.075, -.069],
+          [.468, -.154], [.67, -.394], [.601, -.65], [.354, -.706], [.06, -.53], [-.14, -.28]
         ]),
         drawnLoop([
-          [0, .33], [-.21, .58], [-.20, .85], [0, .99], [.23, .88], [.22, .63],
-          [.02, .35], [-.32, .12], [-.65, .10], [-.89, .22], [-.86, .46], [-.60, .52],
+          [0, .33], [-.21, .58], [-.2, .85], [0, .99], [.23, .88], [.22, .63],
+          [.02, .35], [-.32, .12], [-.65, .1], [-.89, .22], [-.86, .46], [-.6, .52],
           [-.36, .28], [-.11, -.14], [.12, -.46], [.47, -.68], [.74, -.68], [.82, -.46],
-          [.57, -.24], [.24, -.20], [0, -.22], [-.35, -.29], [-.66, -.53], [-.61, -.72],
-          [-.33, -.69], [-.07, -.46], [.13, -.09], [.36, .25], [.62, .49], [.85, .44],
-          [.91, .22], [.67, .10], [.37, .12]
+          [.57, -.24], [.24, -.2], [.021, -.213], [-.413, -.214], [-.67, -.47], [-.606, -.72],
+          [-.315, -.75], [-.005, -.486], [.202, -.132], [.36, .25], [.604, .487], [.861, .451],
+          [.9, .242], [.67, .1], [.37, .12]
         ]),
         // 다섯 바깥 고리 사이에 여백을 두어 가운데 교차가 한곳에 몰리지 않게 한다.
         t => [
@@ -1777,10 +1778,10 @@
         ],
         drawnLoop([
           [-.03, .82], [-.39, .88], [-.73, .69], [-.92, .37], [-.96, .02], [-.89, -.35],
-          [-.68, -.67], [-.34, -.82], [.02, -.78], [.32, -.58], [.58, -.32], [.73, -.29],
-          [.82, -.43], [.73, -.64], [.47, -.79], [.10, -.83], [-.28, -.70], [-.54, -.43],
-          [-.65, -.10], [-.62, .24], [-.44, .55], [-.15, .79], [.22, .87], [.57, .77],
-          [.82, .55], [.82, .35], [.68, .29], [.51, .41], [.26, .65]
+          [-.68, -.67], [-.34, -.82], [-.02, -.727], [.254, -.469], [.49, -.32], [.73, -.29],
+          [.888, -.43], [.83, -.686], [.525, -.864], [.1, -.83], [-.28, -.7], [-.54, -.43],
+          [-.65, -.1], [-.62, .24], [-.44, .55], [-.15, .79], [.22, .87], [.599, .86],
+          [.886, .616], [.82, .35], [.616, .29], [.459, .386], [.315, .55]
         ])
       ].map((curve, stage) => stageForm(curve, STAGE_FORMS[stage]));
 
@@ -1878,7 +1879,7 @@
         // 첫 매듭은 낮게 돌아 나오는 본선이 둥근 끝에서 다시 들리지 않게 한다.
         const firstStageEnd = stages[1]?.start ?? Infinity;
         const headCurl = stages[0].shape === 0
-          ? lerp(.02, .05, curveBlend(0, MIDI_MORPH_SECONDS, time - firstStageEnd))
+          ? lerp(.014, .05, curveBlend(0, MIDI_MORPH_SECONDS, time - firstStageEnd))
           : .05;
         const head = bend(contour(0), contour(step), headSpan, .09, headCurl * headStrength, -.02 * headStrength);
         // 짧은 시작과 끝에서는 본선에 붙어 있는 꼬리 굴곡을 서서히 드러낸다.
@@ -1921,9 +1922,19 @@
       const hexRgb = hex => [1, 3, 5].map(offset => parseInt(hex.slice(offset, offset + 2), 16));
       const rgbHex = rgb => '#' + rgb.map(value => value.toString(16).padStart(2, '0')).join('');
 
-      function voiceColorValues() {
-        return state.voicePalette ?? Array.from({ length: 3 }, (_, voice) =>
-          rgbHex(shadeRgb(state.theme, .5, .9, voice, true)));
+      function voiceColorValues(theme, palette) {
+        return Array.from({ length: 3 }, (_, voice) => palette?.colors[voice]
+          ?? rgbHex(shadeRgb(theme, .5, .9, voice, true)));
+      }
+
+      function setVoiceColor(palette, voice, color) {
+        const colors = palette ? palette.colors.slice() : [null, null, null];
+        colors[voice] = color;
+        return { colors, blend: palette?.blend ?? false };
+      }
+
+      function renderVoicePalette(palette) {
+        return palette && { colors: palette.colors.map(color => color && hexRgb(color)), blend: palette.blend };
       }
 
       function shadeRgb(theme, zNorm, glow, domV, showVoiceDist) {
@@ -1944,19 +1955,22 @@
 
       function ribbonRgb(theme, depth, point, showVoiceDist, amount = 0, voicePalette) {
         const base = shadeRgb(theme, depth, 0, -1, false);
-        if (showVoiceDist && voicePalette && point.voicePhase !== undefined) {
+        const mutedInk = theme === 'dark' ? [112, 117, 130] : [149, 154, 166];
+        const muted = base.map((channel, i) => lerp(channel, mutedInk[i], .69 * amount));
+
+        if (showVoiceDist && voicePalette?.blend && point.voicePhase !== undefined) {
           const voice = Math.floor(point.voicePhase);
           const mix = smoothstep(0, 1, point.voicePhase - voice);
-          const from = voicePalette[voice % 3], to = voicePalette[(voice + 1) % 3];
-          return base.map((ink, i) => Math.round(lerp(ink, lerp(from[i], to[i], mix), .84 + .16 * depth)));
+          const from = voicePalette.colors[voice % 3];
+          const to = voicePalette.colors[(voice + 1) % 3];
+          // 분해 보기에서도 현재 성부는 선명하게, 지나간 자리의 색은 차분하게 그린다.
+          const weight = (.84 + .16 * depth) * lerp(1, .34 + .66 * point.glow, amount);
+          return muted.map((ink, i) => Math.round(lerp(ink, lerp(from[i], to[i], mix), weight)));
         }
         if (!point.glow && !amount) return base;
-        const accent = shadeRgb(theme, depth, .9, point.domV, showVoiceDist);
-        const mutedInk = theme === 'dark' ? [112, 117, 130] : [149, 154, 166];
-        return base.map((channel, i) => {
-          const muted = lerp(channel, mutedInk[i], .69 * amount);
-          return Math.round(lerp(muted, accent[i], point.glow));
-        });
+        const override = showVoiceDist && voicePalette?.colors[point.domV];
+        const accent = override || shadeRgb(theme, depth, .9, point.domV, showVoiceDist);
+        return muted.map((ink, i) => Math.round(lerp(ink, accent[i], point.glow)));
       }
 
       function betweenRibbonPoints(a, b, fraction) {
@@ -2204,7 +2218,7 @@
           ? '재생 중 세 성부가 지나가는 자리를 색으로 구분합니다.'
           : '붓 필압이 꺼져 있으면 모든 성부가 같은 색으로 보입니다.');
         get('voiceColors').hidden = !voiceColorsAvailable || !state.showVoiceDist;
-        const voiceColors = voiceColorValues();
+        const voiceColors = voiceColorValues(state.theme, state.voicePalette);
         get('voiceLegend').querySelectorAll('input').forEach(input => {
           input.value = voiceColors[Number(input.dataset.voiceColor)];
         });
@@ -2298,7 +2312,7 @@
           pressureMode: state.pressureMode,
           midiScene: currentMidiScene(midiTime, true),
           showVoiceDist: state.showVoiceDist, showAxis: state.showAxis,
-          voicePalette: state.voicePalette?.map(hexRgb)
+          voicePalette: renderVoicePalette(state.voicePalette)
         };
 
         if (state.view === 'main') {
@@ -2365,14 +2379,13 @@
       });
       document.getElementById('voiceDefault').addEventListener('click', () => { state.voicePalette = null; syncUI(); });
       document.getElementById('voiceShuffle').addEventListener('click', () => {
-        const choices = VOICE_PALETTES.filter(palette => palette !== state.voicePalette);
-        state.voicePalette = choices[Math.floor(Math.random() * choices.length)];
+        const choices = VOICE_PALETTES.filter(colors => colors !== state.voicePalette?.colors);
+        state.voicePalette = { colors: choices[Math.floor(Math.random() * choices.length)], blend: true };
         syncUI();
       });
       document.getElementById('voiceLegend').addEventListener('input', event => {
-        const colors = voiceColorValues().slice();
-        colors[Number(event.target.dataset.voiceColor)] = event.target.value;
-        state.voicePalette = colors;
+        const { value, dataset } = event.target;
+        state.voicePalette = setVoiceColor(state.voicePalette, Number(dataset.voiceColor), value);
         syncUI();
       });
       els.btnLogHud.addEventListener('click', () => { state.showLogHud = !state.showLogHud; syncUI(); });
@@ -2550,7 +2563,7 @@
           midiScene: currentMidiScene(),
           pressureMode: state.pressureMode, baseWidth: state.baseWidth,
           showVoiceDist: state.showVoiceDist, isExport: true, transparentBg: true,
-          voicePalette: state.voicePalette?.map(hexRgb)
+          voicePalette: renderVoicePalette(state.voicePalette)
         };
       }
       function surface(width, height) {
@@ -2662,8 +2675,9 @@
         const geometry = vectorGeometry(size, knotOptions(), 5, 240, .85);
         const color = foreground();
         const standardAccents = state.theme === 'dark' ? ['#FFFFFF', '#D0DEF4', '#9AAED0'] : ['#15151B', '#3A4A68', '#687898'];
-        const accents = state.showVoiceDist && state.pressureMode !== 'off' && state.voicePalette
-          ? state.voicePalette : standardAccents;
+        const accents = state.showVoiceDist && state.pressureMode !== 'off'
+          ? standardAccents.map((color, voice) => state.voicePalette?.colors[voice] ?? color)
+          : standardAccents;
         const strokes = accents.map((accent, i) => `<path class="voice" style="animation-delay:-${i * 2}s" d="${geometry.trace}" pathLength="100" stroke="${accent}"/>`).join('');
         const outline = geometry.strips?.map(strip => strip.d).join('');
         // 마스크는 면으로 그린 끝과 일정 폭의 몸통을 모두 따른다.

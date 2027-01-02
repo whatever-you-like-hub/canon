@@ -7,10 +7,12 @@ const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8')
 const script = page.slice(page.indexOf('      function readMidi('), page.indexOf('      async function renderMidi('))
 const rotations = page.slice(page.indexOf('      function qNorm('), page.indexOf('      // 단위 구면 S²'))
 const geometry = page.slice(page.indexOf('      const PRESSURE_MULT'), page.indexOf('      function computeStaticVertices('))
+const ink = page.slice(page.indexOf('      const VOICE_PALETTES'), page.indexOf('      function betweenRibbonPoints('))
 const seam = page.slice(page.indexOf('      function betweenRibbonPoints('), page.indexOf('      function ribbonEdges('))
 const solidSvg = page.slice(page.indexOf('      function solidStrokeSvg('), page.indexOf('      function flatMark('))
 const motionSvg = page.slice(page.indexOf('      function motionSvg('), page.indexOf('      function faviconBlob('))
-const { readMidi, midiCurvePoint, midiContourPoint, computeMidiVertices, openRibbonShape, MIDI_CURVES, MIDI_CYCLE_SECONDS } = vm.runInNewContext(`
+const { readMidi, midiCurvePoint, midiContourPoint, computeMidiVertices, openRibbonShape, MIDI_CURVES, MIDI_CYCLE_SECONDS, rotateVecByQ, qFromEuler,
+  ribbonRgb, setVoiceColor, voiceColorValues, renderVoicePalette } = vm.runInNewContext(`
   const TWO_PI = 2 * Math.PI
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
   const smoothstep = (low, high, x) => {
@@ -20,9 +22,11 @@ const { readMidi, midiCurvePoint, midiContourPoint, computeMidiVertices, openRib
   const lerp = (a, b, t) => a + (b - a) * t
   ${rotations}
   ${geometry}
+  ${ink}
   ${seam}
   ${script}
-  ;({ readMidi, midiCurvePoint, midiContourPoint, computeMidiVertices, openRibbonShape, MIDI_CURVES, MIDI_CYCLE_SECONDS })
+  ;({ readMidi, midiCurvePoint, midiContourPoint, computeMidiVertices, openRibbonShape, MIDI_CURVES, MIDI_CYCLE_SECONDS, rotateVecByQ, qFromEuler,
+    ribbonRgb, setVoiceColor, voiceColorValues, renderVoicePalette })
 `)
 
 function chunk(name, bytes) {
@@ -110,12 +114,21 @@ test('the two tightest knots retain enough turning radius in space', () => {
   }
 })
 
-test('stages 3 and 5 retain broad bends in the front projection', () => {
+test('all gallery knots retain broad bends in the front and oblique projections', () => {
   const delta = 2 * Math.PI / 720
-  for (const [shape, limit] of [[2, 10], [4, 8]]) {
-    const front = phase => MIDI_CURVES[shape](phase).slice(0, 2)
+  const angle = qFromEuler(.42, -.34, .06)
+  for (const [shape, curve] of MIDI_CURVES.entries()) {
+    const front = phase => curve(phase).slice(0, 2)
+    const oblique = phase => {
+      const [x, y, z] = curve(phase)
+      const projected = rotateVecByQ({ x, y, z }, angle)
+      return [projected.x, projected.y]
+    }
+    const priority = shape === 2 || shape === 4
     for (let i = 0; i < 720; i++) {
-      assert.ok(sampledCurvature(front, i * delta, delta) < limit, `Stage ${shape + 1}, sample ${i}`)
+      const phase = i * delta
+      assert.ok(sampledCurvature(front, phase, delta) < (priority ? 6 : 8), `Stage ${shape + 1}, front ${i}`)
+      assert.ok(sampledCurvature(oblique, phase, delta) < (priority ? 9 : 14), `Stage ${shape + 1}, oblique ${i}`)
     }
   }
 })
@@ -144,6 +157,27 @@ test('all voices use the same spatial path at one third of a lap apart', () => {
       const point = midiContourPoint(stages, time, delay)
       assert.ok(distance(point, midiCurvePoint(stages, time - delay)) < 1e-9)
       assert.ok(distance(point, MIDI_CURVES[shape](-i * 2 * Math.PI / 3)) < 1e-9)
+    }
+  }
+})
+
+test('the three phase heads stay spread in depth and space through all stage boundaries', () => {
+  const starts = [0, 12, 36, 48, 72, 96, 108, 132, 144, 192]
+  const stages = starts.map((start, shape) => ({ start, shape }))
+  for (const start of starts) {
+    for (const base of [start, start + MIDI_CYCLE_SECONDS]) {
+      for (let i = 0; i < 180; i++) {
+        const time = base + i / 180 * MIDI_CYCLE_SECONDS
+        const points = [0, 1, 2].map(voice => midiContourPoint(stages, time, voice * MIDI_CYCLE_SECONDS / 3))
+        const z = points.map(point => point[2])
+        const xy = points.map(point => point.slice(0, 2))
+        const pairs = [[0, 1], [1, 2], [0, 2]]
+        assert.ok(Math.max(...z) - Math.min(...z) > .40, `Depth, stage at ${start}, time ${time}`)
+        assert.ok(Math.max(...pairs.map(([a, b]) => distance(xy[a], xy[b]))) > .30,
+          `Front spread, stage at ${start}, time ${time}`)
+        assert.ok(pairs.every(([a, b]) => distance(points[a], points[b]) > .22),
+          `Spatial pairs, stage at ${start}, time ${time}`)
+      }
     }
   }
 })
@@ -250,6 +284,40 @@ test('the open ends keep a uniform pressure-off body and a longer tail taper', (
   for (const sample of [120, 300, 600, 780]) assert.ok(body.includes(projected[sample]))
   assert.equal(points[0].w, 0)
   assert.equal(points.at(-1).w, 0)
+})
+
+test('editing a single voice preserves untouched default accents and responds to decomposition', () => {
+  const custom = setVoiceColor(null, 0, '#ef5344')
+  const original = voiceColorValues('light', null)
+  const controls = voiceColorValues('light', custom)
+  assert.deepEqual(controls.slice(1), original.slice(1))
+  const palette = renderVoicePalette(custom)
+  const point = { domV: 0, voicePhase: .2, glow: .62 }
+  assert.notDeepEqual(ribbonRgb('light', .5, point, true, 0, palette), ribbonRgb('light', .5, point, true))
+  assert.notDeepEqual(ribbonRgb('light', .5, point, true, 0, palette), ribbonRgb('light', .5, point, true, 1, palette))
+  for (const phase of [1.1, 1.5, 1.9, 2.1]) {
+    const untouched = { domV: Math.floor(phase), voicePhase: phase, glow: .62 }
+    for (const amount of [0, 1]) {
+      assert.deepEqual(ribbonRgb('light', .5, untouched, true, amount, palette),
+        ribbonRgb('light', .5, untouched, true, amount))
+    }
+  }
+})
+
+test('a shuffled gradient responds to decomposition and keeps the other two-voice blend', () => {
+  const shuffled = { colors: ['#039e91', '#208edb', '#714bf0'], blend: true }
+  const palette = renderVoicePalette(shuffled)
+  const edited = renderVoicePalette(setVoiceColor(shuffled, 0, '#ef5344'))
+  const shared = { domV: 1, voicePhase: 1.55, glow: 0 }
+  const first = { domV: 0, voicePhase: .5, glow: .65 }
+  for (const amount of [0, 1]) {
+    assert.deepEqual(ribbonRgb('dark', .5, shared, true, amount, palette),
+      ribbonRgb('dark', .5, shared, true, amount, edited))
+    assert.notDeepEqual(ribbonRgb('dark', .5, first, true, amount, palette),
+      ribbonRgb('dark', .5, first, true, amount, edited))
+  }
+  assert.notDeepEqual(ribbonRgb('dark', .5, shared, true, 0, edited),
+    ribbonRgb('dark', .5, shared, true, 1, edited))
 })
 
 test('motion SVG still chases the full contour with pressure off', () => {
