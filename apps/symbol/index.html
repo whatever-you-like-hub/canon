@@ -1,7 +1,19 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="light">
 <head>
   <meta charset="UTF-8" />
+  <meta name="color-scheme" content="light" />
+  <script>
+    const themeKey = 'canon-symbol-studio-theme';
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="color-scheme"]').content = theme;
+    }
+    try {
+      const savedTheme = localStorage.getItem(themeKey);
+      if (savedTheme === 'light' || savedTheme === 'dark') applyTheme(savedTheme);
+    } catch (_) {}
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Canon Symbol Studio</title>
   <meta name="description" content="캐논 디자인 시스템 인터랙티브 심볼">
@@ -14,8 +26,7 @@
     const CONFIG = Object.freeze({
       brand: 'canon design system',
       description: '캐논 디자인 시스템 인터랙티브 심볼',
-      shape: 'trefoil',
-      theme: 'dark'
+      shape: 'trefoil'
     });
   </script>
   <style>
@@ -739,16 +750,16 @@
 /* canon-tokens:end */
     /* Canon 컴포넌트 CSS(packages/react)의 값을 이 화면의 마크업에 옮긴 것이다. 색, 간격, radius, 글자는 위 토큰만 쓴다. */
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    :root { color-scheme: dark; }
-    html[data-theme="light"] { color-scheme: light; }
+    :root { color-scheme: light; }
+    html[data-theme="dark"] { color-scheme: dark; }
 
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: var(--semantic-static-black); color: var(--semantic-text-default);
+      background: var(--semantic-static-white); color: var(--semantic-text-default);
       font: var(--typography-body-14-font-weight) var(--typography-body-14-font-size) / var(--typography-body-14-line-height) var(--typography-body-14-font-family);
       -webkit-font-smoothing: antialiased;
     }
-    html[data-theme="light"], html[data-theme="light"] body { background: var(--semantic-static-white); }
+    html[data-theme="dark"], html[data-theme="dark"] body { background: var(--semantic-static-black); }
     .hidden, [hidden], #studio [hidden] { display: none !important; }
     .mono { font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; }
 
@@ -1003,7 +1014,7 @@
   <header class="site-header">
     <button id="home" type="button" aria-label="대표 각도로 돌아가기">canon design system</button>
     <div class="site-actions">
-      <button id="btnTheme" type="button">밝은 테마</button>
+      <button id="btnTheme" type="button">어두운 테마</button>
       <button id="sound" type="button">사운드 켜기</button>
       <button id="btnOpenExport" type="button" aria-haspopup="dialog" aria-expanded="false">스튜디오 열기</button>
       <button id="btnLang" type="button" lang="en">EN</button>
@@ -1671,7 +1682,7 @@
 
       const state = {
         view: 'main',            // 'main' | 'multi' | 'gallery'
-        theme: CONFIG.theme,      // 'dark' | 'light'
+        theme: document.documentElement.dataset.theme,
         shape: CONFIG.shape,      // 'trefoil' | 'ribbon' | 'crown'
         camPreset: 'oblique',    // 'oblique' | 'front'
         rotMode: 'random',       // 'off' | 'random' | 'spring' | 'chord'
@@ -2426,7 +2437,8 @@
       els.viewBtns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
       els.btnTheme.addEventListener('click', () => {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        els.html.setAttribute('data-theme', state.theme);
+        applyTheme(state.theme);
+        try { localStorage.setItem(themeKey, state.theme); } catch (_) {}
         syncUI();
       });
 
@@ -3215,7 +3227,6 @@
         applyLanguage();
       });
 
-      els.html.dataset.theme = CONFIG.theme;
       if (['http:', 'https:'].includes(location.protocol)) get('embed-url').value = location.href;
       setFrozen(frozen);
       applyLanguage();
