@@ -29,6 +29,8 @@ public struct CanonColors: Equatable, Sendable {
     public let borderFocus: Color
     public let borderSelected: Color
     public let borderDisabled: Color
+    public let borderControl: Color
+    public let borderControlHover: Color
     public let controlNeutral: Color
     public let controlAccent: Color
     public let controlDisabled: Color
@@ -84,6 +86,8 @@ public struct CanonColors: Equatable, Sendable {
             borderFocus: Primitive.blue600, // {color.blue.600}
             borderSelected: brand.c950, // {brand.default.950}
             borderDisabled: tint.borderDisabled, // {tint.cool.border.disabled}
+            borderControl: Primitive.gray900, // {color.gray.900}
+            borderControlHover: Primitive.gray1000, // {color.gray.1000}
             controlNeutral: tint.controlNeutral, // {tint.cool.control.neutral}
             controlAccent: brand.c1000, // {brand.default.1000}
             controlDisabled: tint.controlDisabled, // {tint.cool.control.disabled}
@@ -141,6 +145,8 @@ public struct CanonColors: Equatable, Sendable {
             borderFocus: Primitive.blue300, // {color.blue.300}
             borderSelected: brand.c50, // {brand.default.50}
             borderDisabled: Primitive.gray1000, // {color.gray.1000}
+            borderControl: Primitive.gray500, // {color.gray.500}
+            borderControlHover: Primitive.gray100, // {color.gray.100}
             controlNeutral: Primitive.gray950, // {color.gray.950}
             controlAccent: brand.c400, // {brand.default.400}
             controlDisabled: Primitive.gray1000, // {color.gray.1000}

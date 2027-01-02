@@ -33,6 +33,8 @@ data class CanonColors(
     val borderFocus: Color,
     val borderSelected: Color,
     val borderDisabled: Color,
+    val borderControl: Color,
+    val borderControlHover: Color,
     val controlNeutral: Color,
     val controlAccent: Color,
     val controlDisabled: Color,
@@ -88,6 +90,8 @@ internal fun lightColors(tint: TintPalette, brand: BrandPalette) = CanonColors(
     borderFocus = Primitive.Blue600, // {color.blue.600}
     borderSelected = brand.c950, // {brand.default.950}
     borderDisabled = tint.borderDisabled, // {tint.cool.border.disabled}
+    borderControl = Primitive.Gray900, // {color.gray.900}
+    borderControlHover = Primitive.Gray1000, // {color.gray.1000}
     controlNeutral = tint.controlNeutral, // {tint.cool.control.neutral}
     controlAccent = brand.c1000, // {brand.default.1000}
     controlDisabled = tint.controlDisabled, // {tint.cool.control.disabled}
@@ -144,6 +148,8 @@ internal fun darkColors(tint: TintPalette, brand: BrandPalette) = CanonColors(
     borderFocus = Primitive.Blue300, // {color.blue.300}
     borderSelected = brand.c50, // {brand.default.50}
     borderDisabled = Primitive.Gray1000, // {color.gray.1000}
+    borderControl = Primitive.Gray500, // {color.gray.500}
+    borderControlHover = Primitive.Gray100, // {color.gray.100}
     controlNeutral = Primitive.Gray950, // {color.gray.950}
     controlAccent = brand.c400, // {brand.default.400}
     controlDisabled = Primitive.Gray1000, // {color.gray.1000}

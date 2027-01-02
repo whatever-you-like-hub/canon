@@ -305,6 +305,32 @@ test('focus border remains distinguishable on common component canvases', () => 
   }
 })
 
+test('control borders remain distinguishable on common component canvases', () => {
+  const canvases = [
+    '--semantic-background-default',
+    '--semantic-background-low',
+    '--semantic-surface-default',
+    '--semantic-surface-raised',
+    '--semantic-surface-overlay',
+    '--semantic-surface-tinted',
+  ]
+
+  for (const [theme, variables] of [
+    ['light cool', rootVariables],
+    ['light warm', warmVariables],
+    ['dark', darkVariables],
+  ]) {
+    for (const border of ['control', 'control-hover']) {
+      for (const canvas of canvases) {
+        assert.ok(
+          contrastRatio(variables, `--semantic-border-${border}`, canvas) >= 3,
+          `${theme} ${border} border contrast is below 3:1 against ${canvas}`,
+        )
+      }
+    }
+  }
+})
+
 test('preview shows current Figma color roles and the retained accent surface', () => {
   const preview = `${previewHtml}\n${previewCss}`
   assert.doesNotMatch(preview, /--semantic-(?:text-primary|text-secondary|text-tertiary|text-accent|background-base|surface-muted)/)

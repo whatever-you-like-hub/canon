@@ -158,6 +158,8 @@ export const tokens = {
       focus: cssVar('semantic-border-focus'),
       selected: cssVar('semantic-border-selected'),
       disabled: cssVar('semantic-border-disabled'),
+      control: cssVar('semantic-border-control'),
+      'control-hover': cssVar('semantic-border-control-hover'),
     },
     control: {
       neutral: cssVar('semantic-control-neutral'),
