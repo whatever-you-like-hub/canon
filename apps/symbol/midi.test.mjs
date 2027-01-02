@@ -5,9 +5,10 @@ import vm from 'node:vm'
 
 const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8')
 const script = page.slice(page.indexOf('      function readMidi('), page.indexOf('      async function renderMidi('))
-const geometry = page.slice(page.indexOf('      const MIDI_CURVES'), page.indexOf('      function computeVertices('))
-const { readMidi, midiCurvePoint } = vm.runInNewContext(`
+const geometry = page.slice(page.indexOf('      const MIDI_CURVES'), page.indexOf('      function computeStaticVertices('))
+const { readMidi, midiCurvePoint, midiContourPoint, MIDI_CURVES, MIDI_CYCLE_SECONDS } = vm.runInNewContext(`
   const TWO_PI = 2 * Math.PI
+  const VOICE_DELAY_SECONDS = 1.45
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
   const smoothstep = (low, high, x) => {
     const t = clamp((x - low) / (high - low), 0, 1)
@@ -16,7 +17,7 @@ const { readMidi, midiCurvePoint } = vm.runInNewContext(`
   const lerp = (a, b, t) => a + (b - a) * t
   ${geometry}
   ${script}
-  ;({ readMidi, midiCurvePoint })
+  ;({ readMidi, midiCurvePoint, midiContourPoint, MIDI_CURVES, MIDI_CYCLE_SECONDS })
 `)
 
 function chunk(name, bytes) {
@@ -59,10 +60,32 @@ test('a truncated MIDI track is rejected', () => {
   assert.throws(() => readMidi(arrayBuffer(fixture().subarray(0, -1))), /Invalid or unsupported MIDI/)
 })
 
-test('a Stage boundary keeps the trajectory continuous and the final stable lap closes', () => {
-  const stages = [{ shape: 0, start: 0 }, { shape: 9, start: 12 }]
-  const point = time => midiCurvePoint(stages, time)
-  const distance = (a, b) => Math.hypot(...Array.from(a, (n, i) => n - b[i]))
-  assert.ok(distance(point(11.9999), point(12.0001)) < .001)
-  assert.ok(distance(point(18.5), point(18.5 - 4.8)) < 1e-9)
+const distance = (a, b) => Math.hypot(...Array.from(a, (n, i) => n - b[i]))
+
+test('the closed contour keeps the same position and tangent at the join even during a Stage transition', () => {
+  const delta = 1e-5
+  for (let shape = 1; shape < MIDI_CURVES.length; shape++) {
+    const stages = [{ shape: shape - 1, start: 0 }, { shape, start: 12 }]
+    for (const time of [11.9999, 12, 12.2, 12.8, 13.6, 14.9, 16.35, 18.5]) {
+      const contour = age => midiContourPoint(stages, time, age)
+      const head = contour(0), end = contour(MIDI_CYCLE_SECONDS)
+      assert.ok(distance(head, end) < 1e-9)
+      const right = contour(delta).map((value, i) => (value - head[i]) / delta)
+      const left = contour(MIDI_CYCLE_SECONDS - delta).map((value, i) => (end[i] - value) / delta)
+      assert.ok(distance(left, right) < .02)
+    }
+  }
+})
+
+test('all voices use the same spatial path at one third of a lap apart', () => {
+  for (let shape = 0; shape < MIDI_CURVES.length; shape++) {
+    const stages = [{ shape, start: 0 }]
+    const time = MIDI_CYCLE_SECONDS * 3
+    for (const i of [0, 1, 2]) {
+      const delay = MIDI_CYCLE_SECONDS * i / 3
+      const point = midiContourPoint(stages, time, delay)
+      assert.ok(distance(point, midiCurvePoint(stages, time - delay)) < 1e-9)
+      assert.ok(distance(point, MIDI_CURVES[shape](-i * 2 * Math.PI / 3)) < 1e-9)
+    }
+  }
 })
