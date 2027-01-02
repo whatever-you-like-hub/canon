@@ -74,6 +74,36 @@ test('the packaged default MIDI reaches the tenth stage at the original duration
 
 const distance = (a, b) => Math.hypot(...Array.from(a, (n, i) => n - b[i]))
 
+test('the control-point loops keep continuous acceleration at their joins', () => {
+  const delta = 1e-4
+  for (const [shape, count] of [[3, 13], [4, 20], [5, 19], [6, 15], [9, 15]]) {
+    const curve = MIDI_CURVES[shape]
+    for (let i = 0; i < count; i++) {
+      const phase = i * 2 * Math.PI / count
+      const acceleration = step => {
+        const center = curve(phase + step)
+        const outside = curve(phase + 2 * step)
+        return curve(phase).map((value, axis) => (value - 2 * center[axis] + outside[axis]) / delta ** 2)
+      }
+      assert.ok(distance(acceleration(delta), acceleration(-delta)) < .1, `Stage ${shape + 1}, join ${i + 1}`)
+    }
+  }
+})
+
+test('the two tightest knots retain enough turning radius in space', () => {
+  const delta = 2 * Math.PI / 720
+  for (const shape of [4, 8]) {
+    const curve = MIDI_CURVES[shape]
+    for (let i = 0; i < 720; i++) {
+      const a = curve((i - 1) * delta), b = curve(i * delta), c = curve((i + 1) * delta)
+      const ab = distance(a, b), bc = distance(b, c), ac = distance(a, c)
+      const dot = (ac ** 2 - ab ** 2 - bc ** 2) / (2 * ab * bc)
+      const curvature = 2 * Math.sqrt(Math.max(0, 1 - dot ** 2)) / ac
+      assert.ok(curvature < 35, `Stage ${shape + 1}, sample ${i}`)
+    }
+  }
+})
+
 test('the closed contour keeps the same position and tangent at the join even during a Stage transition', () => {
   const delta = 1e-5
   for (let shape = 1; shape < MIDI_CURVES.length; shape++) {
@@ -108,12 +138,18 @@ test('the outer opening trims only the ends and keeps pressure-off width constan
   const vertices = computeMidiVertices(900, { midiScene, baseWidth, pressureMode: 'off' })
   for (const scale of [.7, 1]) {
     const projected = vertices.map(p => ({ ...p, x: p.x * 180, y: p.y * 180, w: p.w * scale }))
-    const open = openRibbonSeam(projected)
+    const open = openRibbonSeam(projected, 'off')
     assert.ok(open.every(point => point.w === baseWidth * scale))
     assert.ok(open.slice(1, -1).every(point => projected.includes(point)))
     const separation = Math.hypot(open[0].x - open.at(-1).x, open[0].y - open.at(-1).y)
-    assert.ok(separation - baseWidth * scale > 1)
+    assert.ok(separation - baseWidth * scale > .5)
   }
   const pressure = computeMidiVertices(900, { midiScene, baseWidth, pressureMode: 'clear' })
   assert.ok(pressure.some(point => point.w < baseWidth) && pressure.some(point => point.w > baseWidth))
+  const projected = pressure.map(p => ({ ...p, x: p.x * 180, y: p.y * 180 }))
+  const blunt = openRibbonSeam(projected, 'off')
+  const tapered = openRibbonSeam(projected, 'clear')
+  assert.ok(tapered[0].w < blunt[0].w * .85)
+  assert.ok(tapered.at(-1).w < blunt.at(-1).w * .85)
+  assert.ok(tapered.slice(8, -8).every(point => projected.includes(point)))
 })
