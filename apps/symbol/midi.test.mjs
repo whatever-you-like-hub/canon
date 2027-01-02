@@ -6,8 +6,8 @@ import vm from 'node:vm'
 const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8')
 const script = page.slice(page.indexOf('      function readMidi('), page.indexOf('      async function renderMidi('))
 const geometry = page.slice(page.indexOf('      const PRESSURE_MULT'), page.indexOf('      function computeStaticVertices('))
-const seam = page.slice(page.indexOf('      function openRibbonSeam('), page.indexOf('      function ribbonEdges('))
-const { readMidi, midiCurvePoint, midiContourPoint, computeMidiVertices, openRibbonSeam, MIDI_CURVES, MIDI_CYCLE_SECONDS } = vm.runInNewContext(`
+const seam = page.slice(page.indexOf('      function betweenRibbonPoints('), page.indexOf('      function ribbonEdges('))
+const { readMidi, midiCurvePoint, midiContourPoint, computeMidiVertices, openRibbonShape, MIDI_CURVES, MIDI_CYCLE_SECONDS } = vm.runInNewContext(`
   const TWO_PI = 2 * Math.PI
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
   const smoothstep = (low, high, x) => {
@@ -18,7 +18,7 @@ const { readMidi, midiCurvePoint, midiContourPoint, computeMidiVertices, openRib
   ${geometry}
   ${seam}
   ${script}
-  ;({ readMidi, midiCurvePoint, midiContourPoint, computeMidiVertices, openRibbonSeam, MIDI_CURVES, MIDI_CYCLE_SECONDS })
+  ;({ readMidi, midiCurvePoint, midiContourPoint, computeMidiVertices, openRibbonShape, MIDI_CURVES, MIDI_CYCLE_SECONDS })
 `)
 
 function chunk(name, bytes) {
@@ -92,14 +92,14 @@ test('the control-point loops keep continuous acceleration at their joins', () =
 
 test('the two tightest knots retain enough turning radius in space', () => {
   const delta = 2 * Math.PI / 720
-  for (const shape of [4, 8]) {
+  for (const [shape, limit] of [[4, 20], [8, 15]]) {
     const curve = MIDI_CURVES[shape]
     for (let i = 0; i < 720; i++) {
       const a = curve((i - 1) * delta), b = curve(i * delta), c = curve((i + 1) * delta)
       const ab = distance(a, b), bc = distance(b, c), ac = distance(a, c)
       const dot = (ac ** 2 - ab ** 2 - bc ** 2) / (2 * ab * bc)
       const curvature = 2 * Math.sqrt(Math.max(0, 1 - dot ** 2)) / ac
-      assert.ok(curvature < 35, `Stage ${shape + 1}, sample ${i}`)
+      assert.ok(curvature < limit, `Stage ${shape + 1}, sample ${i}`)
     }
   }
 })
@@ -132,24 +132,29 @@ test('all voices use the same spatial path at one third of a lap apart', () => {
   }
 })
 
-test('the outer opening trims only the ends and keeps pressure-off width constant', () => {
+test('the opening keeps a uniform pressure-off body and gives the tail a longer taper', () => {
   const midiScene = { time: 13, stages: [{ shape: 0, start: 0 }, { shape: 1, start: 12 }] }
   const baseWidth = 5
   const vertices = computeMidiVertices(900, { midiScene, baseWidth, pressureMode: 'off' })
-  for (const scale of [.7, 1]) {
+  for (const scale of [.7, 1, 1.4]) {
     const projected = vertices.map(p => ({ ...p, x: p.x * 180, y: p.y * 180, w: p.w * scale }))
-    const open = openRibbonSeam(projected, 'off')
-    assert.ok(open.every(point => point.w === baseWidth * scale))
-    assert.ok(open.slice(1, -1).every(point => projected.includes(point)))
-    const separation = Math.hypot(open[0].x - open.at(-1).x, open[0].y - open.at(-1).y)
-    assert.ok(separation - baseWidth * scale > .5)
+    const { points, body, tips: [tail, head] } = openRibbonShape(projected, 180)
+    assert.ok(body.every(point => Math.abs(point.w - baseWidth * scale) < 1e-10))
+    assert.ok(body.slice(8, -8).every(point => projected.includes(point)))
+    assert.equal(tail[0].w, 0)
+    assert.equal(head.at(-1).w, 0)
+    assert.ok(tail[0].offset > 0 && head.at(-1).offset > 0)
+    const length = tip => tip.slice(1).reduce((sum, point, index) =>
+      sum + Math.hypot(point.x - tip[index].x, point.y - tip[index].y), 0)
+    assert.ok(length(tail) > 2 * length(head))
+    const separation = Math.hypot(points[0].x - points.at(-1).x, points[0].y - points.at(-1).y)
+    assert.ok(separation > .5 && separation < 1.5)
   }
   const pressure = computeMidiVertices(900, { midiScene, baseWidth, pressureMode: 'clear' })
-  assert.ok(pressure.some(point => point.w < baseWidth) && pressure.some(point => point.w > baseWidth))
   const projected = pressure.map(p => ({ ...p, x: p.x * 180, y: p.y * 180 }))
-  const blunt = openRibbonSeam(projected, 'off')
-  const tapered = openRibbonSeam(projected, 'clear')
-  assert.ok(tapered[0].w < blunt[0].w * .85)
-  assert.ok(tapered.at(-1).w < blunt.at(-1).w * .85)
-  assert.ok(tapered.slice(8, -8).every(point => projected.includes(point)))
+  const { body, points } = openRibbonShape(projected, 180)
+  assert.ok(body.some(point => point.w < baseWidth) && body.some(point => point.w > baseWidth))
+  assert.ok(body.slice(8, -8).every(point => projected.includes(point)))
+  assert.equal(points[0].w, 0)
+  assert.equal(points.at(-1).w, 0)
 })

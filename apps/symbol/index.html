@@ -1669,8 +1669,8 @@
         stageLoop([[-.93, -.16, .10], [-.74, .20, -.19], [-.29, .54, -.54], [-.50, .76, -.32],
           [-.79, .52, .08], [-.53, .21, .44], [.18, -.03, .54], [.76, -.40, .19],
           [.59, -.70, -.22], [.28, -.58, -.45], [.47, -.24, -.26], [.95, .16, .09],
-          [.75, .55, .41], [.40, .33, .51], [.66, .14, .18], [.37, -.07, -.04],
-          [-.32, -.34, -.48], [-.54, -.71, -.34], [-.86, -.54, .10], [-.60, -.35, .28]]),
+          [.75, .57, .41], [.44, .35, .51], [.61, .08, .18], [.37, -.09, -.04],
+          [-.32, -.34, -.48], [-.58, -.74, -.34], [-.86, -.57, .07], [-.83, -.34, .26]]),
         // 양쪽 바깥 고리의 안으로 각각 한 번 더 감긴다.
         stageLoop([[-.94, .16, .15], [-.78, .54, .44], [-.36, .68, .38], [.23, .40, .11],
           [.57, -.17, -.45], [.38, -.38, -.49], [.14, -.15, -.14], [.26, .42, .26],
@@ -1687,11 +1687,11 @@
           return [lobe * Math.cos(3 * t) + .19 * Math.sin(t), .77 * Math.sin(2 * t) + .14 * Math.cos(3 * t),
             .46 * Math.cos(t + .45) + .34 * Math.sin(3 * t - .6) + .10 * Math.sin(5 * t + .79)];
         },
-        // 다섯 갈래의 작은 회전에 여유를 두어 접선이 멈추듯 꺾이는 곳을 완화한다.
+        // 다섯 바깥 고리 사이에 여백을 두어 가운데 교차가 한곳에 몰리지 않게 한다.
         t => [
-          .63 * Math.sin(2 * t) + (.33 + .19 * Math.cos(t)) * Math.sin(5 * t + .4),
-          .52 * Math.cos(2 * t) - (.42 - .09 * Math.cos(t)) * Math.cos(5 * t + .33) + .135 * Math.sin(t),
-          .43 * Math.sin(3 * t + .12) + .23 * Math.cos(t - .4) + .075 * Math.sin(5 * t + 1.75)
+          .57 * Math.cos(t) + (.41 + .04 * Math.cos(t)) * Math.cos(4 * t + .32),
+          .54 * Math.sin(t) - (.42 - .045 * Math.sin(t)) * Math.sin(4 * t + .32),
+          .39 * Math.sin(3 * t + .12) + .29 * Math.cos(t - .4)
         ],
         // 마지막은 바깥으로 넓게 편 두 획 사이를 사선으로 한 번 지난다.
         stageLoop([[-.96, -.11, .16], [-.65, .30, .43], [.10, .61, .54], [.72, .56, .19],
@@ -1809,46 +1809,72 @@
         });
       }
 
-      function openRibbonSeam(points, pressureMode) {
+      function betweenRibbonPoints(a, b, fraction) {
+        const point = { ...b };
+        for (const key of ['x', 'y', 'z', 'w', 'glow']) point[key] = lerp(a[key], b[key], fraction);
+        return point;
+      }
+
+      function openRibbonSeam(points) {
         const first = points[0];
-        const taper = PRESSURE_MULT[pressureMode] * .38;
-        const taperLength = first.w * 1.6;
-        // 투영된 호를 따라 둥근 끝 반경과 작은 여백만큼 양쪽을 물린다.
-        const gap = Math.max(.76, first.w * .13);
-        const trimDistance = (first.w * (1 - taper) + gap) * .5;
+        const gap = Math.max(.8, first.w * .18);
         const trim = (path, distance) => {
           let remaining = distance;
           for (let i = 1; i < path.length - 1; i++) {
             const a = path[i - 1], b = path[i];
             const length = Math.hypot(b.x - a.x, b.y - a.y);
-            if (length > remaining) {
-              const fraction = remaining / length;
-              const end = { ...b };
-              for (const key of ['x', 'y', 'z', 'w', 'glow']) end[key] = lerp(a[key], b[key], fraction);
-              const trimmed = [end, ...path.slice(i)];
-              if (!taper) return trimmed;
-              let distanceFromEnd = 0;
-              for (let index = 0; index < trimmed.length; index++) {
-                const p = trimmed[index];
-                const previous = trimmed[index - 1];
-                if (previous) distanceFromEnd += Math.hypot(p.x - previous.x, p.y - previous.y);
-                if (distanceFromEnd >= taperLength) break;
-                const tip = 1 - smoothstep(0, taperLength, distanceFromEnd);
-                trimmed[index] = { ...p, w: p.w * (1 - taper * tip) };
-              }
-              return trimmed;
-            }
+            if (length > remaining) return [betweenRibbonPoints(a, b, remaining / length), ...path.slice(i)];
             remaining -= length;
           }
           return path;
         };
         const openAt = distance => trim(trim([...points, first], distance).reverse(), distance).reverse();
-        const opened = openAt(trimDistance);
+        const opened = openAt(gap * .5);
         const a = opened[0], b = opened.at(-1);
-        const clearance = Math.hypot(a.x - b.x, a.y - b.y) - (a.w + b.w) * .5;
-        // 비스듬한 투영으로 두 캡이 겹치면 끝 근처만 조금 더 물린다.
-        const extra = clamp((gap - clearance) * .65, 0, first.w * .75);
-        return extra > .1 ? openAt(trimDistance + extra) : opened;
+        const clearance = Math.hypot(a.x - b.x, a.y - b.y);
+        return clearance < gap * .8 ? openAt(gap * .5 + (gap - clearance) * .65) : opened;
+      }
+
+      function ribbonTip(path, length, lean) {
+        // 견본 사이에도 폭을 보간해 작은 벡터에서 끝이 갑자기 꺾이지 않게 한다.
+        const marks = [.18, .36, .54, .72, .86, 1].map(fraction => fraction * length);
+        const profile = [];
+        const shape = (point, distance) => {
+          const t = clamp(distance / marks[4], 0, 1);
+          const tip = (1 - t) ** 2;
+          return { ...point, w: point.w * (1 - tip), offset: point.w * tip * lean };
+        };
+        profile.push(shape(path[0], 0));
+        let distance = 0, mark = 0, overlap = 0;
+        for (let i = 1; i < path.length; i++) {
+          const a = path[i - 1], b = path[i];
+          const segment = Math.hypot(b.x - a.x, b.y - a.y);
+          if (!segment) continue;
+          const next = distance + segment;
+          while (mark < marks.length && marks[mark] <= next) {
+            if (mark === 4) overlap = profile.length;
+            const point = betweenRibbonPoints(a, b, (marks[mark] - distance) / segment);
+            profile.push(shape(point, marks[mark]));
+            mark++;
+          }
+          if (mark === marks.length) return { profile, overlap: profile.slice(overlap), nextIndex: next === length ? i + 1 : i };
+          if (next !== marks[mark - 1]) profile.push(shape(b, next));
+          distance = next;
+        }
+        return { profile, overlap: [], nextIndex: path.length };
+      }
+
+      function openRibbonShape(projected, scale) {
+        const points = openRibbonSeam(projected);
+        // 성부 3의 꼬리는 길게 빠지고 성부 1의 시작은 짧게 들어온다.
+        const tail = ribbonTip(points, Math.min(points[0].w * 4.8, scale * .34), .22);
+        const head = ribbonTip(points.slice().reverse(), Math.min(points.at(-1).w * 1.9, scale * .15), .22);
+        const middle = points.slice(tail.nextIndex, points.length - head.nextIndex);
+        return {
+          points: [...tail.profile, ...middle, ...head.profile.reverse()],
+          body: [...tail.overlap, ...middle, ...head.overlap.reverse()],
+          tips: [tail.profile, head.profile]
+        };
       }
 
       function ribbonEdges(points, open) {
@@ -1857,18 +1883,42 @@
           const a = points[i - 1] ?? (open ? p : points[last]);
           const b = points[i + 1] ?? (open ? p : points[0]);
           const dx = b.x - a.x, dy = b.y - a.y;
-          const factor = p.w * .5 / (Math.hypot(dx, dy) || 1);
-          return { lx: p.x - dy * factor, ly: p.y + dx * factor, rx: p.x + dy * factor, ry: p.y - dx * factor };
+          const length = Math.hypot(dx, dy) || 1;
+          const left = (p.w * .5 + (p.offset ?? 0)) / length;
+          const right = (p.w * .5 - (p.offset ?? 0)) / length;
+          return { lx: p.x - dy * left, ly: p.y + dx * left, rx: p.x + dy * right, ry: p.y - dx * right };
         });
       }
 
-      function strokeKnot(ctx, path, width, color) {
+      const svgPoint = (x, y) => `${x.toFixed(2)},${y.toFixed(2)}`;
+      function centerPath(points, open) {
+        return `M${points.map(p => svgPoint(p.x, p.y)).join('L')}${open ? '' : 'Z'}`;
+      }
+      function tipPath(points) {
+        const edges = ribbonEdges(points, true);
+        const left = edges.map(edge => svgPoint(edge.lx, edge.ly));
+        const right = edges.reverse().map(edge => svgPoint(edge.rx, edge.ry));
+        return `M${left.concat(right).join('L')}Z`;
+      }
+      function solidGeometry(projected, ribbon) {
+        return {
+          center: centerPath(ribbon?.body ?? projected, Boolean(ribbon)),
+          tips: ribbon?.tips.map(tipPath).join('') ?? '',
+          width: projected[0].w
+        };
+      }
+
+      function strokeKnot(ctx, geometry, color) {
         ctx.save();
         ctx.strokeStyle = color;
-        ctx.lineWidth = width;
-        ctx.lineCap = 'round';
+        ctx.lineWidth = geometry.width;
+        ctx.lineCap = geometry.tips ? 'butt' : 'round';
         ctx.lineJoin = 'round';
-        ctx.stroke(path);
+        ctx.stroke(new Path2D(geometry.center));
+        if (geometry.tips) {
+          ctx.fillStyle = color;
+          ctx.fill(new Path2D(geometry.tips));
+        }
         ctx.restore();
       }
 
@@ -1917,15 +1967,12 @@
             z: p.z, w: Math.max(.75, vertex.w) * strokeWidthScale };
         });
         const open = Boolean(midiScene);
-        const points = open ? openRibbonSeam(projected, pressureMode) : projected;
+        const ribbon = open ? openRibbonShape(projected, scale) : null;
         if (pressureMode === 'off') {
-          const path = new Path2D();
-          path.moveTo(points[0].x, points[0].y);
-          for (let i = 1; i < points.length; i++) path.lineTo(points[i].x, points[i].y);
-          if (!open) path.closePath();
-          strokeKnot(ctx, path, points[0].w, foreground(theme));
+          strokeKnot(ctx, solidGeometry(projected, ribbon), foreground(theme));
           return;
         }
+        const points = ribbon?.points ?? projected;
         const low = Math.min(...projected.map(p => p.z));
         const span = Math.max(.25, Math.max(...projected.map(p => p.z)) - low);
         const colors = points.map(point => `rgb(${ribbonRgb(theme, (point.z - low) / span, point, showVoiceDist, midiScene?.amount).join(',')})`);
@@ -1934,21 +1981,11 @@
           const j = (i + 1) % points.length;
           return { i, j, depth: (point.z + points[j].z) / 2 };
         });
-        if (open) {
-          for (const i of [0, points.length - 1]) segments.push({ i, j: i, depth: points[i].z });
-        }
         segments.sort((a, b) => a.depth - b.depth);
 
-        // Y면에서 같은 꼭짓점을 쓰고 깊이 순으로 채워 선 끝 캡과 교차점의 중복 강조를 없앤다.
+        // 교차하는 획은 깊이 순으로 칠한다.
         for (const { i, j } of segments) {
           const a = points[i], b = points[j];
-          if (i === j) {
-            ctx.fillStyle = colors[i];
-            ctx.beginPath();
-            ctx.arc(a.x, a.y, a.w * .5, 0, TWO_PI);
-            ctx.fill();
-            continue;
-          }
           const dx = b.x - a.x, dy = b.y - a.y;
           const length = Math.hypot(dx, dy);
           if (length < .02) continue;
@@ -1958,8 +1995,9 @@
           ctx.fillStyle = gradient;
 
           // 맞댄 픽셀 경계에서 안티앨리어싱으로 생기는 틈만 덮는다.
-          const padStart = open && i === 0 ? 0 : .32 / length;
-          const padEnd = open && j === points.length - 1 ? 0 : .32 / length;
+          const pad = Math.min(.32 / length, .35);
+          const padStart = open && i === 0 ? 0 : pad;
+          const padEnd = open && j === points.length - 1 ? 0 : pad;
           const u = edges[i], v = edges[j];
           ctx.beginPath();
           ctx.moveTo(u.lx - dx * padStart, u.ly - dy * padStart);
@@ -2373,33 +2411,26 @@
             z: p.z, w: Math.max(minWidth, vertex.w * sizeScale) * options.strokeWidthScale };
         });
         const open = Boolean(midiScene);
-        const points = open ? openRibbonSeam(projected, options.pressureMode) : projected;
-        const format = (x, y) => `${x.toFixed(2)},${y.toFixed(2)}`;
-        const center = `M${points.map(p => format(p.x, p.y)).join('L')}${open ? '' : 'Z'}`;
-        if (options.pressureMode === 'off') return { points, center };
+        const ribbon = open ? openRibbonShape(projected, size * .3) : null;
+        if (options.pressureMode === 'off') return solidGeometry(projected, ribbon);
+        const points = ribbon?.points ?? projected;
         const edges = ribbonEdges(points, open);
         const strips = (open ? edges.slice(0, -1) : edges).map((edge, i) => {
           const j = (i + 1) % points.length;
           const next = edges[j];
-          const d = `M${format(edge.lx, edge.ly)}L${format(edge.rx, edge.ry)}L${format(next.rx, next.ry)}L${format(next.lx, next.ly)}Z`;
+          const d = `M${svgPoint(edge.lx, edge.ly)}L${svgPoint(edge.rx, edge.ry)}L${svgPoint(next.rx, next.ry)}L${svgPoint(next.lx, next.ly)}Z`;
           return { d, z: (points[i].z + points[j].z) / 2, p: points[i] };
         });
-        if (open) {
-          for (const p of [points[0], points.at(-1)]) {
-            const r = p.w * .5;
-            const from = format(p.x - r, p.y), to = format(p.x + r, p.y);
-            strips.push({ d: `M${from}A${r},${r} 0 0 1 ${to}A${r},${r} 0 0 1 ${from}Z`, z: p.z, p });
-          }
-        }
-        return { points, strips, center };
+        return { points, strips, center: centerPath(points, open) };
       }
       function svgRoot(width, height, body) {
         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${body}</svg>`;
       }
       const pageColor = () => state.theme === 'dark' ? '#000000' : '#FFFFFF';
       const inkColor = () => get('ink').value;
-      function solidStrokeSvg({ center, points }, color) {
-        return `<path d="${center}" fill="none" stroke="${color}" stroke-width="${points[0].w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      function solidStrokeSvg({ center, tips, width }, color) {
+        const stroke = `<path d="${center}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="${tips ? 'butt' : 'round'}" stroke-linejoin="round"/>`;
+        return tips ? stroke + `<path d="${tips}" fill="${color}"/>` : stroke;
       }
       function flatMark(size, color, minWidth, count = 360) {
         const geometry = vectorGeometry(size, knotOptions(), minWidth, count, size / 512);
@@ -2420,7 +2451,7 @@
         strips.sort((a, b) => a.z - b.z);
         const paths = strips.map(({ d, z, p }) => {
           const rgb = ribbonRgb(state.theme, (z - low) / span, p, state.showVoiceDist, state.decomposition);
-          return `<path d="${d}" fill="rgb(${rgb.join(',')})" stroke="rgb(${rgb.join(',')})" stroke-width=".3"/>`;
+          return `<path d="${d}" fill="rgb(${rgb.join(',')})" stroke="rgb(${rgb.join(',')})" stroke-width=".3" stroke-linejoin="round"/>`;
         }).join('');
         downloadBlob(`canon-symbol-studio-${size}.svg`, vectorBlob(svgRoot(size, size, bg + paths)));
       }
@@ -2484,7 +2515,7 @@
         ctx.translate((width - size) / 2, badge ? 0 : 65);
         ctx.fillStyle = color;
         if (state.pressureMode === 'off') {
-          strokeKnot(ctx, new Path2D(geometry.center), geometry.points[0].w, color);
+          strokeKnot(ctx, geometry, color);
         } else {
           ctx.fill(new Path2D(geometry.strips.map(strip => strip.d).join('')));
         }
