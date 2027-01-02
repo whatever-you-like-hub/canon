@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "test": "node --test lib/docs.test.mjs"
+    "test": "node --test lib/docs.test.mjs && vitest run --environment jsdom components"
   },
   "dependencies": {
     "@canon/react": "workspace:*",
@@ -15,6 +15,13 @@
     "react-dom": "19.3.1",
     "react-markdown": "10.1.0",
     "remark-gfm": "4.0.1"
+  },
+  "devDependencies": {
+    "@testing-library/react": "16.3.0",
+    "@testing-library/user-event": "14.6.1",
+    "@types/react": "19.2.2",
+    "jsdom": "27.0.1",
+    "vitest": "4.0.6"
   },
   "engines": {
     "node": ">=20.9.0"

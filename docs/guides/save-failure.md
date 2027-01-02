@@ -29,6 +29,10 @@ navigationOrder: 4
 - 처리 중에는 저장 버튼에 `pending`과 `pendingLabel`을 지정한다.
 - Banner는 저장 버튼 바로 위에 둔다.
 
+## Example
+
+[Settings screen example](./settings-screen.md)이 이 규칙을 실행하는 화면이다.
+
 ## Unconfirmed
 
 - [Component selection guide](./README.md)의 「Sources」가 요구하는 근거 중 Figma와 제품 사용 맥락은 확인하지 못했다. 이 규칙의 근거는 소유자 승인이다.

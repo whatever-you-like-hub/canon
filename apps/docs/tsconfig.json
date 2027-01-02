@@ -27,11 +27,13 @@
   "include": [
     "app/**/*.jsx",
     "components/**/*.jsx",
+    "components/**/*.tsx",
     "lib/**/*.mjs",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "components/**/*.test.tsx"
   ]
 }

@@ -10,9 +10,9 @@
 
 | File | Description |
 |------|-------------|
-| `docs/package.json` | `@canon/docs`(private, ESM). 스크립트는 `dev`(`next dev`), `build`(`next build`), `test`(`node --test lib/docs.test.mjs`). `@canon/react`·`@canon/tokens`는 `workspace:*`, `next`·`react`·`react-dom`·`react-markdown`·`remark-gfm`은 정확한 버전으로 고정한다. |
+| `docs/package.json` | `@canon/docs`(private, ESM). 스크립트는 `dev`(`next dev`), `build`(`next build`), `test`(`node --test lib/docs.test.mjs`와 `components/`의 vitest). `@canon/react`·`@canon/tokens`는 `workspace:*`, `next`·`react`·`react-dom`·`react-markdown`·`remark-gfm`은 정확한 버전으로 고정한다. |
 | `docs/next.config.mjs` | `output: 'export'`, `trailingSlash: true`, `agentRules: false`. `basePath`는 `NODE_ENV === 'production'`일 때만 `/canon`(GitHub Pages 하위 경로)이다. |
-| `docs/tsconfig.json` | `allowJs`, `checkJs: false`, `strict: false`. `app/**/*.jsx`, `components/**/*.jsx`, `lib/**/*.mjs`와 Next.js가 만드는 `.next/types/**/*.ts`, `.next/dev/types/**/*.ts`를 포함한다. |
+| `docs/tsconfig.json` | `allowJs`, `checkJs: false`, `strict: false`. `app/**/*.jsx`, `components/**/*.jsx`, `components/**/*.tsx`(테스트 제외), `lib/**/*.mjs`와 Next.js가 만드는 `.next/types/**/*.ts`, `.next/dev/types/**/*.ts`를 포함한다. |
 | `docs/next-env.d.ts` | Next.js가 만드는 타입 참조 파일이다. 직접 고치지 않는다. |
 
 ## drafts/
@@ -59,6 +59,7 @@ Canon Symbol Studio. 매듭 심볼을 보고 로고·아이콘·영상을 뽑는
 ### components/
 - `AppearanceControls.jsx`: 상단바에서 Canon SegmentedControl로 테마와 모서리 모양을 고른다. 선택을 `localStorage`에 저장하고 `html`의 `data-theme`과 `data-shape`에 반영한다.
 - `FormControlsPlayground.jsx`: Checkbox, RadioGroup, Select, Switch, TextField, TextArea, NumberField 예제를 구성한다.
+- `settings-screen/`: `docs/guides/settings-screen.md`의 설정 화면. `SettingsScreen.tsx`와 `DocumentList.tsx`는 문서 코드 블록과 같아야 하고 `SettingsScreen.test.tsx`(vitest)가 이를 검사한다. `SettingsScreenPlayground.jsx`가 문서 아래에 실행한다.
 - `DialogPlayground.jsx`: 열고 닫을 수 있는 Dialog 예제를 `OverlayPlayground.jsx`에서 보여 준다.
 - `InteractiveCardPlayground.jsx`: ClickableCard, SelectableCard, SelectableCardGroup, InfoTip 예제가 PrimitivesPlayground의 미리보기 틀을 사용한다.
 - `GroupPlayground.jsx`: ButtonGroup, ToggleButtonGroup, AvatarGroup, VisuallyHidden 예제가 PrimitivesPlayground의 미리보기 틀을 사용한다. 서버 컴포넌트에서 묶음과 자식을 전달하는 사례를 검증한다.
@@ -110,16 +111,16 @@ Canon Symbol Studio. 매듭 심볼을 보고 로고·아이콘·영상을 뽑는
 - 정적 export라서 서버 런타임 기능(route handler, 동적 데이터)을 쓰지 않는다. 개발 서버는 `basePath`가 빈 값이라 `http://localhost:3000/docs/components/button/`처럼 연다.
 
 ### Testing Requirements
-- 단위 테스트: `pnpm --filter @canon/docs test`(`node --test lib/docs.test.mjs`).
+- 단위 테스트: `pnpm --filter @canon/docs test`(`node --test lib/docs.test.mjs`와 `components/`의 vitest). `@canon/react`의 `dist`가 있어야 한다.
 - 정적 빌드 검증: `pnpm --filter @canon/docs... build`(`@canon/docs`와 의존 workspace 패키지를 먼저 빌드한 뒤 `next build`). 산출물은 `apps/docs/out`이다.
 - 개발 서버: 루트에서 `pnpm build` 후 `pnpm dev`(`pnpm -r dev`)를 실행하고 `/docs/components/<컴포넌트>/`를 연다. 이 앱만 띄울 때는 `pnpm --filter @canon/docs dev`다.
-- 전체: `pnpm test:docs`(validator 테스트, validator, 앱 테스트, 앱 빌드). `pnpm check`가 이를 포함한다.
+- 전체: `pnpm test:docs`(validator 테스트, validator, 앱 빌드, 앱 테스트). `pnpm check`가 이를 포함한다.
 - `docs.test.mjs`는 실제 `docs/` 말뭉치에 의존한다: 컴포넌트 route 전체 목록, 사이드바 세 섹션의 route와 순서, `React Aria Components responsibility boundaries` 검색이 `/docs/decisions/interaction-foundation`을 1순위로 돌려주는지, playground 모델의 props·JSX 문자열을 검증한다. 임시 디렉터리 fixture로 `docs/maintainers/`가 route, 내비게이션, 검색에서 빠지는지도 검사한다. 공개 문서를 추가·삭제·개명하면 이 테스트가 실패한다.
 
 ### Common Patterns
 - 한 playground는 쌍이다: 순수 상태 모델(`lib/*.mjs`, 테스트 대상)과 그것을 그리는 `'use client'` 컴포넌트.
 - 컴포넌트는 `useState(initial…State)`, `setOption`, `copyJsx`(`navigator.clipboard`, 상태 문구 `Copy JSX`/`Copied`/`Copy failed`)를 같은 형태로 쓴다.
-- 컴포넌트와 lib는 `.jsx`/`.mjs`이며 import 경로에 확장자를 쓴다.
+- 컴포넌트와 lib는 `.jsx`/`.mjs`이며 import 경로에 확장자를 쓴다. `components/settings-screen/`은 문서에 실은 코드를 그대로 실행하므로 `.tsx`이고 확장자 없이 import한다.
 - 검색과 파서의 `shortcut:` 주석은 의도된 단순화다(어휘 검색만 지원).
 
 ## Dependencies

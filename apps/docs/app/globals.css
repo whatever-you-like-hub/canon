@@ -128,6 +128,8 @@ a:focus-visible, .search input:focus-visible { outline: var(--border-width-focus
   .playground-preview-stage { min-height: 320px; padding: 24px; }
 }
 
+.playground-settings-stage { place-items: stretch center; align-content: start; gap: 32px; }
+.playground-settings-stage > * { width: 100%; max-width: 420px; }
 .playground-feedback-stage {
   gap: var(--spacing-150);
   min-height: 0;
