@@ -7,6 +7,7 @@ import { canonicalDocumentRoute } from './document-routes.mjs'
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const repositoryUrl = 'https://github.com/whatever-you-like-hub/canon'
 const PRIVATE_DOCS_DIRECTORY = 'docs/maintainers'
+const REPOSITORY_ONLY_DOCS_DIRECTORIES = new Set([PRIVATE_DOCS_DIRECTORY, 'docs/guides'])
 let documentsPromise
 
 async function markdownFiles(directory, prefix) {
@@ -14,7 +15,7 @@ async function markdownFiles(directory, prefix) {
   const files = []
   for (const entry of entries.sort((left, right) => left.name.localeCompare(right.name))) {
     const relative = path.posix.join(prefix, entry.name)
-    if (entry.isDirectory() && relative === PRIVATE_DOCS_DIRECTORY) continue
+    if (entry.isDirectory() && REPOSITORY_ONLY_DOCS_DIRECTORIES.has(relative)) continue
     if (entry.isDirectory()) files.push(...await markdownFiles(path.join(directory, entry.name), relative))
     else if (entry.name.endsWith('.md')) files.push(relative)
   }

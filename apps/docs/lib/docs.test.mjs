@@ -215,7 +215,7 @@ test('authored navigation metadata covers the complete left navigation corpus', 
   )
 })
 
-test('published guide URLs resolve to pattern documents outside the document index', async () => {
+test('legacy guide paths point to pattern sources without adding documents to the index', async () => {
   const index = await getDocumentIndex()
   assert.deepEqual([...legacyPatternRoutes.keys()], [
     '/docs/guides',
@@ -230,6 +230,10 @@ test('published guide URLs resolve to pattern documents outside the document ind
     assert.strictEqual(document, await getDocument(document.route))
     assert.ok(index.some((entry) => entry.route === document.route))
     assert.ok(!index.some((entry) => entry.route === route))
+
+    const filename = path.posix.basename(document.sourcePath)
+    const guide = await readFile(new URL(`../../../docs/guides/${filename}`, import.meta.url), 'utf8')
+    assert.ok(guide.includes(`](../patterns/${filename})`), `docs/guides/${filename} must link to its pattern source`)
   }
   assert.equal(await getDocument('/docs/guides/unknown'), undefined)
 })

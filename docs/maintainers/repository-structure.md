@@ -9,10 +9,11 @@ verified: 2026-11-23
 
 | 위치 | 현재 책임 | 관찰 |
 | --- | --- | --- |
-| `DESIGN.md`, `docs/` | 공개 원고와 결정 문서 | `docs/maintainers/`를 뺀 `docs/**/*.md`가 웹 route, navigation, search source가 됩니다. |
+| `DESIGN.md`, `docs/` | 공개 원고와 결정 문서 | `docs/maintainers/`와 `docs/guides/`를 뺀 `docs/**/*.md`가 웹 route, navigation, search source가 됩니다. |
 | `docs/components/` | 컴포넌트 문서와 coverage Overview(`README.md`) | route는 `/docs/components/<name>`입니다. Playground 제공 범위는 [Components](../components/README.md)에서 확인합니다. |
 | `docs/foundations/` | 컬러, 타이포, 아이콘, Component Properties | 모든 컴포넌트에 걸리는 공통 규칙입니다. |
 | `docs/decisions/`, `docs/patterns/` | 공개 결정과 사용 안내 | `docs/` 안에서 역할이 구분되어 있습니다. |
+| `docs/guides/` | 기존 저장소 경로 호환 | 각 파일은 `docs/patterns/`의 원문으로 연결합니다. |
 | `docs/recipes/`, `docs/expression/` | 서비스별 과업 레시피와 표현 축 안내 | 레시피와 표현 축은 사이드바의 Recipes와 Foundations에 둡니다. |
 | `docs/tools/` | token 생성 스크립트와 Figma plugin 코드·테스트 | `docs/`의 공개 원고 트리 안에 실행 도구가 함께 있어 이름과 책임이 섞입니다. |
 | `docs/maintainers/` | 내부 제작 규칙, Figma 작업 절차(`figma-workflow.md`), 참고 시스템 기록(`references.md`), 구조 제안 | 웹 문서 loader에서 제외합니다. |

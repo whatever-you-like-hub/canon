@@ -41,7 +41,7 @@ Canon 디자인 시스템의 pnpm monorepo다. 디자인 토큰(`@canon/tokens`)
 
 | 위치 | 이유 | 설명하는 곳 |
 |------|------|-------------|
-| `docs/**` | `apps/docs/lib/docs.mjs`가 `docs/maintainers/`를 뺀 `docs/` 아래 모든 `.md`를 재귀로 읽어 웹 페이지로 발행한다. `docs/maintainers/`는 loader가 제외하지만 같은 문서 트리이므로 AGENTS.md를 두지 않고 설명은 이 파일에 쓴다. `docs/decisions/`의 `.md`는 모두 `id`, `status`, `verified` frontmatter가 있어야 검증을 통과한다. | 이 파일 |
+| `docs/**` | `apps/docs/lib/docs.mjs`가 `docs/maintainers/`와 `docs/guides/`를 뺀 `docs/` 아래 모든 `.md`를 재귀로 읽어 웹 페이지로 발행한다. `docs/guides/`는 기존 저장소 경로에서 `docs/patterns/` 원문을 안내한다. `docs/decisions/`의 `.md`는 모두 `id`, `status`, `verified` frontmatter가 있어야 검증을 통과한다. | 이 파일 |
 | `apps/docs/**` | `scripts/docs/validate.mjs`가 `apps/docs` 아래 `.md`, `.mdx`를 오류로 처리한다. 작성한 문서는 `apps/docs` 밖에 둔다는 규칙이다. | `apps/AGENTS.md` |
 | `.changeset/` | changesets가 `README.md`를 뺀 모든 `.md`를 changeset으로 읽는다. | 이 파일 |
 | `packages/tokens/tokens/` | `package.json`의 `files`가 디렉터리 전체를 npm에 배포한다. | `packages/tokens/AGENTS.md` |
