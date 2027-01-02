@@ -1817,7 +1817,7 @@
 
       function openRibbonSeam(points) {
         const first = points[0];
-        const gap = Math.max(.8, first.w * .18);
+        const gap = Math.max(1.2, first.w * .27);
         const trim = (path, distance) => {
           let remaining = distance;
           for (let i = 1; i < path.length - 1; i++) {

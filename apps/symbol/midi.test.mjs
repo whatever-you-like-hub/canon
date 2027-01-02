@@ -157,7 +157,8 @@ test('the opening keeps a uniform pressure-off body and gives the tail a longer 
     assert.ok(firstMark(tail, .2).w < baseWidth * scale * .35)
     assert.ok(firstMark(head.slice().reverse(), .2).w > baseWidth * scale * .6)
     const separation = Math.hypot(points[0].x - points.at(-1).x, points[0].y - points.at(-1).y)
-    assert.ok(separation > .5 && separation < 1.5)
+    const gap = Math.max(1.2, baseWidth * scale * .27)
+    assert.ok(Math.abs(separation - gap) < .03)
   }
   const pressure = computeMidiVertices(900, { midiScene, baseWidth, pressureMode: 'clear' })
   const projected = pressure.map(p => ({ ...p, x: p.x * 180, y: p.y * 180 }))
