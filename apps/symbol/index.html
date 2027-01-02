@@ -1835,14 +1835,15 @@
         return clearance < gap * .8 ? openAt(gap * .5 + (gap - clearance) * .65) : opened;
       }
 
-      function ribbonTip(path, length, lean) {
+      function ribbonTip(path, length, widthAt, lean) {
         // 견본 사이에도 폭을 보간해 작은 벡터에서 끝이 갑자기 꺾이지 않게 한다.
-        const marks = [.18, .36, .54, .72, .86, 1].map(fraction => fraction * length);
+        const marks = [.06, .14, .24, .38, .54, .72, .86, 1].map(fraction => fraction * length);
+        const fullWidthMark = marks.length - 2;
         const profile = [];
         const shape = (point, distance) => {
-          const t = clamp(distance / marks[4], 0, 1);
-          const tip = (1 - t) ** 2;
-          return { ...point, w: point.w * (1 - tip), offset: point.w * tip * lean };
+          const t = clamp(distance / marks[fullWidthMark], 0, 1);
+          const width = widthAt(t);
+          return { ...point, w: point.w * width, offset: point.w * (1 - width) * lean };
         };
         profile.push(shape(path[0], 0));
         let distance = 0, mark = 0, overlap = 0;
@@ -1852,7 +1853,7 @@
           if (!segment) continue;
           const next = distance + segment;
           while (mark < marks.length && marks[mark] <= next) {
-            if (mark === 4) overlap = profile.length;
+            if (mark === fullWidthMark) overlap = profile.length;
             const point = betweenRibbonPoints(a, b, (marks[mark] - distance) / segment);
             profile.push(shape(point, marks[mark]));
             mark++;
@@ -1866,9 +1867,11 @@
 
       function openRibbonShape(projected, scale) {
         const points = openRibbonSeam(projected);
-        // 성부 3의 꼬리는 길게 빠지고 성부 1의 시작은 짧게 들어온다.
-        const tail = ribbonTip(points, Math.min(points[0].w * 4.8, scale * .34), .22);
-        const head = ribbonTip(points.slice().reverse(), Math.min(points.at(-1).w * 1.9, scale * .15), .22);
+        // 성부 3의 꼬리는 본선에서부터 오래 풀리고 성부 1의 머리는 짧고 둥글게 들어온다.
+        const tailWidth = t => lerp(t * (2 - t), smoothstep(0, 1, t), .78);
+        const headWidth = t => Math.sqrt(t) * (1.5 - .5 * t);
+        const tail = ribbonTip(points, Math.min(points[0].w * 8.8, scale * .54), tailWidth, .10);
+        const head = ribbonTip(points.slice().reverse(), Math.min(points.at(-1).w * 1.65, scale * .14), headWidth, .045);
         const middle = points.slice(tail.nextIndex, points.length - head.nextIndex);
         return {
           points: [...tail.profile, ...middle, ...head.profile.reverse()],
@@ -2412,8 +2415,9 @@
         });
         const open = Boolean(midiScene);
         const ribbon = open ? openRibbonShape(projected, size * .3) : null;
-        if (options.pressureMode === 'off') return solidGeometry(projected, ribbon);
         const points = ribbon?.points ?? projected;
+        const trace = centerPath(points, open);
+        if (options.pressureMode === 'off') return { ...solidGeometry(projected, ribbon), trace };
         const edges = ribbonEdges(points, open);
         const strips = (open ? edges.slice(0, -1) : edges).map((edge, i) => {
           const j = (i + 1) % points.length;
@@ -2421,7 +2425,7 @@
           const d = `M${svgPoint(edge.lx, edge.ly)}L${svgPoint(edge.rx, edge.ry)}L${svgPoint(next.rx, next.ry)}L${svgPoint(next.lx, next.ly)}Z`;
           return { d, z: (points[i].z + points[j].z) / 2, p: points[i] };
         });
-        return { points, strips, center: centerPath(points, open) };
+        return { points, strips, trace };
       }
       function svgRoot(width, height, body) {
         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${body}</svg>`;
@@ -2494,12 +2498,13 @@
         const size = 256;
         const geometry = vectorGeometry(size, knotOptions(), 5, 240, .85);
         const color = foreground();
-        if (state.pressureMode === 'off') return vectorBlob(svgRoot(size, size, solidStrokeSvg(geometry, color)));
         const accents = state.theme === 'dark' ? ['#FFFFFF', '#D0DEF4', '#9AAED0'] : ['#15151B', '#3A4A68', '#687898'];
-        const strokes = accents.map((accent, i) => `<path class="voice" style="animation-delay:-${i * 2}s" d="${geometry.center}" pathLength="100" stroke="${accent}"/>`).join('');
-        const d = geometry.strips.map(strip => strip.d).join('');
+        const strokes = accents.map((accent, i) => `<path class="voice" style="animation-delay:-${i * 2}s" d="${geometry.trace}" pathLength="100" stroke="${accent}"/>`).join('');
+        const outline = geometry.strips?.map(strip => strip.d).join('');
+        // 마스크는 면으로 그린 끝과 일정 폭의 몸통을 모두 따른다.
+        const silhouette = ink => outline ? `<path d="${outline}" fill="${ink}"/>` : solidStrokeSvg(geometry, ink);
         const css = `<style>.voice{fill:none;stroke-width:${14 * state.strokeWidthScale};stroke-linecap:round;stroke-dasharray:9 91;animation:chase 6s linear infinite}@keyframes chase{to{stroke-dashoffset:-100}}@media(prefers-reduced-motion:reduce){.voice{animation:none}}</style>`;
-        return vectorBlob(svgRoot(size, size, `${css}<defs><clipPath id="knot"><path d="${d}"/></clipPath></defs><path d="${d}" fill="${color}" opacity=".42"/><g clip-path="url(#knot)">${strokes}</g>`));
+        return vectorBlob(svgRoot(size, size, `${css}<defs><mask id="knot" maskUnits="userSpaceOnUse" x="0" y="0" width="${size}" height="${size}">${silhouette('#FFFFFF')}</mask></defs><g opacity=".42">${silhouette(color)}</g><g mask="url(#knot)">${strokes}</g>`));
       }
       function faviconBlob() {
         return vectorBlob(svgRoot(64, 64, flatMark(64, inkColor(), 4.8, 144)));

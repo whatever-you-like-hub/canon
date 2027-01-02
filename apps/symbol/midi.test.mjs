@@ -7,6 +7,8 @@ const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8')
 const script = page.slice(page.indexOf('      function readMidi('), page.indexOf('      async function renderMidi('))
 const geometry = page.slice(page.indexOf('      const PRESSURE_MULT'), page.indexOf('      function computeStaticVertices('))
 const seam = page.slice(page.indexOf('      function betweenRibbonPoints('), page.indexOf('      function ribbonEdges('))
+const solidSvg = page.slice(page.indexOf('      function solidStrokeSvg('), page.indexOf('      function flatMark('))
+const motionSvg = page.slice(page.indexOf('      function motionSvg('), page.indexOf('      function faviconBlob('))
 const { readMidi, midiCurvePoint, midiContourPoint, computeMidiVertices, openRibbonShape, MIDI_CURVES, MIDI_CYCLE_SECONDS } = vm.runInNewContext(`
   const TWO_PI = 2 * Math.PI
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
@@ -146,7 +148,14 @@ test('the opening keeps a uniform pressure-off body and gives the tail a longer 
     assert.ok(tail[0].offset > 0 && head.at(-1).offset > 0)
     const length = tip => tip.slice(1).reduce((sum, point, index) =>
       sum + Math.hypot(point.x - tip[index].x, point.y - tip[index].y), 0)
-    assert.ok(length(tail) > 2 * length(head))
+    assert.ok(length(tail) > 4 * length(head))
+    const firstMark = (tip, fraction) => {
+      const start = tip[0]
+      const threshold = length(tip) * fraction
+      return tip.find(point => Math.hypot(point.x - start.x, point.y - start.y) >= threshold)
+    }
+    assert.ok(firstMark(tail, .2).w < baseWidth * scale * .35)
+    assert.ok(firstMark(head.slice().reverse(), .2).w > baseWidth * scale * .6)
     const separation = Math.hypot(points[0].x - points.at(-1).x, points[0].y - points.at(-1).y)
     assert.ok(separation > .5 && separation < 1.5)
   }
@@ -157,4 +166,24 @@ test('the opening keeps a uniform pressure-off body and gives the tail a longer 
   assert.ok(body.slice(8, -8).every(point => projected.includes(point)))
   assert.equal(points[0].w, 0)
   assert.equal(points.at(-1).w, 0)
+})
+
+test('motion SVG still chases the full contour with pressure off', () => {
+  const svg = vm.runInNewContext(`
+    const state = { theme: 'dark', pressureMode: 'off', strokeWidthScale: 1 }
+    const knotOptions = () => ({ pressureMode: 'off' })
+    const vectorGeometry = () => ({
+      center: 'M10,10L20,20', tips: 'M8,8L10,11L9,10Z', width: 5, trace: 'M8,8L22,22'
+    })
+    const foreground = () => '#FFFFFF'
+    const vectorBlob = text => text
+    const svgRoot = (width, height, body) => '<svg>' + body + '</svg>'
+    ${solidSvg}
+    ${motionSvg}
+    motionSvg()
+  `)
+  assert.match(svg, /@keyframes chase/)
+  assert.match(svg, /<mask[^>]+id="knot"/)
+  assert.match(svg, /<g mask="url\(#knot\)">/)
+  assert.equal((svg.match(/d="M8,8L22,22"/g) ?? []).length, 3)
 })
