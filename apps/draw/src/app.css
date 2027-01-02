@@ -1,0 +1,75 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; overscroll-behavior: none; }
+body {
+  background: var(--semantic-background-default);
+  color: var(--semantic-text-default);
+  font-family: var(--font-family-sans);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 가로 화면 전용이다. 패널 폭은 토큰이 없어 직접 정했다. */
+.draw-app {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / 240px minmax(0, 1fr) 264px;
+  block-size: 100dvh;
+}
+
+.draw-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-200);
+  padding: var(--spacing-100) var(--spacing-200);
+  border-block-end: var(--border-width-default) solid var(--semantic-border-default);
+}
+
+.draw-bar h1, .draw-panel h2 { margin: 0; }
+
+.draw-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+  overflow: auto;
+  padding: var(--spacing-200);
+  background: var(--semantic-background-low);
+}
+
+.draw-canvas {
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+.draw-canvas[data-tool='select'] { cursor: default; }
+
+.draw-selection {
+  fill: none;
+  stroke: var(--semantic-border-selected);
+  stroke-width: var(--border-width-selected);
+  stroke-dasharray: 6 4;
+}
+
+.draw-eraser {
+  fill: var(--semantic-overlay-hover);
+  stroke: var(--semantic-border-emphasis);
+}
+
+.draw-swatches { display: flex; flex-wrap: wrap; gap: var(--spacing-050); }
+
+.draw-swatch {
+  display: grid;
+  place-items: center;
+  inline-size: var(--size-32);
+  block-size: var(--size-32);
+  border: var(--border-width-selected) solid transparent;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+.draw-swatch > span { inline-size: var(--size-20); block-size: var(--size-20); border-radius: var(--radius-full); }
+.draw-swatch[data-selected] { border-color: var(--semantic-border-selected); }
+.draw-swatch[data-focus-visible] { outline: var(--border-width-focus) solid var(--semantic-border-focus); }
