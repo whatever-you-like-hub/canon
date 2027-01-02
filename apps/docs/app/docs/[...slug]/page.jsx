@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { ButtonPlayground, IconButtonPlayground } from '../../../components/ButtonPlayground.jsx'
 import { FieldPlayground } from '../../../components/FieldPlayground.jsx'
 import { BadgePlayground, BannerPlayground, SpinnerPlayground, ToastPlayground } from '../../../components/FeedbackPlayground.jsx'
+import { SettingsScreenPlayground } from '../../../components/SettingsScreenPlayground.jsx'
 import { MarkdownPage } from '../../../components/MarkdownPage.jsx'
 import { SegmentedControlPlayground, TabsPlayground, ToggleButtonPlayground } from '../../../components/ChoicePlayground.jsx'
 import { getDocument, getDocuments } from '../../../lib/docs.mjs'
@@ -27,6 +28,7 @@ import { OutlinePlayground, OverflowListPlayground, ToolbarPlayground } from '..
 import { AvatarGroupPlayground, ButtonGroupPlayground, ToggleButtonGroupPlayground, VisuallyHiddenPlayground } from '../../../components/GroupPlayground.jsx'
 
 const playgrounds = {
+  '/docs/guides/settings-screen': SettingsScreenPlayground,
   '/docs/components/dialog': DialogPlayground,
   '/docs/components/number-field': NumberFieldPlayground,
   '/docs/components/text-area': TextAreaPlayground,
