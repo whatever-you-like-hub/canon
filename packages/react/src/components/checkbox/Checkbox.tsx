@@ -84,7 +84,7 @@ export function Checkbox({
   readOnly,
   ...props
 }: CheckboxProps) {
-  const nativeRequiredRef = useNativeRequired<HTMLDivElement>(required)
+  const nativeRequiredRef = useNativeRequired<HTMLDivElement>(required, ':scope > .canon-checkbox-button input')
 
   if (isEmptyContent(children)) {
     throw new Error('Checkbox requires a visible label')

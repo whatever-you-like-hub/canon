@@ -8,8 +8,8 @@ import {
   Text,
 } from 'react-aria-components'
 
-import { useNativeRequired } from '../use-native-required'
 import { getOptionValues } from '../selection-children'
+import { useNativeRequired } from '../use-native-required'
 
 export type RadioGroupOrientation = 'horizontal' | 'vertical'
 
@@ -94,7 +94,10 @@ export function RadioGroup({
   readOnly,
   ...props
 }: RadioGroupProps) {
-  const nativeRequiredRef = useNativeRequired<HTMLDivElement>(required)
+  const nativeRequiredRef = useNativeRequired<HTMLDivElement>(
+    required,
+    ':scope > .canon-radio-group-options > .canon-radio-option > .canon-radio-option-button input',
+  )
 
   if (isEmptyContent(label)) {
     throw new Error('RadioGroup requires a visible label')

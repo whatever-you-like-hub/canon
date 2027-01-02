@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState, type ReactNode } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
@@ -75,7 +75,7 @@ describe.each(fields)('%s', (_name, field) => {
   })
 })
 
-test('Select moves focus to its trigger when an empty required value blocks submission', () => {
+test('Select shows focus on its trigger when an empty required value blocks submission', () => {
   render(
     <form data-testid="form">
       <Select label="Field" required invalid={false}>
@@ -84,7 +84,41 @@ test('Select moves focus to its trigger when an empty required value blocks subm
     </form>,
   )
 
+  fireEvent.pointerDown(document.body, { pointerType: 'mouse' })
   submit()
 
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: /Field/ }))
+  const trigger = screen.getByRole('button', { name: /Field/ })
+  expect(document.activeElement).toBe(trigger)
+  expect(trigger.getAttribute('data-focus-visible')).toBe('true')
+})
+
+test('Select still blocks a required value that matches no item', () => {
+  const onSubmit = vi.fn((event) => event.preventDefault())
+  render(
+    <form data-testid="form" onSubmit={onSubmit}>
+      <Select label="Field" required invalid={false} value="gone" onValueChange={() => {}}>
+        <SelectItem id="a">A</SelectItem>
+      </Select>
+    </form>,
+  )
+
+  submit()
+
+  expect(onSubmit).not.toHaveBeenCalled()
+})
+
+test.each([undefined, false])('leaves inputs inside a description alone when invalid is %s', (invalid) => {
+  const other = (name: string) => <input data-testid={name} required />
+  render(
+    <>
+      <Checkbox invalid={invalid} description={other('checkbox')}>Field</Checkbox>
+      <RadioGroup label="Field" invalid={invalid} description={other('group')}>
+        <RadioOption value="a" description={other('option')}>A</RadioOption>
+      </RadioGroup>
+    </>,
+  )
+
+  for (const name of ['checkbox', 'group', 'option']) {
+    expect((screen.getByTestId(name) as HTMLInputElement).required).toBe(true)
+  }
 })

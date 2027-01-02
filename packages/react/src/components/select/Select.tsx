@@ -11,6 +11,7 @@ import {
   type SelectProps as AriaSelectProps,
   SelectValue,
   SelectStateContext,
+  setInteractionModality,
   Text,
 } from 'react-aria-components'
 
@@ -151,7 +152,8 @@ function RequiredSelection({ form, disabled }: { form?: string; disabled?: boole
       aria-hidden
       tabIndex={-1}
       required
-      value={String(state?.value ?? '')}
+      // 목록에 없는 값은 선택으로 치지 않는다.
+      value={state?.selectedItem ? 'selected' : ''}
       onChange={() => {}}
       form={form}
       disabled={disabled}
@@ -162,6 +164,8 @@ function RequiredSelection({ form, disabled }: { form?: string; disabled?: boole
           (element) => (element as HTMLInputElement).validity?.valid === false,
         )
         if (firstInvalid === input) {
+          // 마우스로 제출해도 React Aria의 다른 필드처럼 focus ring을 보인다.
+          setInteractionModality('keyboard')
           input.closest('.canon-select')?.querySelector('button')?.focus()
         }
       }}
