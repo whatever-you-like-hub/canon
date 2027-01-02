@@ -60,6 +60,17 @@ test('a truncated MIDI track is rejected', () => {
   assert.throws(() => readMidi(arrayBuffer(fixture().subarray(0, -1))), /Invalid or unsupported MIDI/)
 })
 
+test('the packaged default MIDI reaches the tenth stage at the original duration', () => {
+  const file = readFileSync(new URL('./default.mid', import.meta.url))
+  const midi = readMidi(arrayBuffer(file))
+  assert.equal(midi.duration, 198.46875)
+  assert.equal(midi.stages.length, 10)
+  const last = midi.stages.at(-1)
+  assert.equal(last.shape, 9)
+  assert.equal(last.start, 192)
+  assert.equal(last.end, midi.duration)
+})
+
 const distance = (a, b) => Math.hypot(...Array.from(a, (n, i) => n - b[i]))
 
 test('the closed contour keeps the same position and tangent at the join even during a Stage transition', () => {

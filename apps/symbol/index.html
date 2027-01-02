@@ -2665,7 +2665,7 @@
       }
 
       function currentMidiScene(time = midiPlayback ? midiPosition() : 0) {
-        return midiPlayback && { stages: midiPlayback.stages, time, amount: state.decomposition };
+        return midiPlayback && { stages: midiPlayback.seekStages ?? midiPlayback.stages, time, amount: state.decomposition };
       }
 
       function pauseMidi() {
@@ -2687,7 +2687,10 @@
           return;
         }
         const playback = midiPlayback;
-        if (playback.offset >= playback.duration) playback.offset = 0;
+        if (playback.offset >= playback.duration) {
+          playback.offset = 0;
+          playback.seekStages = null;
+        }
         const source = context.createBufferSource();
         source.buffer = playback.buffer;
         source.connect(masterGain);
@@ -2712,6 +2715,8 @@
         const playing = Boolean(midiPlayback.source);
         pauseMidi();
         midiPlayback.offset = clamp(position, 0, midiPlayback.duration);
+        // 직접 탐색에서는 선택한 구간부터 새로 그려 앞 구간의 궤적을 건너뛴다.
+        midiPlayback.seekStages = midiPlayback.stages.slice(midiStageAt(midiPlayback.stages, midiPlayback.offset));
         if (playing && midiPlayback.offset < midiPlayback.duration) startMidi();
         syncUI();
       }
@@ -2786,12 +2791,13 @@
         if (get('midi-stage').textContent !== label) {
           get('midi-stage').textContent = label;
           cards.forEach((card, index) => card.setAttribute('aria-current', index === stageIndex));
+          syncSourceLabel(label);
         }
       }
 
-      function syncSourceLabel() {
+      function syncSourceLabel(stageLabel) {
         get('tagline').textContent = midiPlayback
-          ? `${t('파헬벨의 캐논')} · ${formatTime(midiPlayback.duration)}`
+          ? `${t('파헬벨의 캐논')} · ${formatTime(midiPlayback.duration)} · ${stageLabel}`
           : get('playback-status').textContent || t(CONFIG.description);
       }
 
@@ -2799,11 +2805,10 @@
         const status = get('playback-status');
         status.textContent = t('MIDI를 준비하는 중입니다.');
         try {
-          if (location.protocol !== 'http:' || location.hostname !== '127.0.0.1') throw new Error();
-          const response = await fetch('/studio-default-midi', {
-            cache: 'no-store', mode: 'same-origin', redirect: 'error', signal: AbortSignal.timeout(2500)
+          const response = await fetch('./default.mid', {
+            cache: 'no-store', mode: 'same-origin', redirect: 'error'
           });
-          if (response.status !== 200 || response.headers.get('content-type') !== 'audio/midi') throw new Error();
+          if (!response.ok) throw new Error();
           const file = await response.blob();
           if (file.size > 10 * 1024 * 1024) throw new Error();
           const { notes, ...midi } = readMidi(await file.arrayBuffer());
@@ -2824,7 +2829,6 @@
         }
         drawMidiCards();
         localizeMidiGallery();
-        syncSourceLabel();
         status.textContent = '';
         syncUI();
       }
@@ -2992,7 +2996,7 @@
           if (korean) status.textContent = t(korean);
         }
         localizeMidiGallery();
-        syncSourceLabel();
+        if (!midiPlayback) syncSourceLabel();
         syncUI();
       }
       bind('btnLang', () => {

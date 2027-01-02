@@ -3,14 +3,32 @@ name: Docs
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/symbol/**'
+      - '.github/workflows/docs.yml'
   workflow_dispatch:
 
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('pages-{0}', github.ref) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
+  verify-symbol:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --test apps/symbol/*.test.mjs
+
   deploy:
+    if: github.event_name != 'pull_request'
+    needs: verify-symbol
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -41,7 +59,7 @@ jobs:
         run: pnpm --filter @canon/docs... build
 
       - name: Copy Canon Symbol Studio
-        run: mkdir -p apps/docs/out/symbol && cp apps/symbol/index.html apps/docs/out/symbol/index.html
+        run: mkdir -p apps/docs/out/symbol && cp apps/symbol/index.html apps/symbol/default.mid apps/docs/out/symbol/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
