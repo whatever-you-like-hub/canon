@@ -1,3 +1,5 @@
+'use client'
+
 import { type FormEvent, useState } from 'react'
 import { Banner, Button, Checkbox, FormLayout, TextField, ToastProvider, useToast } from '@canon/react'
 

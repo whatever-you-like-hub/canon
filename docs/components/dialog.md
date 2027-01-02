@@ -37,6 +37,8 @@ import { Button, Dialog, DialogClose, DialogDescription, DialogFooter, DialogTit
 - 포커스는 다음 행, 마지막 행이었다면 이전 행, 남은 행이 없으면 목록 제목으로 갑니다.
 
 ```tsx
+'use client'
+
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import {
