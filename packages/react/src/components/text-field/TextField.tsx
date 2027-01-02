@@ -129,7 +129,7 @@ export function TextField({
       isRequired={required}
       isInvalid={invalid}
       // native는 invalid를 custom validity로 걸어 다음 제출을 막으므로, 앱이 준 오류는 표시만 한다.
-      validationBehavior={invalid ? 'aria' : 'native'}
+      validationBehavior={invalid === undefined ? 'native' : 'aria'}
       isReadOnly={readOnly}
       type={type}
       value={value}

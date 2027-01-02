@@ -191,3 +191,21 @@ test.each([undefined, false, true])('keeps native required blocking submission w
   expect((screen.getByRole('textbox') as HTMLInputElement).required).toBe(true)
   expect(onSubmit).not.toHaveBeenCalled()
 })
+
+// invalid를 true/false로 바꿔도 검증 방식이 바뀌지 않아야 이전 native 오류가 남지 않는다.
+test('does not keep a stale native error after invalid toggles', () => {
+  const field = (invalid: boolean, value: string) => (
+    <form data-testid="form">
+      <TextField label="Name" required value={value} onValueChange={() => {}} invalid={invalid} errorMessage="Name is taken" />
+    </form>
+  )
+  const { rerender } = render(field(false, ''))
+
+  act(() => void (screen.getByTestId('form') as HTMLFormElement).requestSubmit())
+  rerender(field(true, ''))
+  rerender(field(true, 'ok'))
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'okay' } })
+  rerender(field(false, 'ok'))
+
+  expect(screen.getByRole('textbox').getAttribute('aria-invalid')).toBeNull()
+})
