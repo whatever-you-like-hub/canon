@@ -7,6 +7,8 @@ import {
   Text,
 } from 'react-aria-components'
 
+import { useNativeRequired } from '../use-native-required'
+
 interface CheckboxBaseProps {
   children: string
   description?: ReactNode
@@ -61,6 +63,7 @@ function isEmptyContent(content: ReactNode) {
  * - `checked`와 `defaultChecked`는 함께 쓸 수 없다(throw). `readOnly`가 아닌 controlled `checked`에는 `onCheckedChange`가 필요하다(throw).
  * - form 안에서 선택되면 `name=value`를 제출한다. `value`를 생략하면 native 기본값 `on`이다.
  * - `indeterminate`는 세 번째 form value가 아니다. `onCheckedChange`가 전달한 값으로 하위 항목을 갱신하고 `indeterminate`를 해제한다.
+ * - `invalid`는 오류를 표시할 뿐 form 제출을 막지 않는다. `required` 같은 native 검증은 제출을 막는다.
  *
  * ### 예시
  * ```tsx
@@ -81,6 +84,8 @@ export function Checkbox({
   readOnly,
   ...props
 }: CheckboxProps) {
+  const nativeRequiredRef = useNativeRequired<HTMLDivElement>(required)
+
   if (isEmptyContent(children)) {
     throw new Error('Checkbox requires a visible label')
   }
@@ -97,6 +102,7 @@ export function Checkbox({
   return (
     <CheckboxField
       {...props}
+      ref={nativeRequiredRef}
       className="canon-checkbox"
       isSelected={checked}
       defaultSelected={defaultChecked}
@@ -105,6 +111,8 @@ export function Checkbox({
       isDisabled={disabled}
       isRequired={required}
       isInvalid={invalid}
+      // native는 invalid를 custom validity로 걸어 다음 제출을 막으므로, 앱이 준 오류는 표시만 한다.
+      validationBehavior={invalid === undefined ? 'native' : 'aria'}
       isReadOnly={readOnly}
     >
       <CheckboxButton className="canon-checkbox-button">

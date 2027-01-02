@@ -48,3 +48,5 @@ import { ComboBox, SelectItem } from '@canon/react'
 ## Playground
 
 입력을 시작하거나 화살표 버튼을 누르면 목록이 열립니다. 검색 결과가 없으면 `emptyMessage`를 표시합니다. 입력으로 후보를 좁히고 방향키와 Enter로 고릅니다. Escape로 목록을 닫습니다. 검색어 자체는 선택 값으로 제출되지 않습니다.
+
+`invalid`는 오류를 표시할 뿐 form 제출을 막지 않습니다. 제출하면 안 되는 값은 `onSubmit`에서 다시 확인합니다. `required` 같은 브라우저 검증은 계속 제출을 막습니다.

@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import { useContext, type ReactElement, type ReactNode } from 'react'
 import { CaretDown as CaretDownIcon, Check as CheckIcon } from '@phosphor-icons/react'
 import {
   Button,
@@ -10,6 +10,7 @@ import {
   Select as AriaSelect,
   type SelectProps as AriaSelectProps,
   SelectValue,
+  SelectStateContext,
   Text,
 } from 'react-aria-components'
 
@@ -64,6 +65,7 @@ export type SelectProps = SelectBaseProps & (SelectControlledProps | SelectUncon
  * - `value`와 `defaultValue`는 함께 쓸 수 없다(throw). controlled `value`에는 `onValueChange`가 필요하다(throw).
  * - `onValueChange`는 선택한 {@link SelectItem}의 `id` 또는 `null`을 전달한다. `name`이 있으면 그 `id`가 form value다.
  * - `size`의 기본값은 `md`다.
+ * - `invalid`는 오류를 표시할 뿐 form 제출을 막지 않는다. `required` 같은 native 검증은 제출을 막는다.
  *
  * ### 예시
  * ```tsx
@@ -112,6 +114,8 @@ export function Select({
       isDisabled={disabled}
       isRequired={required}
       isInvalid={invalid}
+      // native는 invalid를 custom validity로 걸어 다음 제출을 막으므로, 앱이 준 오류는 표시만 한다.
+      validationBehavior={invalid === undefined ? 'native' : 'aria'}
       placeholder={placeholder}
       value={value}
       defaultValue={defaultValue}
@@ -129,10 +133,39 @@ export function Select({
       </Button>
       {description && <Text className="canon-select-description" slot="description">{description}</Text>}
       <FieldError className="canon-select-error">{errorMessage}</FieldError>
+      {invalid !== undefined && required && <RequiredSelection form={form} disabled={disabled} />}
       <AriaPopover className="canon-select-popover">
         <ListBox className="canon-select-listbox">{children}</ListBox>
       </AriaPopover>
     </AriaSelect>
+  )
+}
+
+// aria 동작에서는 React Aria의 숨은 select에서 required가 빠지므로, 선택이 비면 제출을 막는 input을 따로 둔다.
+function RequiredSelection({ form, disabled }: { form?: string; disabled?: boolean }) {
+  const state = useContext(SelectStateContext)
+
+  return (
+    <input
+      className="canon-visually-hidden"
+      aria-hidden
+      tabIndex={-1}
+      required
+      value={String(state?.value ?? '')}
+      onChange={() => {}}
+      form={form}
+      disabled={disabled}
+      onInvalid={(event) => {
+        event.preventDefault()
+        const input = event.currentTarget
+        const firstInvalid = Array.from(input.form?.elements ?? []).find(
+          (element) => (element as HTMLInputElement).validity?.valid === false,
+        )
+        if (firstInvalid === input) {
+          input.closest('.canon-select')?.querySelector('button')?.focus()
+        }
+      }}
+    />
   )
 }
 

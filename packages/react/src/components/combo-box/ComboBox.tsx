@@ -26,6 +26,7 @@ export type ComboBoxProps = Pick<SelectProps, 'children' | 'description' | 'erro
  *
  * ### 제약
  * - 자식은 SelectItem으로 구성한다. 입력한 검색어는 제출 값으로 쓰지 않는다.
+ * - `invalid`는 오류를 표시할 뿐 form 제출을 막지 않는다. `required` 같은 native 검증은 제출을 막는다.
  *
  * ### 예시
  * `<ComboBox label="과일" emptyMessage="검색 결과가 없습니다."><SelectItem id="apple">사과</SelectItem></ComboBox>`
@@ -61,6 +62,8 @@ export function ComboBox({
       isDisabled={disabled}
       isRequired={required}
       isInvalid={invalid}
+      // native는 invalid를 custom validity로 걸어 다음 제출을 막으므로, 앱이 준 오류는 표시만 한다.
+      validationBehavior={invalid === undefined ? 'native' : 'aria'}
       name={name}
       value={value}
       defaultValue={defaultValue}
@@ -69,7 +72,8 @@ export function ComboBox({
     >
       <Label className="canon-text-field-label">{label}</Label>
       <div className="canon-combo-box-control">
-        <Input className="canon-text-field-input" data-size="md" placeholder={placeholder} />
+        {/* aria 동작에서는 React Aria가 required를 빼므로 직접 넘긴다. */}
+        <Input className="canon-text-field-input" data-size="md" placeholder={placeholder} required={required} />
         <Button className="canon-combo-box-trigger canon-button canon-icon-button" data-variant="quiet" data-size="xs">
           <CaretDownIcon className="canon-select-caret" aria-hidden />
         </Button>

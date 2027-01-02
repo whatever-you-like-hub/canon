@@ -82,6 +82,7 @@ function isFiniteBound(value: number | undefined) {
  * - 통화·단위·백분율은 문자열을 붙이지 않고 `formatOptions`로 표시한다. form에는 숫자 값이 제출된다.
  * - `minValue`, `maxValue`, `step`의 제품 의미를 확인하지 못하면 값을 임의로 정하지 않는다.
  * - `invalid`에는 비어 있지 않은 `errorMessage`가 필요하고, `readOnly`가 아닌 controlled `value`에는 `onValueChange`가 필요하다(throw).
+ * - `invalid`는 오류를 표시할 뿐 form 제출을 막지 않는다. `required` 같은 native 검증은 제출을 막는다.
  *
  * ### 예시
  * ```tsx
@@ -153,6 +154,8 @@ export function NumberField({
       isDisabled={disabled}
       isRequired={required}
       isInvalid={invalid}
+      // native는 invalid를 custom validity로 걸어 다음 제출을 막으므로, 앱이 준 오류는 표시만 한다.
+      validationBehavior={invalid === undefined ? 'native' : 'aria'}
       isReadOnly={readOnly}
     >
       <Label className="canon-number-field-label">{label}</Label>
@@ -160,7 +163,8 @@ export function NumberField({
         <AriaButton className="canon-number-field-stepper" slot="decrement">
           <MinusIcon aria-hidden />
         </AriaButton>
-        <Input className="canon-number-field-input" />
+        {/* aria 동작에서는 React Aria가 required를 빼므로 직접 넘긴다. */}
+        <Input className="canon-number-field-input" required={required} />
         <AriaButton className="canon-number-field-stepper" slot="increment">
           <PlusIcon aria-hidden />
         </AriaButton>

@@ -34,3 +34,4 @@ import { NumberField } from '@canon/react'
 - 통화·단위·백분율은 문자열을 붙이지 않고 `formatOptions`로 표시합니다. form에는 숫자 값이 제출됩니다.
 - `minValue`, `maxValue`, `step`의 제품 의미를 확인하지 못하면 값을 임의로 정하지 않습니다.
 - `invalid`에는 비어 있지 않은 `errorMessage`가 필요하고, `readOnly`가 아닌 controlled `value`에는 `onValueChange`가 필요합니다.
+- `invalid`는 오류를 표시할 뿐 form 제출을 막지 않습니다. 제출하면 안 되는 값은 `onSubmit`에서 다시 확인합니다. `required` 같은 브라우저 검증은 계속 제출을 막습니다.
