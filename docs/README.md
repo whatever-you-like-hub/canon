@@ -75,7 +75,7 @@ export default function App() {
 }
 ```
 
-[Settings screen example](./guides/settings-screen.md)의 `DocumentList.tsx`와 `SettingsScreen.tsx`를 `src/`에 만들고 `npm run dev`로 실행합니다.
+[Settings screen example](./patterns/settings-screen.md)의 `DocumentList.tsx`와 `SettingsScreen.tsx`를 `src/`에 만들고 `npm run dev`로 실행합니다.
 
 ## Using with React
 

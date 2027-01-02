@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
-import { parseDocument, readDocuments, sourceToRoute, toWebHref } from './docs.mjs'
+import { getDocument, getDocumentIndex, parseDocument, readDocuments, sourceToRoute, toWebHref } from './docs.mjs'
+import { legacyPatternRoutes } from './document-routes.mjs'
 import { getNavigationMode, getNavigationSections, groupNavigationDocuments } from './navigation.mjs'
 import { searchDocuments } from './search.mjs'
 import { getLlmsText } from './llms.mjs'
@@ -43,12 +44,14 @@ test('builds focused documentation and component navigation from authored metada
     { route: '/docs', title: 'Docs', navigation: 'getting-started', navigationOrder: 1 },
     { route: '/docs/decisions/platform', title: 'Platform', navigation: 'architecture', navigationOrder: 1 },
     { route: '/docs/text-field', title: 'TextField', navigation: 'component' },
+    { route: '/docs/recipes', title: 'Recipes overview', navigation: 'recipe', navigationOrder: 1 },
   ]
 
   assert.deepEqual(groupNavigationDocuments(documents), {
     components: [documents[3], documents[1], documents[6]],
     sections: [
       { key: 'getting-started', title: 'Getting started', documents: [documents[4]] },
+      { key: 'recipe', title: 'Recipes', documents: [documents[7]] },
       { key: 'foundation', title: 'Foundations', documents: [documents[2]] },
       { key: 'architecture', title: 'Architecture', documents: [documents[5]] },
     ],
@@ -192,8 +195,9 @@ test('authored navigation metadata covers the complete left navigation corpus', 
       routes: section.documents.map((document) => document.route),
     })),
     [
-      { key: 'getting-started', routes: ['/docs', '/docs/guides', '/docs/guides/overlays', '/docs/guides/save-failure', '/docs/guides/settings-screen'] },
-      { key: 'foundation', routes: ['/docs/foundations/color', '/docs/foundations/typography', '/docs/foundations/icons', '/docs/foundations/properties', '/docs/foundations/motion'] },
+      { key: 'getting-started', routes: ['/docs', '/docs/patterns', '/docs/patterns/overlays', '/docs/patterns/save-failure', '/docs/patterns/settings-screen'] },
+      { key: 'recipe', routes: ['/docs/recipes', '/docs/recipes/productivity-collaboration'] },
+      { key: 'foundation', routes: ['/docs/foundations/color', '/docs/foundations/typography', '/docs/foundations/icons', '/docs/foundations/properties', '/docs/foundations/motion', '/docs/expression'] },
       {
         key: 'architecture',
         routes: [
@@ -204,16 +208,40 @@ test('authored navigation metadata covers the complete left navigation corpus', 
           '/docs/decisions/mobile-tokens',
           '/docs/decisions/mobile-components',
           '/docs/decisions/alert-dialog',
+          '/docs/decisions/service-starting-structure',
         ],
       },
     ],
   )
 })
 
+test('legacy guide paths point to pattern sources without adding documents to the index', async () => {
+  const index = await getDocumentIndex()
+  assert.deepEqual([...legacyPatternRoutes.keys()], [
+    '/docs/guides',
+    '/docs/guides/overlays',
+    '/docs/guides/save-failure',
+    '/docs/guides/settings-screen',
+  ])
+
+  for (const route of legacyPatternRoutes.keys()) {
+    const document = await getDocument(route)
+    assert.equal(document.route, route.replace('/docs/guides', '/docs/patterns'))
+    assert.strictEqual(document, await getDocument(document.route))
+    assert.ok(index.some((entry) => entry.route === document.route))
+    assert.ok(!index.some((entry) => entry.route === route))
+
+    const filename = path.posix.basename(document.sourcePath)
+    const guide = await readFile(new URL(`../../../docs/guides/${filename}`, import.meta.url), 'utf8')
+    assert.ok(guide.includes(`](../patterns/${filename})`), `docs/guides/${filename} must link to its pattern source`)
+  }
+  assert.equal(await getDocument('/docs/guides/unknown'), undefined)
+})
+
 test('maps authored source paths and relative Markdown links to stable web routes', () => {
   assert.equal(sourceToRoute('DESIGN.md'), '/')
   assert.equal(sourceToRoute('docs/README.md'), '/docs')
-  assert.equal(sourceToRoute('docs/guides/README.md'), '/docs/guides')
+  assert.equal(sourceToRoute('docs/patterns/README.md'), '/docs/patterns')
   assert.equal(sourceToRoute('docs/color.md'), '/docs/color')
   assert.equal(toWebHref('./typography.md#roles', 'docs/color.md'), '/docs/typography#roles')
   assert.equal(toWebHref('../DESIGN.md', 'docs/README.md'), '/')
@@ -323,6 +351,8 @@ test('llms.txt points at the published documents and starts with the settings sc
   const text = getLlmsText(documents)
 
   assert.equal(text.match(/^- \[/gm).length, documents.length)
-  assert.ok(text.indexOf('/canon/docs/guides/settings-screen/') < text.indexOf('## All documents'))
+  assert.ok(text.indexOf('/canon/docs/patterns/settings-screen/') < text.indexOf('## All documents'))
+  assert.match(text, /\/canon\/docs\/recipes\/productivity-collaboration\//)
+  assert.doesNotMatch(text, /\/canon\/docs\/guides\//)
   assert.match(text, /npm에 배포하지 않았습니다/)
 })

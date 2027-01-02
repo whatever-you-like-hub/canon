@@ -4,7 +4,7 @@
 **Generated:** 2026-11-22 · **Updated:** 2026-11-28
 
 ## Purpose
-`apps/`에는 배포하는 문서 사이트 `docs/`(`@canon/docs`)와 배포하지 않는 시안 도구 `drafts/`(`@canon/drafts`)가 있다. `symbol/`은 문서 사이트의 `/symbol/`로 배포하는 단일 HTML 페이지다. `apps/docs`는 Next.js App Router 정적 사이트로, 저장소 루트의 `DESIGN.md`와 `docs/**/*.md`(`docs/maintainers/` 제외)를 읽어 문서 web, 사이드바, 검색, 컴포넌트 playground를 만든다. 이 파일이 `apps/docs` 하위 트리 전체의 유일한 설명 문서다.
+`apps/`에는 배포하는 문서 사이트 `docs/`(`@canon/docs`)와 배포하지 않는 시안 도구 `drafts/`(`@canon/drafts`)가 있다. `symbol/`은 문서 사이트의 `/symbol/`로 배포하는 단일 HTML 페이지다. `apps/docs`는 Next.js App Router 정적 사이트로, 저장소 루트의 `DESIGN.md`와 `docs/**/*.md`(`docs/maintainers/`, `docs/guides/` 제외)를 읽어 문서 web, 사이드바, 검색, 컴포넌트 playground를 만든다. 이 파일이 `apps/docs` 하위 트리 전체의 유일한 설명 문서다.
 
 ## Key Files
 
@@ -52,14 +52,14 @@ Canon Symbol Studio. 매듭 심볼을 보고 로고·아이콘·영상을 뽑는
 - `layout.jsx`: `globals.css`를 불러오고 `getDocumentIndex()`로 만든 색인을 `DocsShell`에 넘긴다. `<html lang="ko">`, 기본 title은 `Canon`이다. `appearanceScript`를 head에서 실행해 저장한 테마와 모서리 모양을 첫 그리기 전에 적용한다.
 - `page.jsx`: `getDocument('/')`, 즉 `DESIGN.md`를 `MarkdownPage`로 그린다.
 - `docs/page.jsx`: `/docs` 라우트로 `docs/README.md`를 그린다.
-- `docs/[...slug]/page.jsx`: 나머지 모든 `/docs/*`. `dynamicParams = false`이고 `generateStaticParams()`가 `route`가 `/docs/`로 시작하는 문서마다 한 페이지를 만든다. 색인에 없는 경로는 `notFound()`다.
+- `docs/[...slug]/page.jsx`: 나머지 모든 `/docs/*`. `dynamicParams = false`이고 `generateStaticParams()`가 문서 경로와 `lib/document-routes.mjs`에 있는 기존 공개 가이드 경로를 정적 페이지로 만든다. 기존 가이드 경로는 대응하는 패턴 문서를 렌더링한다. 사이드바와 색인은 패턴 경로를 사용한다.
 - `docs/[...slug]/page.jsx`의 `playgrounds` 객체가 route → Playground 컴포넌트 매핑이다. 일치하는 route의 문서는 `MarkdownPage` 아래에 Playground가 붙는다. `/docs/components`와 `/docs/decisions/*`처럼 키가 없는 문서는 본문만 나온다.
 - `globals.css`: `@canon/tokens/css`와 `@canon/react/styles.css`를 import하고 shell, markdown, search, `.playground-*` 스타일을 모두 담는다. 색은 `--semantic-*`, 반경은 `--radius-*` 토큰만 쓴다. 새 playground는 `.playground-<name>-stage` 클래스를 여기에 추가한다.
 
 ### components/
 - `AppearanceControls.jsx`: 상단바에서 Canon SegmentedControl로 테마와 모서리 모양을 고른다. 선택을 `localStorage`에 저장하고 `html`의 `data-theme`과 `data-shape`에 반영한다.
 - `FormControlsPlayground.jsx`: Checkbox, RadioGroup, Select, Switch, TextField, TextArea, NumberField 예제를 구성한다.
-- `settings-screen/`: `docs/guides/settings-screen.md`의 설정 화면. `SettingsScreen.tsx`와 `DocumentList.tsx`는 문서 코드 블록과 같아야 하고 `SettingsScreen.test.tsx`(vitest)가 이를 검사한다. `SettingsScreenPlayground.jsx`가 문서 아래에 실행한다.
+- `settings-screen/`: `docs/patterns/settings-screen.md`의 설정 화면. `SettingsScreen.tsx`와 `DocumentList.tsx`는 문서 코드 블록과 같아야 하고 `SettingsScreen.test.tsx`(vitest)가 이를 검사한다. `SettingsScreenPlayground.jsx`가 문서 아래에 실행한다.
 - `DialogPlayground.jsx`: 열고 닫을 수 있는 Dialog 예제를 `OverlayPlayground.jsx`에서 보여 준다.
 - `InteractiveCardPlayground.jsx`: ClickableCard, SelectableCard, SelectableCardGroup, InfoTip 예제가 PrimitivesPlayground의 미리보기 틀을 사용한다.
 - `GroupPlayground.jsx`: ButtonGroup, ToggleButtonGroup, AvatarGroup, VisuallyHidden 예제가 PrimitivesPlayground의 미리보기 틀을 사용한다. 서버 컴포넌트에서 묶음과 자식을 전달하는 사례를 검증한다.
@@ -90,8 +90,8 @@ Canon Symbol Studio. 매듭 심볼을 보고 로고·아이콘·영상을 뽑는
 - `selection-steps-playground.mjs`: Tag의 의미색과 Stepper의 주문 단계 예제를 제공한다.
 - `feedback-playground.mjs`: 상태 색 예제와 Spinner 크기 목록을 제공한다.
 - `content-navigation-playground.mjs`: Avatar 크기와 Skeleton 모양 예제를 제공한다.
-- `docs.mjs`: `readDocuments()`가 `DESIGN.md`와 repo `docs/` 아래 모든 `.md`를 재귀로 읽되 `PRIVATE_DOCS_DIRECTORY`(`docs/maintainers`)는 건너뛴다. `sourceToRoute`는 `DESIGN.md` → `/`, `docs/README.md` → `/docs`처럼 매핑한다(`README`는 디렉터리 route). `toWebHref`는 상대 `.md` 링크를 web route로(`docs/maintainers/` 문서는 제외), 그 밖의 repo 경로와 `docs/maintainers/` 문서 링크를 `https://github.com/whatever-you-like-hub/canon/(blob|tree)/main/...`으로 바꾼다. `parseDocument`는 frontmatter의 `navigation`, `navigationOrder`, 첫 heading(title), headings, 검색용 body를 뽑는다. `getDocumentIndex()`는 `markdown` 본문을 뺀 색인이다.
-- `navigation.mjs`: 사이드바 섹션 키는 `getting-started`, `foundation`, `architecture`, 컴포넌트는 `navigation: component`다. `navigationOrder`가 없으면 맨 뒤에서 title 순이다. `/docs/components`는 컴포넌트 목록 맨 앞으로 옮긴다.
+- `docs.mjs`: `readDocuments()`가 `DESIGN.md`와 repo `docs/` 아래 모든 `.md`를 재귀로 읽되 `docs/maintainers/`와 `docs/guides/`는 건너뛴다. `sourceToRoute`는 `DESIGN.md` → `/`, `docs/README.md` → `/docs`처럼 매핑한다(`README`는 디렉터리 route). `toWebHref`는 상대 `.md` 링크를 web route로(`docs/maintainers/` 문서는 제외), 그 밖의 repo 경로와 `docs/maintainers/` 문서 링크를 `https://github.com/whatever-you-like-hub/canon/(blob|tree)/main/...`으로 바꾼다. `parseDocument`는 frontmatter의 `navigation`, `navigationOrder`, 첫 heading(title), headings, 검색용 body를 뽑는다. `getDocumentIndex()`는 `markdown` 본문을 뺀 색인이다.
+- `navigation.mjs`: 사이드바 섹션 키는 `getting-started`, `recipe`, `foundation`, `architecture` 순이다. 컴포넌트는 `navigation: component`다. `navigationOrder`가 없으면 맨 뒤에서 title 순이다. `/docs/components`는 컴포넌트 목록 맨 앞으로 옮긴다.
 - `search.mjs`: 모든 검색어가 title·headings·body 중 하나에 있어야 하고 점수는 title 3, headings 2, body 1이다. 기본 8건이다.
 - `button-playground.mjs`: `initialButtonPlaygroundState`(동결 객체, 기본 `variant: 'secondary'`, `size: 'lg'`)와 `getButtonPlaygroundModel(state)`. 모델은 미리보기 props와 복사용 `jsx` 문자열을 돌려주는 순수 함수다. `component`가 `'icon'`이면 IconButton 모델이고 `destructive` variant는 `secondary`로 바꾼다.
 - `choice-playground.mjs`: `getChoicePlaygroundModel(component, size)`가 Tabs, SegmentedControl, ToggleButton의 미리보기 항목과 복사용 JSX를 만든다.
@@ -101,12 +101,12 @@ Canon Symbol Studio. 매듭 심볼을 보고 로고·아이콘·영상을 뽑는
 
 ### Working In This Directory
 - `apps/docs` 아래에 `AGENTS.md`, `README.md`를 포함한 어떤 Markdown도 만들지 않는다. `scripts/docs/validate.mjs`의 `validateDocsApp`이 `node_modules`, `.next`, `out`을 제외한 `.md`/`.mdx`를 모두 `authored docs prose must live outside apps/docs` 오류로 처리해 `pnpm test:docs`를 실패시킨다. 이 하위 트리의 설명은 이 파일에만 쓴다.
-- repo `docs/` 아래에도 `AGENTS.md`를 두지 않는다. `readDocuments()`가 `docs/maintainers/`를 뺀 `docs/` 아래 모든 `.md`를 읽으므로 추가한 Markdown은 곧 공개 web 페이지와 검색 색인이 된다. `docs/maintainers/`의 Markdown은 route, 사이드바, 검색에 나오지 않는다.
+- repo `docs/` 아래에도 `AGENTS.md`를 두지 않는다. `docs/maintainers/`와 `docs/guides/`를 제외한 Markdown은 공개 web 페이지와 검색 색인이 된다. `docs/guides/`의 Markdown은 저장소에서 해당 패턴 원문을 안내한다.
 - 원고는 repo 루트의 `DESIGN.md`와 `docs/`가 정본이다. 앱은 읽어서 보여 줄 뿐 복사하지 않는다.
 - 앱은 `@canon/react`, `@canon/tokens`의 빌드 산출물(`dist`)을 쓴다. 컴포넌트를 고친 뒤에는 `pnpm --filter @canon/react build`를 다시 실행해야 playground에 반영된다(`@canon/react`에는 watch 스크립트가 없다).
 - 새 컴포넌트 문서(`docs/components/<name>.md`, `navigation: component`)를 추가하면 함께 확인한다: 1) `lib/<name>-playground.mjs`와 `components/<Name>Playground.jsx`를 만들고 2) `app/docs/[...slug]/page.jsx`의 import와 `playgrounds` 키(`/docs/components/<name>`)를 추가하고 3) `globals.css`에 `.playground-<name>-stage`를 더하고 4) `lib/docs.test.mjs`의 컴포넌트 route 목록과 해당 playground 테스트를 갱신한다. playground 없이 문서만 추가하더라도 `docs.test.mjs`의 컴포넌트 route 목록은 갱신해야 한다.
 - 문서 파일명·위치를 바꾸면 route가 바뀐다. `docs.test.mjs`의 route 기대값과 다른 문서의 상대 링크를 함께 확인한다.
-- 사이드바 그룹은 문서 frontmatter가 정한다. 새 문서에 `navigation`(`getting-started`/`foundation`/`architecture`/`component`)이 없으면 사이드바에 나타나지 않고, 일반 문서의 순서는 `navigationOrder`가 정한다.
+- 사이드바 그룹은 문서 frontmatter가 정한다. 새 문서에 `navigation`(`getting-started`/`recipe`/`foundation`/`architecture`/`component`)이 없으면 사이드바에 나타나지 않고, 일반 문서의 순서는 `navigationOrder`가 정한다.
 - `docs/components/README.md`(`/docs/components`)는 `navigation: component`지만 playground가 없는 Overview이며 `app/docs/[...slug]/page.jsx`의 `playgrounds`에도 없다.
 - 검색 색인은 `layout.jsx`에서 클라이언트로 전달되는 전체 문서 본문 텍스트(`body`)를 포함한다. 비공개 내용은 `docs/`에 두지 않는다.
 - 정적 export라서 서버 런타임 기능(route handler, 동적 데이터)을 쓰지 않는다. 빌드 때 파일을 만드는 `force-static` handler인 `app/llms.txt/route.js`만 예외다. 개발 서버는 `basePath`가 빈 값이라 `http://localhost:3000/docs/components/button/`처럼 연다.

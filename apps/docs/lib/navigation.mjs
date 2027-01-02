@@ -1,5 +1,6 @@
 const sectionDefinitions = [
   ['getting-started', 'Getting started'],
+  ['recipe', 'Recipes'],
   ['foundation', 'Foundations'],
   ['architecture', 'Architecture'],
 ]

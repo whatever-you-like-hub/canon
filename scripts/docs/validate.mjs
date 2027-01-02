@@ -12,7 +12,7 @@ const DECISION_STATUSES = new Set(['proposed', 'adopted', 'superseded', 'depreca
 const ROUTE_DOCUMENTS = ['DESIGN.md', 'docs/README.md']
 const RUNTIME_STATUS_DOCUMENTS = [
   'docs/README.md',
-  'docs/guides/README.md',
+  'docs/patterns/README.md',
   'docs/decisions/interaction-foundation.md',
 ]
 const RUNTIME_STATUS_COMPONENTS = ['Button', 'IconButton', 'Checkbox', 'Dialog', 'Menu', 'NumberField', 'Popover', 'RadioGroup', 'Select', 'Switch', 'TextField', 'TextArea', 'Tooltip']
@@ -22,7 +22,7 @@ const REQUIRED_DESIGN_ROUTES = [
   ['component property model', 'React props, runtime 상태, Figma property의 책임과 이름을 정한다', './docs/foundations/properties.md'],
   ['interaction decision', 'interaction foundation', './docs/decisions/interaction-foundation.md'],
   ['docs platform decision', 'docs web, search, playground', './docs/decisions/docs-platform.md'],
-  ['component selection', '제품 상황에 맞는 컴포넌트를 고른다', './docs/guides/README.md'],
+  ['component selection', '제품 상황에 맞는 컴포넌트를 고른다', './docs/patterns/README.md'],
 ]
 const GENERATED_DOCS_APP_DIRS = new Set(['node_modules', '.next', 'out'])
 

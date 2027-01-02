@@ -4,19 +4,21 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 import { getNavigationSections } from '../lib/navigation.mjs'
+import { canonicalDocumentRoute } from '../lib/document-routes.mjs'
 
 function normalizeRoute(route) {
   return route.length > 1 ? route.replace(/\/$/, '') : route
 }
 
 function NavigationSections({ pathname, sections }) {
+  const currentRoute = canonicalDocumentRoute(normalizeRoute(pathname))
   return sections.map((section) => (
     <section className="sidebar-section" key={section.key}>
       <h2>{section.title}</h2>
       <div className="sidebar-links">
         {section.documents.map((document) => {
           const label = document.route === '/docs/components' ? 'Overview' : document.title
-          const isCurrent = normalizeRoute(pathname) === document.route
+          const isCurrent = currentRoute === document.route
           return (
             <Link aria-current={isCurrent ? 'page' : undefined} key={document.route} href={document.route}>
               {label}

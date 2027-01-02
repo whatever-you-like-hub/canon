@@ -22,7 +22,8 @@ verified: 2026-11-23
 | 질문 | 먼저 읽을 문서 |
 | --- | --- |
 | Canon을 시작하거나 레포에서 실행한다 | [Getting started](./docs/README.md) |
-| 제품 상황에 맞는 컴포넌트를 고른다 | [Component selection guide](./docs/guides/README.md) |
+| 제품 상황에 맞는 컴포넌트를 고른다 | [Component selection guide](./docs/patterns/README.md) |
+| 서비스 종류에 맞는 과업 순서와 컴포넌트 조합을 살펴본다 | [서비스별 레시피](./docs/recipes/README.md) |
 | 컴포넌트별 사용법과 현재 React prop을 확인한다 | [Components](./docs/components/README.md) |
 | 플랫폼 공통 property 의미와 React props, runtime 상태, Figma property의 책임과 이름을 정한다 | [Component Properties](./docs/foundations/properties.md) |
 | 컬러 토큰의 이름, 값, 계층, 바인딩을 정한다 | [Color](./docs/foundations/color.md) |
@@ -49,6 +50,6 @@ verified: 2026-11-23
 
 ## When the docs do not answer
 
-- 확정된 컴포넌트 선택 가이드는 [Save feedback guide](./docs/guides/save-failure.md) 하나다. 가이드에 없는 선택은 Canon 규칙으로 추정하지 않고 미확인으로 남긴다.
+- 확정된 컴포넌트 선택 가이드는 [Save feedback guide](./docs/patterns/save-failure.md) 하나다. 가이드에 없는 선택은 Canon 규칙으로 추정하지 않고 미확인으로 남긴다.
 - 현재 React가 공통 계약과 다르면 [Component Properties](./docs/foundations/properties.md)의 「React differences」 표에 기록한다.
 - 구현과 Figma가 다르면 어느 한쪽을 임의로 정답으로 삼지 말고 [Component authoring rules](./docs/maintainers/components/README.md)의 「Comparing code and Figma」 절차로 차이를 기록한다.

@@ -3,7 +3,7 @@ verified: 2026-12-25
 ---
 # Component authoring rules
 
-이 문서는 컴포넌트의 공통 의미를 코드와 Figma에 옮길 때 적용하는 내부 규칙입니다. 공통 property 계약은 [Component Properties](../../foundations/properties.md)에서 확인합니다. 현재 React 사용법은 [Components](../../components/README.md), 제품 상황별 선택은 [Component selection guide](../../guides/README.md)에서 확인합니다.
+이 문서는 컴포넌트의 공통 의미를 코드와 Figma에 옮길 때 적용하는 내부 규칙입니다. 공통 property 계약은 [Component Properties](../../foundations/properties.md)에서 확인합니다. 현재 React 사용법은 [Components](../../components/README.md), 제품 상황별 선택은 [Component selection guide](../../patterns/README.md)에서 확인합니다.
 
 ## Property decisions
 
@@ -136,7 +136,7 @@ prop이 아닌 property는 아래 경우에만 둡니다. 그 밖의 property는
 ## Overlay
 
 Menu, Popover, Dialog처럼 화면 위에 여는 컴포넌트를 만들 때 적용합니다.
-무엇을 고를지는 [Overlay selection guide](../../guides/overlays.md)에서 확인합니다.
+무엇을 고를지는 [Overlay selection guide](../../patterns/overlays.md)에서 확인합니다.
 이 절은 새 컴포넌트나 API를 약속하지 않습니다.
 
 - 검색 입력과 보조 버튼은 `menu` role 밖에 둡니다.
