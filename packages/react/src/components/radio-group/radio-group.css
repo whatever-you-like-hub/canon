@@ -50,7 +50,7 @@
   box-sizing: border-box;
   width: var(--spacing-250);
   height: var(--spacing-250);
-  border: var(--border-width-default) solid var(--semantic-border-default);
+  border: var(--border-width-default) solid var(--semantic-border-control);
   border-radius: var(--radius-full);
   background: var(--semantic-surface-default);
   place-items: center;
@@ -64,7 +64,7 @@
 }
 
 .canon-radio-option-button[data-hovered] .canon-radio-option-control {
-  border-color: var(--semantic-border-emphasis);
+  border-color: var(--semantic-border-control-hover);
 }
 
 .canon-radio-option-button[data-selected] .canon-radio-option-control {

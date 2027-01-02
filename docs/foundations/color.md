@@ -258,7 +258,7 @@ Button 계열 `xl`은 `radius/3xl`을 사용한다. Pagination과 Dialog 닫기 
 | `brand/default` | 회색 | 동기화 후 대조 | 강조 버튼과 링크 대비에 맞춘 기본 팔레트 |
 | `control/accent`와 primary 전경 | brand/1000, brand/400과 text/inverse | 동기화 후 대조 | 라이트에서는 어두운 버튼, 다크에서는 밝은 버튼을 씁니다. |
 | `text/low` dark | gray/300 | gray/400 | 2026-11-15 대비 계약(지원 글자 4.5:1) |
-| `border/control`, `border/control-hover` | 위 표의 값 | 없음 | 꺼진 컨트롤의 테두리는 바탕 대비 3:1이 필요합니다. 지금은 React Checkbox만 씁니다. SwiftUI·Compose는 아직 `border/default`입니다. |
+| `border/control`, `border/control-hover` | 위 표의 값 | 없음 | 꺼진 컨트롤의 테두리는 바탕 대비 3:1이 필요합니다. 지금은 React Checkbox와 RadioGroup이 씁니다. SwiftUI·Compose는 아직 `border/default`입니다. |
 | `surface/accent` | brand/50, brand/950 | 없음 | SelectItem 선택 배경과 docs 내비 활성 배경이 쓴다 |
 | notice 채움 위 글자 | `static/black` | `text/on-status`(흰색) | 노란 바탕 흰 글자 대비 부족 |
 | 기본 모드 모서리 곡선 | 크기 범주에 따른 CSS 근사 | Corner smoothing 100% | Figma는 양쪽 변의 여유에 따라 곡선을 조정합니다. |
