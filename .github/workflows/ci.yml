@@ -3,8 +3,8 @@ name: CI
 on:
   push:
     branches: [main]
+  # base를 거르지 않아 다른 PR 위에 쌓은 PR도 검증한다.
   pull_request:
-    branches: [main]
 
 jobs:
   build:

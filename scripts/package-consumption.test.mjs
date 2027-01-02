@@ -69,6 +69,7 @@ test('packed packages work from a consumer project', async (t) => {
   run('npm', ['ls', '--all'], consumerDir)
 
   await writeFile(path.join(consumerDir, 'consumer.cts'), `
+    import '@canon/tokens/css'
     import ReactPackage = require('@canon/react')
     import TokenPackage = require('@canon/tokens')
     const variant: ReactPackage.ButtonVariant = 'primary'
@@ -76,6 +77,7 @@ test('packed packages work from a consumer project', async (t) => {
     void [ReactPackage.Button, variant, spacing]
   `)
   await writeFile(path.join(consumerDir, 'consumer.mts'), `
+    import '@canon/tokens/css'
     import { Button, type ButtonVariant } from '@canon/react'
     import { tokens, type Tokens } from '@canon/tokens'
     const variant: ButtonVariant = 'primary'
@@ -84,7 +86,7 @@ test('packed packages work from a consumer project', async (t) => {
   `)
   run(process.execPath, [
     require.resolve('typescript/bin/tsc'),
-    '--noEmit', '--strict', '--skipLibCheck', '--module', 'Node16', 'consumer.cts', 'consumer.mts',
+    '--noEmit', '--strict', '--skipLibCheck', '--noUncheckedSideEffectImports', '--module', 'Node16', 'consumer.cts', 'consumer.mts',
   ], consumerDir)
   const ts = require('typescript')
   const compilerOptions = { moduleResolution: ts.ModuleResolutionKind.Node16 }
