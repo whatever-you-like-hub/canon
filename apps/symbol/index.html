@@ -25,8 +25,7 @@
     // 설정
     const CONFIG = Object.freeze({
       brand: 'canon design system',
-      description: '캐논 디자인 시스템 인터랙티브 심볼',
-      shape: 'trefoil'
+      description: '캐논 디자인 시스템 인터랙티브 심볼'
     });
   </script>
   <style>
@@ -837,29 +836,27 @@
     .basso-chip.active { background-color: var(--semantic-control-selected); color: var(--semantic-text-inverse); }
     .basso-chip.is-minor.active { background-color: var(--semantic-status-informative-low); color: var(--semantic-status-informative-emphasis); border-color: var(--semantic-status-informative-default); }
 
-    /* 다각도(Card), 구간 갤러리(SelectableCard) */
+    /* 다각도(Card), 구간 이동(SelectableCard) */
     .multi-view, .gallery-view { position: fixed; inset: var(--spacing-800) 0 calc(var(--spacing-1200) + var(--spacing-300)) 0; padding: var(--spacing-100) var(--spacing-300); display: flex; align-items: center; z-index: 2; }
     .multi-view { justify-content: center; }
-    .gallery-view { flex-direction: column; justify-content: safe center; overflow-y: auto; }
+    .gallery-view { flex-direction: column; justify-content: safe center; gap: var(--spacing-150); overflow-y: auto; }
     .multi-grid { width: 100%; max-width: 1080px; height: 100%; max-height: 600px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--spacing-150); }
-    .gallery-grid { width: 100%; max-width: 1160px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-150); }
+    .gallery-grid { width: 100%; max-width: 720px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-150); }
+    .gallery-view h2 { font: var(--typography-body-14-semibold-font-weight) var(--typography-body-14-semibold-font-size) / var(--typography-body-14-semibold-line-height) var(--typography-body-14-semibold-font-family); }
     .multi-card, .gal-card {
       --canon-corner-radius: var(--radius-2xl);
       border: var(--border-width-default) solid var(--semantic-border-default); border-radius: var(--canon-corner-radius);
       background-color: var(--semantic-surface-default); color: var(--semantic-text-default);
     }
     .multi-card { position: relative; overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
-    .multi-card canvas, .gal-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+    .multi-card canvas { width: 100%; height: 100%; display: block; }
     .multi-label { position: absolute; top: var(--spacing-100); left: var(--spacing-150); pointer-events: none; font: var(--typography-label-12-semibold-font-weight) var(--typography-label-12-semibold-font-size) / var(--typography-label-12-semibold-line-height) var(--typography-label-12-semibold-font-family); }
     .multi-label span { margin-left: var(--spacing-075); color: var(--semantic-text-helper); font-weight: var(--font-weight-regular); }
-    .gal-card { height: auto; min-width: 0; flex-direction: column; align-items: center; gap: var(--spacing-075); padding: var(--spacing-150); text-align: left; }
+    .gal-card { height: auto; min-width: 0; flex-direction: column; align-items: flex-start; gap: var(--spacing-075); padding: var(--spacing-150); text-align: left; }
     .gal-card:hover { border-color: var(--semantic-border-emphasis); }
-    .gal-card.active { border-color: var(--semantic-control-selected); }
-    .gal-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-075); }
-    .gal-title { overflow: hidden; text-overflow: ellipsis; font: var(--typography-label-14-semibold-font-weight) var(--typography-label-14-semibold-font-size) / var(--typography-label-14-semibold-line-height) var(--typography-label-14-semibold-font-family); }
-    .gal-badge { padding: var(--spacing-025) var(--spacing-100); border: var(--border-width-default) solid var(--semantic-border-emphasis); border-radius: var(--radius-full); font: var(--typography-label-12-semibold-font-weight) var(--typography-label-12-semibold-font-size) / var(--typography-label-12-semibold-line-height) var(--typography-label-12-semibold-font-family); }
-    .gal-canvas-wrap { width: 100%; max-width: 162px; aspect-ratio: 1 / 1; }
-    .gal-desc { width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--semantic-text-helper); font-size: var(--typography-caption-12-font-size); font-weight: var(--font-weight-regular); line-height: var(--typography-caption-12-line-height); }
+    .gal-card[aria-current="true"] { border-color: var(--semantic-control-selected); background-color: var(--semantic-control-neutral); }
+    .gal-title { white-space: normal; font: var(--typography-label-14-semibold-font-weight) var(--typography-label-14-semibold-font-size) / var(--typography-label-14-semibold-line-height) var(--typography-label-14-semibold-font-family); }
+    .gal-time { color: var(--semantic-text-helper); }
 
     /* 스튜디오: Dialog를 오른쪽 서랍으로 쓴다. */
     #studio {
@@ -982,7 +979,7 @@
     }
 
     @media (forced-colors: active) {
-      button[aria-pressed="true"], .basso-chip.active, .gal-card.active { border-color: currentColor; }
+      button[aria-pressed="true"], .basso-chip.active, .gal-card[aria-current="true"] { border-color: currentColor; }
       input[type="range"] { appearance: auto; -webkit-appearance: auto; }
     }
 
@@ -1029,8 +1026,9 @@
     <div id="multiGrid" class="multi-grid"></div>
   </section>
 
-  <!-- VIEW 3: 구간 갤러리 (4×2 전시 카드) -->
-  <section id="galleryView" class="gallery-view hidden" aria-label="8구간 갤러리">
+  <!-- VIEW 3: 내장 곡의 구간 이동 -->
+  <section id="galleryView" class="gallery-view hidden" aria-labelledby="gallery-title">
+    <h2 id="gallery-title">내장 곡 구간 이동</h2>
     <div id="galleryGrid" class="gallery-grid"></div>
   </section>
 
@@ -1063,7 +1061,7 @@
         <div class="view-switch" role="group" aria-label="보기 전환">
           <button class="view-btn active" data-view="main" type="button">매듭 감상</button>
           <button class="view-btn" data-view="multi" type="button">다각도</button>
-          <button class="view-btn" data-view="gallery" type="button">구간 갤러리</button>
+          <button class="view-btn" data-view="gallery" type="button">구간 이동</button>
         </div>
         <div class="field"><span class="field-label">재생과 회전</span>
           <button id="btnPlay" class="play-pill" type="button">
@@ -1085,12 +1083,8 @@
           <span id="hudMode">임의 회전</span>
         </div>
         <section id="detailDrawer" class="detail-drawer" aria-label="조형 및 세부 설정">
-          <div class="field"><span class="field-label">매듭 형태</span>
-            <div class="seg-pill" role="group" aria-label="매듭 형태">
-              <button class="dock-btn active" data-shape="trefoil" type="button">3엽 매듭</button>
-              <button class="dock-btn" data-shape="ribbon" type="button">리본 고리</button>
-              <button class="dock-btn" data-shape="crown" type="button">공명 고리</button>
-            </div>
+          <div class="field"><div class="field-head"><label for="rngStrokeWidth" class="field-label">선 굵기</label><span id="valStrokeWidth" class="mono">100%</span></div>
+            <input id="rngStrokeWidth" type="range" min="70" max="140" step="5" value="100" />
           </div>
           <div class="field"><div class="field-head"><span class="field-label">분해 보기</span><span id="valExplode" class="mono">0%</span></div>
             <input id="rngExplode" type="range" aria-label="분해 보기" min="0" max="100" step="1" value="0" />
@@ -1262,7 +1256,7 @@
         '대표 각도로 돌아가기': 'Return to the saved angle',
         '캐논 매듭 3D 쿼터니언 회전 심볼': 'Rotating 3D Canon knot symbol',
         '다각도 동시 보기': 'Multiple angles',
-        '8구간 갤러리': 'Gallery of 8 sections',
+        '내장 곡 구간 이동': 'Jump to a section of the built-in track',
         '바소 콘티누오 8음': 'Eight basso continuo notes',
         '캐논 디자인 시스템 인터랙티브 심볼': 'Canon design system interactive symbol',
         '닫기': 'Close',
@@ -1277,7 +1271,7 @@
         '보기 전환': 'Switch view',
         '매듭 감상': 'Knot',
         '다각도': 'Angles',
-        '구간 갤러리': 'Gallery',
+        '구간 이동': 'Sections',
         '재생과 회전': 'Playback and rotation',
         '재생': 'Play',
         '정지': 'Pause',
@@ -1291,10 +1285,7 @@
         '중음': 'Mid',
         '회전': 'Turn',
         '조형 및 세부 설정': 'Shape and details',
-        '매듭 형태': 'Knot shape',
-        '3엽 매듭': 'Trefoil',
-        '리본 고리': 'Ribbon',
-        '공명 고리': 'Crown',
+        '선 굵기': 'Stroke width',
         '분해 보기': 'Exploded view',
         '붓 필압': 'Brush pressure',
         '은은': 'Soft',
@@ -1383,22 +1374,6 @@
         '대표 선율': 'Main melody',
         '도약 절정': 'Leap climax',
         '종지': 'Cadence',
-        '주제 A': 'Theme A',
-        '주제 B': 'Theme B',
-        '8분음표': '8th notes',
-        '도약': 'Leaps',
-        '16분음표': '16th notes',
-        '절정': 'Climax',
-        '2옥타브': '2 octaves',
-        '수렴': 'Resolve',
-        '차분하게 하행하는 첫 주제 A': 'Theme A descends calmly',
-        '3도 아래에서 화음을 이루는 주제 B': 'Theme B harmonizes a third below',
-        '세 성부가 맞물리는 대표 3성부': 'Three voices interlock',
-        '화음을 가로지르는 유려한 도약': 'Fluid leaps across the chords',
-        '상하로 흐르는 16분음표 물결': '16th notes flow up and down',
-        '2분 지점의 비상하는 대표 선율': 'The soaring melody at the two-minute mark',
-        '2옥타브를 넘나드는 장엄한 화음': 'Grand harmony across two octaves',
-        '고요한 호흡으로 처음 고리에 회귀': 'A quiet return to the first loop',
         'Canon은 설치하면 바로 좋은 기본 디자인을 갖추는 디자인 시스템입니다. 심볼은 파헬벨의 《캐논》에서 출발했습니다. 이 매듭에는 Canon이 일하는 방식을 담았습니다.': 'Canon is a design system with good design built in from the moment you install it. The mark starts from Pachelbel\'s Canon and reflects how Canon works.',
         '형태': 'Shape',
         '움직임': 'Motion',
@@ -1587,7 +1562,7 @@
             ['B4',.25,.76],['D5',.25,.80],['G5',.25,.86],['D5',.25,.80],['A4',.25,.74],['D5',.25,.80],['F#5',.25,.84],['D5',.25,.78],
             ['B4',.25,.76],['D5',.25,.80],['G5',.25,.86],['B5',.25,.90],['A5',.25,.88],['E5',.25,.80],['C#5',.25,.76],['E5',.25,.80]
           ]) },
-        { id:5, num:'06', name:'대표 선율', badge:'절정', desc:'2분 지점의 비상하는 대표 선율',
+        { id:5, num:'06', name:'대표 선율', badge:'절정', desc:'높이 솟는 대표 선율',
           events: mkSeq([
             ['A5',.5,.94],['F#5',.25,.84],['G5',.25,.86],['A5',.5,.94],['E5',.25,.80],['C#5',.25,.78],
             ['F#5',.25,.84],['D5',.25,.80],['E5',.25,.82],['F#5',.25,.84],['F#4',.25,.70],['A4',.25,.74],['C#5',.25,.78],['A4',.25,.74],
@@ -1625,37 +1600,22 @@
       }
 
       /* =====================================================================
-       * 3. 120° 대칭 3종 고요한 3D 조형 뼈대 (진동·고주파 리플 완전 배제)
+       * 3. 120° 대칭 3엽 매듭의 3D 뼈대
        * ===================================================================== */
-      const SHAPE_DEFS = {
-        trefoil: {
-          label: '3엽 매듭',
-          eval(t) { return { x: Math.sin(t) + 2 * Math.sin(2 * t), y: Math.cos(t) - 2 * Math.cos(2 * t), z: -1.35 * Math.sin(3 * t) }; }
-        },
-        ribbon: {
-          label: '리본 고리',
-          eval(t) { return { x: 0.88 * Math.cos(t) + 0.24 * Math.cos(2 * t), y: 0.88 * Math.sin(t) - 0.24 * Math.sin(2 * t), z: 0.62 * Math.cos(3 * t) }; }
-        },
-        crown: {
-          label: '공명 고리',
-          eval(t) { const r = 0.92 + 0.22 * Math.cos(3 * t); return { x: r * Math.cos(t), y: r * Math.sin(t), z: 0.34 * Math.sin(3 * t + 0.45) }; }
-        }
-      };
-
       const GEOM_CACHE = new Map();
-      function getShapeGeometry(shapeKey, N) {
-        const key = `${shapeKey}:${N}`;
-        if (GEOM_CACHE.has(key)) return GEOM_CACHE.get(key);
-        const def = SHAPE_DEFS[shapeKey];
+      function getTrefoilGeometry(N) {
+        if (GEOM_CACHE.has(N)) return GEOM_CACHE.get(N);
         const pts = new Array(N);
         let maxR = 0;
 
         for (let i = 0; i < N; i++) {
           const t = (i / N) * TWO_PI;
-          const p = def.eval(t);
-          const d = Math.hypot(p.x, p.y, p.z);
+          const x = Math.sin(t) + 2 * Math.sin(2 * t);
+          const y = Math.cos(t) - 2 * Math.cos(2 * t);
+          const z = -1.35 * Math.sin(3 * t);
+          const d = Math.hypot(x, y, z);
           if (d > maxR) maxR = d;
-          pts[i] = { t, x: p.x, y: p.y, z: p.z };
+          pts[i] = { t, x, y, z };
         }
         const invR = maxR > 1e-5 ? 1 / maxR : 1;
         for (let i = 0; i < N; i++) {
@@ -1663,7 +1623,7 @@
           p.x *= invR; p.y *= invR; p.z *= invR;
           p.baseCallig = 1.0 + 0.34 * Math.cos(3 * p.t - 0.52) + 0.10 * Math.sin(6 * p.t + 0.25);
         }
-        GEOM_CACHE.set(key, pts);
+        GEOM_CACHE.set(N, pts);
         return pts;
       }
 
@@ -1683,7 +1643,6 @@
       const state = {
         view: 'main',            // 'main' | 'multi' | 'gallery'
         theme: document.documentElement.dataset.theme,
-        shape: CONFIG.shape,      // 'trefoil' | 'ribbon' | 'crown'
         camPreset: 'oblique',    // 'oblique' | 'front'
         rotMode: 'random',       // 'off' | 'random' | 'spring' | 'chord'
         rotStrengthPct: 100,     // 30..160
@@ -1695,6 +1654,7 @@
         decomposition: 0,
         drawing: null,
         baseWidth: 3.5,
+        strokeWidthScale: 1,
         tempo: 60,
         tuning: 'equal',
         timbre: 'strings',
@@ -1740,6 +1700,8 @@
         galleryView: document.getElementById('galleryView'),
         galleryGrid: document.getElementById('galleryGrid'),
         detailDrawer: document.getElementById('detailDrawer'),
+        rngStrokeWidth: document.getElementById('rngStrokeWidth'),
+        valStrokeWidth: document.getElementById('valStrokeWidth'),
         rngExplode: document.getElementById('rngExplode'),
         valExplode: document.getElementById('valExplode'),
         rngStrength: document.getElementById('rngStrength'),
@@ -1987,9 +1949,9 @@
         });
       }
 
-      function computeVertices(shapeKey, N, opts) {
+      function computeVertices(N, opts) {
         const { beatTime, introMode, pressureMode, baseWidth } = opts;
-        const pts = getShapeGeometry(shapeKey, N);
+        const pts = getTrefoilGeometry(N);
         const pMult = PRESSURE_MULT[pressureMode] ?? 0.85;
 
         const voices = [0, 1, 2].map((v) => {
@@ -2062,7 +2024,7 @@
 
       function renderKnot(ctx, width, height, opts) {
         const {
-          shape, N, theme, q, centerY = height * 0.5, radiusScale = 1.0,
+          N, theme, q, centerY = height * 0.5, radiusScale = 1.0, strokeWidthScale,
           transparentBg = false, isMini = false, isExport = false, showVoiceMarkers = true,
           drawing, showVoiceDist = true, showAxis = false
         } = opts;
@@ -2077,7 +2039,7 @@
 
         const cx = width * 0.5;
         const scale = Math.min(width, height) * 0.30 * radiusScale;
-        const { verts, voices } = computeVertices(shape, N, opts);
+        const { verts, voices } = computeVertices(N, opts);
 
         // 선택적 3D 회전 축 표시 (1.2초 페이드아웃 점선)
         if (showAxis && !isExport && !isMini && state.axisShowTimer > 0.01) {
@@ -2113,6 +2075,8 @@
 
         const zSpan = Math.max(0.25, zMax - zMin);
         const strokeColors = new Array(N);
+        // 분해를 최대로 올려도 성부 사이의 실제 곡선이 희미하게 이어진다.
+        const mutedInk = isDark ? [112, 117, 130] : [149, 154, 166];
         for (let i = 0; i < N; i++) {
           const vertex = verts[i];
           const depth = clamp((vertex.rz - zMin) / zSpan, 0, 1);
@@ -2130,9 +2094,8 @@
               traceRgb = shadeRgb(theme, depth, 1, voice, showVoiceDist);
               break;
             }
-            if (drawing.backdrop === 0 && reveal === 0) continue;
             rgb = rgb.map((channel, index) => {
-              const base = lerp(drawing.background[index], channel, drawing.backdrop);
+              const base = lerp(channel, mutedInk[index], drawing.amount);
               const trace = lerp(channel, traceRgb[index], drawing.amount);
               return Math.round(lerp(base, trace, reveal));
             });
@@ -2143,7 +2106,6 @@
         const segs = [];
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N;
-          if (!strokeColors[i] && !strokeColors[j]) continue;
           segs.push({ i, j, zMid: 0.5 * (verts[i].rz + verts[j].rz) });
         }
         if (!drawing) segs.sort((a, b) => a.zMid - b.zMid);
@@ -2158,21 +2120,22 @@
           const p0 = verts[i], p1 = verts[j];
           const c0 = strokeColors[i], c1 = strokeColors[j];
           const len = Math.hypot(p1.sx - p0.sx, p1.sy - p0.sy);
-          if (len < 0.08) ctx.strokeStyle = c1 ?? c0;
+          if (len < 0.08) ctx.strokeStyle = c1;
           else {
             const grad = ctx.createLinearGradient(p0.sx, p0.sy, p1.sx, p1.sy);
-            grad.addColorStop(0, c0 ?? background);
-            grad.addColorStop(1, c1 ?? background);
+            grad.addColorStop(0, c0);
+            grad.addColorStop(1, c1);
             ctx.strokeStyle = grad;
           }
-          ctx.lineWidth = Math.max(0.75, 0.5 * (p0.w + p1.w));
+          ctx.lineWidth = Math.max(0.75, 0.5 * (p0.w + p1.w)) * strokeWidthScale;
           ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
         }
 
-        if (!isExport && showVoiceDist && showVoiceMarkers && drawing?.backdrop !== 0) {
+        const markerOpacity = drawing ? (1 - drawing.amount) ** 2 : 1;
+        if (!isExport && showVoiceDist && showVoiceMarkers && markerOpacity > 0) {
           if (drawing) {
             ctx.globalCompositeOperation = 'source-over';
-            ctx.globalAlpha = drawing.backdrop;
+            ctx.globalAlpha = markerOpacity;
           }
           voices.forEach((vo) => {
             if (!vo.active) return;
@@ -2197,7 +2160,7 @@
       }
 
       /* =====================================================================
-       * 8. 동적 UI 빌드 (바소 콘티누오 8음, 다각도 2×2, 갤러리 4×2)
+       * 8. 동적 UI 빌드 (바소 콘티누오 8음, 다각도 2×2, 구간 이동)
        * ===================================================================== */
       const bassoBtns = [], bassoGauges = [];
       BASSO_LINE.forEach((b, idx) => {
@@ -2224,19 +2187,29 @@
         multiCanvases.push(card.querySelector('canvas'));
       });
 
-      const galCards = [], galCanvases = [];
-      STAGES.forEach((st, idx) => {
+      const stageSeekBeat = index => index * 8 + 2.2;
+      const galCards = STAGES.map((st, idx) => {
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'gal-card';
-        card.innerHTML = `<div class="gal-head"><span class="gal-title">${st.num} <span>${st.name}</span></span><span class="gal-badge">${st.badge}</span></div><div class="gal-canvas-wrap"><canvas></canvas></div><div class="gal-desc">${st.desc}</div>`;
+        card.innerHTML = `<span class="gal-title">${st.name}</span><span class="gal-time mono"></span>`;
         card.addEventListener('click', () => {
-          state.introMode = false; state.beatTime = idx * 8 + 2.2; lastScheduledStep = -1; setView('main');
+          state.introMode = false;
+          state.beatTime = stageSeekBeat(idx);
+          lastScheduledStep = -1;
+          setView('main');
         });
         els.galleryGrid.appendChild(card);
-        galCards.push(card);
-        galCanvases.push(card.querySelector('canvas'));
+        return card;
       });
+
+      function syncGalleryTimes() {
+        galCards.forEach((card, index) => {
+          const seconds = Math.round(stageSeekBeat(index) * 60 / state.tempo);
+          card.querySelector('.gal-time').textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+        });
+      }
+      syncGalleryTimes();
 
       /* =====================================================================
        * 9. UI 동기화 & 뷰 전환
@@ -2257,7 +2230,7 @@
 
         bassoBtns.forEach((b, i) => b.classList.toggle('active', i === state.activeBassIdx));
         const stageIdx = clamp(Math.floor(((state.beatTime % TOTAL_BEATS) + TOTAL_BEATS) % TOTAL_BEATS / 8), 0, 7);
-        galCards.forEach((c, i) => c.classList.toggle('active', i === stageIdx));
+        galCards.forEach((card, i) => card.setAttribute('aria-current', i === stageIdx));
 
         els.hudNote.textContent = state.lastBassLabel.split(' · ').map(t).join(' · ');
         els.hudAngle.textContent = `${t('회전')} +${state.lastRotDeg}°`;
@@ -2271,7 +2244,6 @@
           : '<path d="M234.49,111.07,90.41,22.94A20,20,0,0,0,60,39.87V216.13a20,20,0,0,0,30.41,16.93l144.08-88.13a19.82,19.82,0,0,0,0-33.86ZM84,208.85V47.15L216.16,128Z"></path>';
 
         document.querySelectorAll('[data-rotmode]').forEach((b) => b.classList.toggle('active', b.dataset.rotmode === state.rotMode));
-        document.querySelectorAll('[data-shape]').forEach((b) => b.classList.toggle('active', b.dataset.shape === state.shape));
         document.querySelectorAll('[data-pressure]').forEach((b) => b.classList.toggle('active', b.dataset.pressure === state.pressureMode));
         document.querySelectorAll('[data-feel]').forEach((b) => b.classList.toggle('active', b.dataset.feel === state.rotFeel));
         document.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('active', b.dataset.cam === state.camPreset));
@@ -2283,11 +2255,14 @@
         els.btnAxis.classList.toggle('active', state.showAxis);
         els.btnVoiceDist.classList.toggle('active', state.showVoiceDist);
         els.btnLogHud.classList.toggle('active', state.showLogHud);
+        const strokeWidthPct = Math.round(state.strokeWidthScale * 100);
+        els.valStrokeWidth.textContent = `${strokeWidthPct}%`;
+        els.rngStrokeWidth.setAttribute('aria-valuetext', `${strokeWidthPct}%`);
         els.valExplode.textContent = `${Math.round(state.decomposition * 100)}%`;
         els.rngExplode.value = Math.round(state.decomposition * 100);
         els.valStrength.textContent = `${state.rotStrengthPct}%`;
         els.rngStrength.value = state.rotStrengthPct;
-        els.detailDrawer.querySelectorAll('button[data-shape], button[data-pressure], button[data-feel], button[data-cam], button[data-timbre], button[data-tuning], button[data-tempo], button[data-bass], #btnAxis, #btnVoiceDist, #btnLogHud')
+        els.detailDrawer.querySelectorAll('button[data-pressure], button[data-feel], button[data-cam], button[data-timbre], button[data-tuning], button[data-tempo], button[data-bass], #btnAxis, #btnVoiceDist, #btnLogHud')
           .forEach(button => button.setAttribute('aria-pressed', button.classList.contains('active')));
         for (const button of document.querySelectorAll('[data-view], [data-rotmode]')) {
           button.setAttribute('aria-pressed', button.classList.contains('active'));
@@ -2311,9 +2286,9 @@
         if (!els.studio.open || get('exports').hidden || state.clock - lastPreview < 0.09) return;
         lastPreview = state.clock;
         renderLockups();
-        const base = { shape: state.shape, N: 240, beatTime: state.beatTime, introMode: state.introMode, pressureMode: state.pressureMode, q: state.q, isExport: true, isMini: true };
-        renderKnot(els.pvIcon24.getContext('2d'), 72, 72, { ...base, theme: state.theme, baseWidth: 3.0, radiusScale: 1.15 });
-        renderKnot(els.pvIcon44.getContext('2d'), 110, 110, { ...base, theme: state.theme === 'dark' ? 'light' : 'dark', baseWidth: 3.6, radiusScale: 1.15 });
+        const base = { ...knotOptions(), N: 240, isMini: true, transparentBg: false, showVoiceDist: true, radiusScale: 1.15 };
+        renderKnot(els.pvIcon24.getContext('2d'), 72, 72, { ...base, baseWidth: 3.0 });
+        renderKnot(els.pvIcon44.getContext('2d'), 110, 110, { ...base, theme: state.theme === 'dark' ? 'light' : 'dark', baseWidth: 3.6 });
       }
 
       const DAMP_MAP = { heavy: 2.2, balanced: 3.3, light: 4.8 };
@@ -2373,20 +2348,18 @@
         if (state.drawing) {
           if (!state.drawing.paused && !reducedMotion.matches) state.drawing.time += dt;
           let background = state.theme === 'dark' ? [0, 0, 0] : [255, 255, 255];
-          if (state.view !== 'main') {
-            const cards = state.view === 'multi' ? els.multiGrid : els.galleryGrid;
-            background = getComputedStyle(cards.firstElementChild).backgroundColor.match(/\d+/g).slice(0, 3).map(Number);
+          if (state.view === 'multi') {
+            background = getComputedStyle(els.multiGrid.firstElementChild).backgroundColor.match(/\d+/g).slice(0, 3).map(Number);
           }
           drawing = {
             amount: state.decomposition,
-            backdrop: (1 - state.decomposition) ** 2,
             background,
             traces: drawingTraces(reducedMotion.matches ? 0.95 : state.drawing.time)
           };
         }
 
         const common = {
-          shape: state.shape, theme: state.theme,
+          theme: state.theme, strokeWidthScale: state.strokeWidthScale,
           beatTime: state.drawing?.beatTime ?? state.beatTime,
           introMode: state.drawing?.introMode ?? state.introMode,
           pressureMode: state.pressureMode, drawing,
@@ -2412,17 +2385,6 @@
             renderKnot(c, d.w, d.h, {
               ...common, N: 420, q: qv, baseWidth: state.baseWidth * 0.58,
               radiusScale: 1.08, transparentBg: true, isMini: true
-            });
-          });
-        } else {
-          galCanvases.forEach((cv, idx) => {
-            const d = resizeCanvas(cv);
-            if (d.w <= 0) return;
-            const c = cv.getContext('2d'); c.setTransform(d.dpr, 0, 0, d.dpr, 0, 0);
-            renderKnot(c, d.w, d.h, {
-              ...common, N: 240, beatTime: idx * 8 + 2.2, introMode: false,
-              q: state.q, baseWidth: state.baseWidth * 0.56,
-              radiusScale: 1.12, transparentBg: true, isMini: true
             });
           });
         }
@@ -2472,12 +2434,15 @@
       els.btnLogHud.addEventListener('click', () => { state.showLogHud = !state.showLogHud; syncUI(); });
 
       document.querySelectorAll('[data-rotmode]').forEach((b) => b.addEventListener('click', () => { state.rotMode = b.dataset.rotmode; state.qTarget = null; syncUI(); }));
-      document.querySelectorAll('[data-shape]').forEach((b) => b.addEventListener('click', () => { state.shape = b.dataset.shape; syncUI(); }));
       document.querySelectorAll('[data-pressure]').forEach((b) => b.addEventListener('click', () => { state.pressureMode = b.dataset.pressure; syncUI(); }));
       document.querySelectorAll('[data-feel]').forEach((b) => b.addEventListener('click', () => { state.rotFeel = b.dataset.feel; syncUI(); }));
       document.querySelectorAll('[data-timbre]').forEach((b) => b.addEventListener('click', () => { state.timbre = b.dataset.timbre; syncUI(); }));
       document.querySelectorAll('[data-tuning]').forEach((b) => b.addEventListener('click', () => { state.tuning = b.dataset.tuning; syncUI(); }));
-      document.querySelectorAll('[data-tempo]').forEach((b) => b.addEventListener('click', () => { state.tempo = Number(b.dataset.tempo); syncUI(); }));
+      document.querySelectorAll('[data-tempo]').forEach((b) => b.addEventListener('click', () => {
+        state.tempo = Number(b.dataset.tempo);
+        syncGalleryTimes();
+        syncUI();
+      }));
       document.querySelectorAll('[data-bass]').forEach((b) => b.addEventListener('click', () => { state.bassLevel = b.dataset.bass; syncUI(); }));
       document.querySelectorAll('[data-cam]').forEach((b) => b.addEventListener('click', () => {
         state.camPreset = b.dataset.cam;
@@ -2501,6 +2466,10 @@
         syncUI();
       }
       els.rngExplode.addEventListener('input', (e) => setDecomposition(Number(e.target.value) / 100));
+      els.rngStrokeWidth.addEventListener('input', (e) => {
+        state.strokeWidthScale = e.target.valueAsNumber / 100;
+        syncUI();
+      });
       els.rngStrength.addEventListener('input', (e) => { state.rotStrengthPct = Number(e.target.value); syncUI(); });
 
       // 수동 드래그 쿼터니언 회전 (베이스 임펄스 0.6s 일시 중지)
@@ -2546,11 +2515,8 @@
       function exportPng(size) {
         const off = document.createElement('canvas'); off.width = size; off.height = size;
         renderKnot(off.getContext('2d'), size, size, {
-          shape: state.shape, N: 900, theme: state.theme, q: state.q,
-          beatTime: state.beatTime, introMode: state.introMode,
-          pressureMode: state.pressureMode,
+          ...knotOptions(),
           baseWidth: state.baseWidth * (size / 680),
-          showVoiceDist: state.showVoiceDist, isExport: true,
           transparentBg: els.chkTransparent.checked
         });
         off.toBlob((b) => { if (b) downloadBlob(`canon-symbol-studio-${size}.png`, b); }, 'image/png');
@@ -2568,13 +2534,14 @@
 
         c.fillStyle = bg; c.fillRect(0, 0, W, H);
         c.fillStyle = ink; c.font = `700 28px ${font}`; c.fillText('캐논 매듭', 72, 82);
-        c.fillStyle = muted; c.font = `500 19px ${font}`; c.fillText(`바소 콘티누오 3D 회전 — ${SHAPE_DEFS[state.shape].label} 8구간 시트`, 220, 80);
+        c.fillStyle = muted; c.font = `500 19px ${font}`; c.fillText('바소 콘티누오 3D 회전 · 3엽 매듭 8구간 시트', 220, 80);
         c.strokeStyle = border; c.lineWidth = 1.5; c.beginPath(); c.moveTo(72, 114); c.lineTo(W - 72, 114); c.stroke();
 
         const cols = 4, gap = 28, padX = 72, startY = 152;
         const cw = (W - padX * 2 - gap * (cols - 1)) / cols;
         const ch = 530;
 
+        const options = knotOptions();
         STAGES.forEach((st, i) => {
           const x = padX + (i % cols) * (cw + gap);
           const y = startY + Math.floor(i / cols) * (ch + gap);
@@ -2583,9 +2550,8 @@
 
           const tmp = document.createElement('canvas'); tmp.width = 400; tmp.height = 400;
           renderKnot(tmp.getContext('2d'), 400, 400, {
-            shape: state.shape, N: 420, theme: state.theme, q: BASSO_LINE[i].qPreset,
-            beatTime: i * 8 + 2.2, introMode: false, pressureMode: state.pressureMode,
-            baseWidth: 4.5, showVoiceDist: state.showVoiceDist, isExport: true, transparentBg: true
+            ...options, N: 420, q: BASSO_LINE[i].qPreset,
+            beatTime: stageSeekBeat(i), introMode: false, baseWidth: 4.5
           });
           c.drawImage(tmp, x + (cw - 360) / 2, y + 66, 360, 360);
 
@@ -2646,7 +2612,7 @@
 
       function knotOptions() {
         return {
-          shape: state.shape, theme: state.theme, q: [...state.q], N: 900,
+          theme: state.theme, q: [...state.q], N: 900, strokeWidthScale: state.strokeWidthScale,
           beatTime: state.beatTime, introMode: state.introMode,
           pressureMode: state.pressureMode, baseWidth: state.baseWidth,
           showVoiceDist: state.showVoiceDist, isExport: true, transparentBg: true
@@ -2666,12 +2632,12 @@
       }
       const vectorBlob = svg => new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
 
-      function vectorGeometry(size, options, minWidth = 0, count = 360, strokeScale = 1) {
-        const { verts } = computeVertices(options.shape, count, options);
+      function vectorGeometry(size, options, minWidth = 0, count = 360, sizeScale = 1) {
+        const { verts } = computeVertices(count, options);
         const points = verts.map(v => {
           const p = rotateVecByQ(v, options.q);
           return { x: size * (.5 + p.x * .3), y: size * (.5 - p.y * .3),
-            z: p.z, w: Math.max(minWidth, v.w * strokeScale), glow: v.glow, voice: v.domV };
+            z: p.z, w: Math.max(minWidth, v.w * sizeScale) * options.strokeWidthScale, glow: v.glow, voice: v.domV };
         });
         const format = (x, y) => `${x.toFixed(2)},${y.toFixed(2)}`;
         const edges = points.map((p, i) => {
@@ -2749,7 +2715,7 @@
         const accents = state.theme === 'dark' ? ['#FFFFFF', '#D0DEF4', '#9AAED0'] : ['#15151B', '#3A4A68', '#687898'];
         const strokes = accents.map((accent, i) => `<path class="voice" style="animation-delay:-${i * 2}s" d="${geometry.center}" pathLength="100" stroke="${accent}"/>`).join('');
         const d = geometry.strips.map(strip => strip.d).join('');
-        const css = '<style>.voice{fill:none;stroke-width:14;stroke-linecap:round;stroke-dasharray:9 91;animation:chase 6s linear infinite}@keyframes chase{to{stroke-dashoffset:-100}}@media(prefers-reduced-motion:reduce){.voice{animation:none}}</style>';
+        const css = `<style>.voice{fill:none;stroke-width:${14 * state.strokeWidthScale};stroke-linecap:round;stroke-dasharray:9 91;animation:chase 6s linear infinite}@keyframes chase{to{stroke-dashoffset:-100}}@media(prefers-reduced-motion:reduce){.voice{animation:none}}</style>`;
         return vectorBlob(svgRoot(size, size, `${css}<defs><clipPath id="knot"><path d="${d}"/></clipPath></defs><path d="${d}" fill="${color}" opacity=".42"/><g clip-path="url(#knot)">${strokes}</g>`));
       }
       function faviconBlob() {
@@ -3102,7 +3068,7 @@
         demoSaved = {
           frozen, view: state.view, q: [...state.q], isPlaying: state.isPlaying, beatTime: state.beatTime,
           settings: {
-            shape: state.shape, decomposition: state.decomposition, showVoiceDist: state.showVoiceDist, rotMode: state.rotMode,
+            decomposition: state.decomposition, showVoiceDist: state.showVoiceDist, rotMode: state.rotMode,
             drawing: state.drawing,
             introMode: state.introMode, activeBassIdx: state.activeBassIdx, lastBassLabel: state.lastBassLabel, lastRotDeg: state.lastRotDeg
           }
@@ -3114,7 +3080,6 @@
 
         if (name === 'shape') {
           // 120° 대칭은 3엽 매듭을 정면에서 볼 때 드러난다.
-          state.shape = 'trefoil';
           setDecomposition(0.6);
           frozen = true;
           placeAngle(Q_FRONT);
