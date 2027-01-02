@@ -5,6 +5,7 @@ import vm from 'node:vm'
 
 const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8')
 const script = page.slice(page.indexOf('      function readMidi('), page.indexOf('      async function renderMidi('))
+const rotations = page.slice(page.indexOf('      function qNorm('), page.indexOf('      // 단위 구면 S²'))
 const geometry = page.slice(page.indexOf('      const PRESSURE_MULT'), page.indexOf('      function computeStaticVertices('))
 const seam = page.slice(page.indexOf('      function betweenRibbonPoints('), page.indexOf('      function ribbonEdges('))
 const solidSvg = page.slice(page.indexOf('      function solidStrokeSvg('), page.indexOf('      function flatMark('))
@@ -17,6 +18,7 @@ const { readMidi, midiCurvePoint, midiContourPoint, computeMidiVertices, openRib
     return t * t * (3 - 2 * t)
   }
   const lerp = (a, b, t) => a + (b - a) * t
+  ${rotations}
   ${geometry}
   ${seam}
   ${script}
@@ -78,7 +80,7 @@ const distance = (a, b) => Math.hypot(...Array.from(a, (n, i) => n - b[i]))
 
 test('the control-point loops keep continuous acceleration at their joins', () => {
   const delta = 1e-4
-  for (const [shape, count] of [[3, 13], [4, 20], [5, 19], [6, 15], [9, 15]]) {
+  for (const [shape, count] of [[2, 29], [3, 13], [4, 22], [5, 19], [6, 24], [7, 33], [9, 29]]) {
     const curve = MIDI_CURVES[shape]
     for (let i = 0; i < count; i++) {
       const phase = i * 2 * Math.PI / count
@@ -92,16 +94,28 @@ test('the control-point loops keep continuous acceleration at their joins', () =
   }
 })
 
+function sampledCurvature(curve, phase, delta) {
+  const before = curve(phase - delta), current = curve(phase), after = curve(phase + delta)
+  const ab = distance(before, current), bc = distance(current, after), ac = distance(before, after)
+  const dot = (ac ** 2 - ab ** 2 - bc ** 2) / (2 * ab * bc)
+  return 2 * Math.sqrt(Math.max(0, 1 - dot ** 2)) / ac
+}
+
 test('the two tightest knots retain enough turning radius in space', () => {
   const delta = 2 * Math.PI / 720
   for (const [shape, limit] of [[4, 20], [8, 15]]) {
-    const curve = MIDI_CURVES[shape]
     for (let i = 0; i < 720; i++) {
-      const a = curve((i - 1) * delta), b = curve(i * delta), c = curve((i + 1) * delta)
-      const ab = distance(a, b), bc = distance(b, c), ac = distance(a, c)
-      const dot = (ac ** 2 - ab ** 2 - bc ** 2) / (2 * ab * bc)
-      const curvature = 2 * Math.sqrt(Math.max(0, 1 - dot ** 2)) / ac
-      assert.ok(curvature < limit, `Stage ${shape + 1}, sample ${i}`)
+      assert.ok(sampledCurvature(MIDI_CURVES[shape], i * delta, delta) < limit, `Stage ${shape + 1}, sample ${i}`)
+    }
+  }
+})
+
+test('stages 3 and 5 retain broad bends in the front projection', () => {
+  const delta = 2 * Math.PI / 720
+  for (const [shape, limit] of [[2, 10], [4, 8]]) {
+    const front = phase => MIDI_CURVES[shape](phase).slice(0, 2)
+    for (let i = 0; i < 720; i++) {
+      assert.ok(sampledCurvature(front, i * delta, delta) < limit, `Stage ${shape + 1}, sample ${i}`)
     }
   }
 })
@@ -134,7 +148,77 @@ test('all voices use the same spatial path at one third of a lap apart', () => {
   }
 })
 
-test('the opening keeps a uniform pressure-off body and gives the tail a longer taper', () => {
+test('spatial ends have distinct positions and tangents while the body follows the timed contour', () => {
+  const count = 900
+  const coords = point => [point.x, point.y, point.z]
+  const direction = (a, b) => coords(b).map((value, axis) => value - coords(a)[axis])
+  for (const [shape, time] of [0, 12, 36, 48, 72, 96, 108, 132, 144, 192].entries()) {
+    const stages = [{ shape, start: time }]
+    const points = computeMidiVertices(count, { midiScene: { stages, time }, baseWidth: 5, pressureMode: 'off' })
+    assert.equal(points.length, count + 1)
+    if (shape === 0) {
+      const approach = direction(points.at(-5), points.at(-1))
+      assert.ok(approach[0] > 0 && Math.abs(approach[1] / approach[0]) < .16)
+    }
+    if ([3, 4, 8].includes(shape)) {
+      assert.ok(distance(coords(points[0]), coords(points.at(-1))) > .14)
+      const tail = direction(points[0], points[4])
+      const head = direction(points.at(-5), points.at(-1))
+      const dot = tail.reduce((sum, value, axis) => sum + value * head[axis], 0)
+      assert.ok(dot / (Math.hypot(...tail) * Math.hypot(...head)) < .99)
+    }
+    for (const sample of [120, 300, 600, 780]) {
+      const age = MIDI_CYCLE_SECONDS * (1 - sample / count)
+      assert.ok(distance(coords(points[sample]), midiContourPoint(stages, time, age)) < 1e-12)
+    }
+  }
+})
+
+test('playback from zero draws only the path already traveled in its first lap', () => {
+  const stages = [{ shape: 0, start: 0 }]
+  const coords = point => [point.x, point.y, point.z]
+  const sample = (time, drawFromStart = true) => computeMidiVertices(900, {
+    midiScene: { stages, time, drawFromStart }, baseWidth: 5, pressureMode: 'off'
+  })
+  assert.equal(sample(0).length, 0)
+  assert.equal(sample(0, false).length, 901)
+  const origin = midiContourPoint(stages, 0, 0)
+  for (const time of [.005, .1, .5, 1.45, 2.9]) {
+    const points = sample(time)
+    assert.ok(points.length > 1 && points.length < 901)
+    assert.ok(distance(coords(points[0]), origin) < 1e-12)
+    const projected = points.map(p => ({ ...p, x: p.x * 180, y: p.y * 180 }))
+    const ribbon = openRibbonShape(projected, 180)
+    assert.ok(ribbon.points.every(point => Number.isFinite(point.w)))
+    assert.equal(ribbon.points[0].w, 0)
+    assert.equal(ribbon.points.at(-1).w, 0)
+  }
+  assert.deepEqual(sample(MIDI_CYCLE_SECONDS), sample(MIDI_CYCLE_SECONDS, false))
+  assert.deepEqual(sample(48), sample(48, false))
+})
+
+test('the last lap leaves the moving head in place and clears the oldest path first', () => {
+  const endTime = 198.46875
+  const count = 900
+  const stages = [{ shape: 9, start: 192 }]
+  const sample = (time, ending = endTime) => computeMidiVertices(count, {
+    midiScene: { stages, time, endTime: ending }, baseWidth: 5, pressureMode: 'off'
+  })
+  const point = vertex => [vertex.x, vertex.y, vertex.z]
+  const full = sample(endTime - MIDI_CYCLE_SECONDS)
+  const half = sample(endTime - MIDI_CYCLE_SECONDS / 2)
+  const last = sample(endTime - .03)
+  assert.equal(full.length, count + 1)
+  assert.deepEqual(full, sample(endTime - MIDI_CYCLE_SECONDS, Infinity))
+  assert.ok(Math.abs(half.length - (count / 2 + 1)) <= 1)
+  assert.ok(last.length > 1 && last.length < half.length)
+  assert.ok(distance(point(half.at(-1)), point(sample(endTime - MIDI_CYCLE_SECONDS / 2, Infinity).at(-1))) < 1e-12)
+  assert.ok(last[0].w < half[0].w)
+  assert.equal(sample(endTime).length, 0)
+  assert.equal(sample(endTime, Infinity).length, count + 1)
+})
+
+test('the open ends keep a uniform pressure-off body and a longer tail taper', () => {
   const midiScene = { time: 13, stages: [{ shape: 0, start: 0 }, { shape: 1, start: 12 }] }
   const baseWidth = 5
   const vertices = computeMidiVertices(900, { midiScene, baseWidth, pressureMode: 'off' })
@@ -156,15 +240,14 @@ test('the opening keeps a uniform pressure-off body and gives the tail a longer 
     }
     assert.ok(firstMark(tail, .2).w < baseWidth * scale * .35)
     assert.ok(firstMark(head.slice().reverse(), .2).w > baseWidth * scale * .6)
-    const separation = Math.hypot(points[0].x - points.at(-1).x, points[0].y - points.at(-1).y)
-    const gap = Math.max(1.2, baseWidth * scale * .27)
-    assert.ok(Math.abs(separation - gap) < .03)
+    assert.equal(points[0].x, projected[0].x)
+    assert.equal(points.at(-1).x, projected.at(-1).x)
   }
   const pressure = computeMidiVertices(900, { midiScene, baseWidth, pressureMode: 'clear' })
   const projected = pressure.map(p => ({ ...p, x: p.x * 180, y: p.y * 180 }))
   const { body, points } = openRibbonShape(projected, 180)
   assert.ok(body.some(point => point.w < baseWidth) && body.some(point => point.w > baseWidth))
-  assert.ok(body.slice(8, -8).every(point => projected.includes(point)))
+  for (const sample of [120, 300, 600, 780]) assert.ok(body.includes(projected[sample]))
   assert.equal(points[0].w, 0)
   assert.equal(points.at(-1).w, 0)
 })

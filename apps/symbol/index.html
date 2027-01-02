@@ -877,6 +877,12 @@
     #studio .field { display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-075); min-width: 0; }
     .field-head { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-100); }
     .field-label { color: var(--semantic-text-low); font: var(--typography-label-14-font-weight) var(--typography-label-14-font-size) / var(--typography-label-14-line-height) var(--typography-label-14-font-family); }
+    #voiceLegend { display: flex; flex-wrap: wrap; gap: var(--spacing-100); }
+    #voiceLegend[hidden] { display: none; }
+    #voiceLegend label { display: inline-flex; align-items: center; gap: var(--spacing-050); }
+    #voiceLegend input { width: 24px; height: 24px; padding: 2px; background: transparent; border: 0; cursor: pointer; }
+    #voiceLegend input::-webkit-color-swatch { border: 1px solid var(--semantic-border-default); border-radius: 50%; }
+    #voiceLegend input::-moz-color-swatch { border: 1px solid var(--semantic-border-default); border-radius: 50%; }
     .button-row { display: flex; flex-wrap: wrap; gap: var(--spacing-100); }
     .button-row .dock-btn { flex: 1 1 auto; }
     .rot-log-hud { display: flex; align-items: center; gap: var(--spacing-100); width: fit-content; margin: calc(-1 * var(--spacing-200)) 0 0; padding: var(--spacing-050) var(--spacing-150); border-radius: var(--radius-full); background: var(--semantic-control-neutral); color: var(--semantic-text-low); font-size: var(--typography-caption-12-font-size); line-height: var(--typography-caption-12-line-height); }
@@ -1061,8 +1067,8 @@
             <span id="midi-stage"></span>
           </div>
           <div class="seg-pill" role="group" aria-label="회전 방식">
-            <button class="dock-btn" data-rotmode="off" type="button">끔</button>
-            <button class="dock-btn active" data-rotmode="random" type="button">임의 회전</button>
+            <button class="dock-btn active" data-rotmode="off" type="button">끔</button>
+            <button class="dock-btn" data-rotmode="random" type="button">임의 회전</button>
             <button class="dock-btn" data-rotmode="spring" type="button">탄성 도약</button>
             <button class="dock-btn" data-rotmode="chord" type="button">고정 각도</button>
           </div>
@@ -1074,7 +1080,7 @@
         </div>
         <section id="detailDrawer" class="detail-drawer" aria-label="조형 및 세부 설정">
           <div class="field"><div class="field-head"><label for="rngStrokeWidth" class="field-label">선 굵기</label><span id="valStrokeWidth" class="mono">100%</span></div>
-            <input id="rngStrokeWidth" type="range" min="70" max="140" step="5" value="100" />
+            <input id="rngStrokeWidth" type="range" min="70" max="220" step="5" value="100" />
           </div>
           <div class="field"><div class="field-head"><span class="field-label">분해 보기</span><span id="valExplode" class="mono">0%</span></div>
             <input id="rngExplode" type="range" aria-label="분해 보기" min="0" max="100" step="1" value="0" />
@@ -1099,12 +1105,24 @@
           </div>
           <div class="field"><span class="field-label">시점</span>
             <div class="seg-pill" role="group" aria-label="시점">
-              <button class="dock-btn active" data-cam="oblique" type="button">입체</button>
-              <button class="dock-btn" data-cam="front" type="button">정면</button>
+              <button class="dock-btn" data-cam="oblique" type="button">입체</button>
+              <button class="dock-btn active" data-cam="front" type="button">정면</button>
             </div>
           </div>
           <div class="field"><span class="field-label">화면 표시</span>
-            <div class="button-row"><button id="btnAxis" class="dock-btn" type="button">회전 축 표시</button><button id="btnVoiceDist" class="dock-btn active" type="button">성부 구분</button><button id="btnLogHud" class="dock-btn active" type="button">회전 기록</button></div>
+            <div class="button-row"><button id="btnAxis" class="dock-btn" type="button">회전 축 표시</button><button id="btnVoiceDist" class="dock-btn active" type="button" aria-describedby="voiceHint">성부 색 구분</button><button id="btnLogHud" class="dock-btn active" type="button">회전 기록</button></div>
+            <div id="voiceHint" class="field-label">재생 중 세 성부가 지나가는 자리를 색으로 구분합니다.</div>
+            <div id="voiceColors">
+              <div id="voiceLegend" class="field-label">
+                <label><input type="color" data-voice-color="0">1성부</label>
+                <label><input type="color" data-voice-color="1">2성부</label>
+                <label><input type="color" data-voice-color="2">3성부</label>
+              </div>
+              <div class="button-row">
+                <button id="voiceDefault" class="dock-btn" type="button">기본 색</button>
+                <button id="voiceShuffle" class="dock-btn" type="button">색 섞기</button>
+              </div>
+            </div>
             <div class="button-row"><button id="btnRandomOnce" class="dock-btn" type="button" title="단축키 R">임의 각도 한 번</button></div>
           </div>
         </section>
@@ -1258,7 +1276,11 @@
         '입체': 'Oblique',
         '화면 표시': 'Display',
         '회전 축 표시': 'Rotation axis',
-        '성부 구분': 'Voices',
+        '성부 색 구분': 'Voice colors',
+        '기본 색': 'Default colors',
+        '색 섞기': 'Shuffle colors',
+        '재생 중 세 성부가 지나가는 자리를 색으로 구분합니다.': 'Shows a different color for each voice as it moves along the stroke.',
+        '붓 필압이 꺼져 있으면 모든 성부가 같은 색으로 보입니다.': 'All voices appear in one color when brush pressure is off.',
         '회전 기록': 'Rotation log',
         '단축키 R': 'Shortcut: R',
         '임의 각도 한 번': 'One random angle',
@@ -1504,12 +1526,13 @@
       const state = {
         view: 'main',            // 'main' | 'multi' | 'gallery'
         theme: document.documentElement.dataset.theme,
-        camPreset: 'oblique',    // 'oblique' | 'front'
-        rotMode: 'random',       // 'off' | 'random' | 'spring' | 'chord'
+        camPreset: 'front',    // 'oblique' | 'front'
+        rotMode: 'off',       // 'off' | 'random' | 'spring' | 'chord'
         rotStrengthPct: 100,     // 30..160
         rotFeel: 'balanced',     // 'heavy' | 'balanced' | 'light'
         showAxis: false,
         showVoiceDist: true,
+        voicePalette: null,
         showLogHud: false,
         pressureMode: 'clear',   // 'off' | 'soft' | 'clear' | 'bold'
         decomposition: 0,
@@ -1520,7 +1543,7 @@
         audioOn: false,
 
         // 쿼터니언 회전 물리 상태
-        q: [...Q_OBLIQUE],
+        q: [...Q_FRONT],
         qTarget: null,           // 슬러프 복귀/고정 각도 목표
         angAxis: [0, 1, 0],
         angVel: 0,
@@ -1650,27 +1673,81 @@
       const PRESSURE_MULT = { off: 0, soft: .45, clear: .85, bold: 1.32 };
       const VOICE_DELAY_SECONDS = 1.45;
 
+      // 카드와 정면 재생에서 같은 비례와 여백을 사용한다.
+      const STAGE_FORMS = [
+        { aspect: 1.10, symmetry: -3 },
+        { aspect: .81 },
+        { aspect: 1.06 },
+        { pitch: .25, yaw: -.30, aspect: 1.26 },
+        { aspect: 1.22 },
+        { yaw: -.25, aspect: 1.25, symmetry: 2 },
+        { aspect: .86 },
+        { aspect: .98 },
+        { aspect: 1.03, symmetry: 5 },
+        { aspect: 1.08 }
+      ];
+
+      function stageForm(curve, { pitch = 0, yaw = 0, aspect, symmetry = 1 }) {
+        const camera = qFromEuler(pitch, yaw, 0);
+        const order = Math.abs(symmetry);
+        const step = TWO_PI / order;
+        const project = phase => {
+          const [x, y, z] = curve(phase);
+          return rotateVecByQ({ x, y, z }, camera);
+        };
+        const align = phase => {
+          const first = project(phase);
+          if (order === 1) return first;
+          let x = first.x, y = first.y;
+          for (let i = 1; i < order; i++) {
+            const p = project(phase + step * i);
+            const rotation = -Math.sign(symmetry) * step * i;
+            x += p.x * Math.cos(rotation) - p.y * Math.sin(rotation);
+            y += p.x * Math.sin(rotation) + p.y * Math.cos(rotation);
+          }
+          return { x: x / order, y: y / order, z: first.z };
+        };
+        const samples = Array.from({ length: 360 }, (_, i) => align(TWO_PI * i / 360));
+        const xs = samples.map(point => point.x);
+        const ys = samples.map(point => point.y);
+        const left = Math.min(...xs), right = Math.max(...xs);
+        const bottom = Math.min(...ys), top = Math.max(...ys);
+        const centerX = (left + right) / 2, centerY = (bottom + top) / 2;
+        const scaleX = 1.84 * Math.min(1, aspect) / (right - left);
+        const scaleY = 1.84 / Math.max(1, aspect) / (top - bottom);
+        return phase => {
+          const { x, y, z } = align(phase);
+          return [(x - centerX) * scaleX, (y - centerY) * scaleY, z];
+        };
+      }
+
       const MIDI_CURVES = [
         // 세 잎 사이로 비껴 지나는 열린 중심, 세로 겹침, 안으로 말린 고리.
         t => [.29 * Math.sin(t) + .71 * Math.sin(2 * t), .29 * Math.cos(t) - .64 * Math.cos(2 * t) + .11,
           -.43 * Math.sin(3 * t) + .34 * Math.cos(t - .25) + .05 * Math.sin(5 * t - 1.96)],
-        t => [.59 * Math.sin(2 * t) + .14 * Math.cos(t), .91 * Math.cos(3 * t) + .10 * Math.sin(t + .36),
-          .55 * Math.cos(2 * t - .10) + .23 * Math.sin(t + .24) + .025 * Math.sin(4 * t + 2.75)],
-        t => {
-          const r = .62 + 1.46 * Math.cos(t);
-          return [.67 * r * Math.sin(t) + .14 * Math.cos(t), .59 * (r * Math.cos(t) - .74 * Math.sin(t) ** 2) - .34,
-            .48 * Math.sin(t - .3) + .27 * Math.sin(2 * t + .8) - .075 * Math.sin(4 * t)];
-        },
+        mirroredLoop([
+          [-.06, .04], [-.46, .12], [-.80, .33], [-.87, .64], [-.68, .92], [-.34, 1],
+          [-.02, .86], [.14, .62], [.18, .38], [.31, .22], [.54, .23], [.77, .37],
+          [.87, .60], [.73, .86], [.48, .99], [.16, .94], [-.08, .75], [-.20, .49], [-.15, .27]
+        ]),
+        drawnLoop([
+          [-.85, .47], [-.68, .74], [-.36, .59], [-.03, .23], [.23, .01], [.47, -.09],
+          [.72, -.03], [.88, .21], [.89, .52], [.66, .73], [.34, .56], [.02, .23],
+          [-.26, -.16], [-.33, -.44], [-.2, -.61], [.04, -.66], [.3, -.51], [.36, -.34],
+          [.44, -.09], [.56, .11], [.72, .2], [.87, .1], [.78, -.27], [.49, -.62],
+          [.14, -.8], [-.2, -.74], [-.51, -.45], [-.75, -.05], [-.87, .21]
+        ]),
         // 넓게 벌어지는 교차와 그 아래를 가로지르는 고리.
         stageLoop([[-.94, .41, .14], [-.65, .68, .34], [-.14, .29, .64], [.46, -.07, .40],
           [.94, .44, .07], [.80, .67, -.21], [.29, .31, -.49], [-.19, -.73, -.31],
           [-.58, -.62, -.05], [.36, -.21, .17], [.72, -.45, -.33], [.42, -.77, -.48], [-.52, -.56, -.22]]),
         // 좌우에 작은 고리가 둘씩 달린 비대칭 직조.
-        stageLoop([[-.93, -.16, .10], [-.74, .20, -.19], [-.29, .54, -.54], [-.50, .76, -.32],
-          [-.79, .52, .08], [-.53, .21, .44], [.18, -.03, .54], [.76, -.40, .19],
-          [.59, -.70, -.22], [.28, -.58, -.45], [.47, -.24, -.26], [.95, .16, .09],
-          [.75, .57, .41], [.44, .35, .51], [.61, .08, .18], [.37, -.09, -.04],
-          [-.32, -.34, -.48], [-.58, -.74, -.34], [-.86, -.57, .07], [-.83, -.34, .26]]),
+        drawnLoop([
+          [-.88, -.12], [-.72, .22], [-.34, .47], [-.43, .72], [-.72, .61], [-.65, .3],
+          [-.32, .11], [.12, -.06], [.55, -.27], [.69, -.52], [.52, -.66], [.33, -.5],
+          [.41, -.25], [.72, .09], [.88, .37], [.74, .64], [.5, .57], [.43, .32],
+          [.26, .08], [-.29, -.39], [-.61, -.69], [-.89, -.47]
+        ]),
         // 양쪽 바깥 고리의 안으로 각각 한 번 더 감긴다.
         stageLoop([[-.94, .16, .15], [-.78, .54, .44], [-.36, .68, .38], [.23, .40, .11],
           [.57, -.17, -.45], [.38, -.38, -.49], [.14, -.15, -.14], [.26, .42, .26],
@@ -1678,27 +1755,45 @@
           [-.08, -.49, -.49], [-.50, -.13, -.40], [-.57, .28, .11], [-.32, .26, .64],
           [-.29, -.19, .45], [-.61, -.53, -.01], [-.92, -.36, -.29]]),
         // 작은 윗고리와 넓은 아랫고리가 비스듬히 맞물린다.
-        stageLoop([[-.80, -.34, .18], [-.33, .20, .49], [.13, .65, .35], [-.02, .87, .06],
-          [-.39, .63, -.22], [-.41, .08, -.44], [.05, -.48, -.51], [.62, -.69, -.18],
-          [.86, -.35, .12], [.64, .18, .44], [.27, .10, .63], [.34, -.29, .37],
-          [.69, -.49, -.06], [.22, -.78, -.33], [-.53, -.70, -.13]]),
-        t => {
-          const lobe = .76 + .20 * Math.sin(t + .35);
-          return [lobe * Math.cos(3 * t) + .19 * Math.sin(t), .77 * Math.sin(2 * t) + .14 * Math.cos(3 * t),
-            .46 * Math.cos(t + .45) + .34 * Math.sin(3 * t - .6) + .10 * Math.sin(5 * t + .79)];
-        },
+        drawnLoop([
+          [-.14, .10], [-.38, .46], [-.31, .88], [-.03, 1], [.19, .88], [.07, .62],
+          [-.25, .39], [-.60, .13], [-.73, -.18], [-.64, -.52], [-.33, -.69], [.01, -.58],
+          [.32, -.28], [.47, .06], [.36, .39], [.06, .43], [-.03, .20], [.08, -.04],
+          [.39, -.26], [.67, -.47], [.65, -.65], [.39, -.69], [.06, -.53], [-.14, -.28]
+        ]),
+        drawnLoop([
+          [0, .33], [-.21, .58], [-.20, .85], [0, .99], [.23, .88], [.22, .63],
+          [.02, .35], [-.32, .12], [-.65, .10], [-.89, .22], [-.86, .46], [-.60, .52],
+          [-.36, .28], [-.11, -.14], [.12, -.46], [.47, -.68], [.74, -.68], [.82, -.46],
+          [.57, -.24], [.24, -.20], [0, -.22], [-.35, -.29], [-.66, -.53], [-.61, -.72],
+          [-.33, -.69], [-.07, -.46], [.13, -.09], [.36, .25], [.62, .49], [.85, .44],
+          [.91, .22], [.67, .10], [.37, .12]
+        ]),
         // 다섯 바깥 고리 사이에 여백을 두어 가운데 교차가 한곳에 몰리지 않게 한다.
         t => [
           .57 * Math.cos(t) + (.41 + .04 * Math.cos(t)) * Math.cos(4 * t + .32),
           .54 * Math.sin(t) - (.42 - .045 * Math.sin(t)) * Math.sin(4 * t + .32),
           .39 * Math.sin(3 * t + .12) + .29 * Math.cos(t - .4)
         ],
-        // 마지막은 바깥으로 넓게 편 두 획 사이를 사선으로 한 번 지난다.
-        stageLoop([[-.96, -.11, .16], [-.65, .30, .43], [.10, .61, .54], [.72, .56, .19],
-          [.89, .20, -.33], [.55, -.28, -.51], [-.08, -.57, -.22], [-.57, -.45, .34],
-          [-.45, -.16, .56], [.10, .19, .05], [.66, .12, -.28], [.87, -.24, -.45],
-          [.52, -.56, -.10], [-.23, -.61, .15], [-.72, -.45, .27]])
-      ];
+        drawnLoop([
+          [-.03, .82], [-.39, .88], [-.73, .69], [-.92, .37], [-.96, .02], [-.89, -.35],
+          [-.68, -.67], [-.34, -.82], [.02, -.78], [.32, -.58], [.58, -.32], [.73, -.29],
+          [.82, -.43], [.73, -.64], [.47, -.79], [.10, -.83], [-.28, -.70], [-.54, -.43],
+          [-.65, -.10], [-.62, .24], [-.44, .55], [-.15, .79], [.22, .87], [.57, .77],
+          [.82, .55], [.82, .35], [.68, .29], [.51, .41], [.26, .65]
+        ])
+      ].map((curve, stage) => stageForm(curve, STAGE_FORMS[stage]));
+
+      function mirroredLoop(half) {
+        return drawnLoop(half.concat(half.map(([x, y]) => [-x, -y])));
+      }
+
+      function drawnLoop(points) {
+        return stageLoop(points.map(([x, y], i) => {
+          const phase = TWO_PI * i / points.length;
+          return [x, y, .35 * Math.sin(phase) + .21 * Math.cos(2 * phase - .3)];
+        }));
+      }
 
       function stageLoop(points) {
         const count = points.length;
@@ -1758,21 +1853,55 @@
       }
 
       function computeMidiVertices(N, { midiScene, pressureMode, baseWidth }) {
-        const { time, stages } = midiScene;
+        const { time, stages, drawFromStart, endTime = Infinity } = midiScene;
+        const elapsed = drawFromStart ? time : MIDI_CYCLE_SECONDS;
+        // 마지막 바퀴에서는 먼저 지나간 부분부터 걷어 낸다.
+        const remaining = smoothstep(0, MIDI_CYCLE_SECONDS, endTime - time) * MIDI_CYCLE_SECONDS;
+        const history = Math.min(MIDI_CYCLE_SECONDS, elapsed, remaining);
+        if (history <= 0) return [];
+
         const pressure = PRESSURE_MULT[pressureMode];
-        const verts = Array.from({ length: N }, (_, i) => {
-          const age = MIDI_CYCLE_SECONDS * (1 - i / N);
+        const contour = age => midiContourPoint(stages, time, age);
+        const headSpan = Math.min(history, VOICE_DELAY_SECONDS * .105);
+        const tailSpan = MIDI_TRAIL_SECONDS * .45;
+        const step = .025;
+        // 고리를 도는 궤적에 접한 상태로 시작해, 양 끝이 제 방향으로 휘어 나간다.
+        const bend = (end, inside, span, retreat, curl, depth) => {
+          const [dx, dy, dz] = end.map((coordinate, axis) => coordinate - inside[axis]);
+          const length = Math.hypot(dx, dy, dz);
+          // 세제곱으로 적용하는 보정이 끝에서 진행 방향을 거꾸로 돌리지 않게 제한한다.
+          const along = -Math.min(retreat, length / step * span * .30);
+          const divisor = Math.max(.02, length);
+          return [(along * dx - curl * dy + depth * dz) / divisor, (along * dy + curl * dx) / divisor, (along * dz - depth * dx) / divisor];
+        };
+        const headStrength = smoothstep(0, VOICE_DELAY_SECONDS * .105, history);
+        // 첫 매듭은 낮게 돌아 나오는 본선이 둥근 끝에서 다시 들리지 않게 한다.
+        const firstStageEnd = stages[1]?.start ?? Infinity;
+        const headCurl = stages[0].shape === 0
+          ? lerp(.02, .05, curveBlend(0, MIDI_MORPH_SECONDS, time - firstStageEnd))
+          : .05;
+        const head = bend(contour(0), contour(step), headSpan, .09, headCurl * headStrength, -.02 * headStrength);
+        // 짧은 시작과 끝에서는 본선에 붙어 있는 꼬리 굴곡을 서서히 드러낸다.
+        const tailStrength = smoothstep(MIDI_CYCLE_SECONDS - tailSpan, MIDI_CYCLE_SECONDS, history);
+        const tail = bend(contour(history), contour(history - step), tailSpan, .05, .09, .02);
+        const samples = Math.ceil(N * (history / MIDI_CYCLE_SECONDS));
+        return Array.from({ length: samples + 1 }, (_, i) => {
+          const age = history * (1 - i / samples);
           const routeTime = time - age;
-          const [x, y, z] = midiContourPoint(stages, time, age);
+          const headProgress = Math.max(0, 1 - age / headSpan);
+          // 끝의 위치를 유지하면서 둥근 끝이 본선 방향으로 빠지게 한다.
+          const headAmount = headProgress ** 3 * (1 + .6 * (1 - headProgress));
+          const tailAmount = Math.max(0, 1 - (history - age) / tailSpan) ** 3 * tailStrength;
+          const [x, y, z] = contour(age).map((coordinate, axis) =>
+            coordinate + head[axis] * headAmount + tail[axis] * tailAmount);
           const voice = Math.floor(age / VOICE_DELAY_SECONDS);
           const distance = age - voice * VOICE_DELAY_SECONDS;
           const emphasis = routeTime >= 0 && voice < 3
             ? smoothstep(0, .22, distance) * (1 - smoothstep(.42, MIDI_TRAIL_SECONDS, distance))
             : 0;
           const variation = 1 + pressure * (.18 * Math.cos(routeTime * TWO_PI * 3 / MIDI_CYCLE_SECONDS) + .14 * emphasis);
-          return { x, y, z, w: Math.max(.75, baseWidth * variation), glow: emphasis, domV: voice };
+          return { x, y, z, w: Math.max(.75, baseWidth * variation) * headStrength, glow: emphasis, domV: voice, voicePhase: age / VOICE_DELAY_SECONDS };
         });
-        return verts;
       }
 
       function computeStaticVertices(N, { pressureMode, baseWidth }) {
@@ -1780,6 +1909,21 @@
         return getTrefoilGeometry(N).map(point => ({
           ...point, w: Math.max(.75, baseWidth * lerp(1, point.baseCallig, pressure * .55)), glow: 0, domV: -1
         }));
+      }
+
+      const VOICE_PALETTES = [
+        ['#039e91', '#208edb', '#714bf0'],
+        ['#ffb940', '#ec4e93', '#6172ea'],
+        ['#10a995', '#e0b538', '#de626a'],
+        ['#4399cc', '#915fcd', '#d25597'],
+        ['#de6847', '#b74c84', '#487ee1']
+      ];
+      const hexRgb = hex => [1, 3, 5].map(offset => parseInt(hex.slice(offset, offset + 2), 16));
+      const rgbHex = rgb => '#' + rgb.map(value => value.toString(16).padStart(2, '0')).join('');
+
+      function voiceColorValues() {
+        return state.voicePalette ?? Array.from({ length: 3 }, (_, voice) =>
+          rgbHex(shadeRgb(state.theme, .5, .9, voice, true)));
       }
 
       function shadeRgb(theme, zNorm, glow, domV, showVoiceDist) {
@@ -1798,8 +1942,14 @@
         return [Math.round(lerp(br, tr, g)), Math.round(lerp(bg, tg, g)), Math.round(lerp(bb, tb, g))];
       }
 
-      function ribbonRgb(theme, depth, point, showVoiceDist, amount = 0) {
+      function ribbonRgb(theme, depth, point, showVoiceDist, amount = 0, voicePalette) {
         const base = shadeRgb(theme, depth, 0, -1, false);
+        if (showVoiceDist && voicePalette && point.voicePhase !== undefined) {
+          const voice = Math.floor(point.voicePhase);
+          const mix = smoothstep(0, 1, point.voicePhase - voice);
+          const from = voicePalette[voice % 3], to = voicePalette[(voice + 1) % 3];
+          return base.map((ink, i) => Math.round(lerp(ink, lerp(from[i], to[i], mix), .84 + .16 * depth)));
+        }
         if (!point.glow && !amount) return base;
         const accent = shadeRgb(theme, depth, .9, point.domV, showVoiceDist);
         const mutedInk = theme === 'dark' ? [112, 117, 130] : [149, 154, 166];
@@ -1812,27 +1962,8 @@
       function betweenRibbonPoints(a, b, fraction) {
         const point = { ...b };
         for (const key of ['x', 'y', 'z', 'w', 'glow']) point[key] = lerp(a[key], b[key], fraction);
+        if (a.voicePhase !== undefined) point.voicePhase = lerp(a.voicePhase, b.voicePhase, fraction);
         return point;
-      }
-
-      function openRibbonSeam(points) {
-        const first = points[0];
-        const gap = Math.max(1.2, first.w * .27);
-        const trim = (path, distance) => {
-          let remaining = distance;
-          for (let i = 1; i < path.length - 1; i++) {
-            const a = path[i - 1], b = path[i];
-            const length = Math.hypot(b.x - a.x, b.y - a.y);
-            if (length > remaining) return [betweenRibbonPoints(a, b, remaining / length), ...path.slice(i)];
-            remaining -= length;
-          }
-          return path;
-        };
-        const openAt = distance => trim(trim([...points, first], distance).reverse(), distance).reverse();
-        const opened = openAt(gap * .5);
-        const a = opened[0], b = opened.at(-1);
-        const clearance = Math.hypot(a.x - b.x, a.y - b.y);
-        return clearance < gap * .8 ? openAt(gap * .5 + (gap - clearance) * .65) : opened;
       }
 
       function ribbonTip(path, length, widthAt, lean) {
@@ -1865,13 +1996,19 @@
         return { profile, overlap: [], nextIndex: path.length };
       }
 
-      function openRibbonShape(projected, scale) {
-        const points = openRibbonSeam(projected);
+      function openRibbonShape(points, scale) {
         // 성부 3의 꼬리는 본선에서부터 오래 풀리고 성부 1의 머리는 짧고 둥글게 들어온다.
         const tailWidth = t => lerp(t * (2 - t), smoothstep(0, 1, t), .78);
         const headWidth = t => Math.sqrt(t) * (1.5 - .5 * t);
-        const tail = ribbonTip(points, Math.min(points[0].w * 8.8, scale * .54), tailWidth, .10);
-        const head = ribbonTip(points.slice().reverse(), Math.min(points.at(-1).w * 1.65, scale * .14), headWidth, .045);
+        const tailLength = Math.min(points[0].w * 8.8, scale * .54);
+        const headLength = Math.min(points.at(-1).w * 1.65, scale * .14);
+        let available = 0;
+        for (let i = 1; i < points.length && available < tailLength + headLength; i++) {
+          available += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+        }
+        const fit = Math.min(1, available / (tailLength + headLength));
+        const tail = ribbonTip(points, tailLength * fit, tailWidth, .10);
+        const head = ribbonTip(points.slice().reverse(), headLength * fit, headWidth, .045);
         const middle = points.slice(tail.nextIndex, points.length - head.nextIndex);
         return {
           points: [...tail.profile, ...middle, ...head.profile.reverse()],
@@ -1929,7 +2066,7 @@
         const {
           N, theme, q, centerY = height * 0.5, radiusScale = 1.0, strokeWidthScale, pressureMode,
           transparentBg = false, isMini = false, isExport = false, midiScene,
-          showVoiceDist = true, showAxis = false
+          showVoiceDist = true, showAxis = false, voicePalette
         } = opts;
 
         const isDark = theme === 'dark';
@@ -1942,6 +2079,7 @@
         const cx = width * .5;
         const scale = Math.min(width, height) * .30 * radiusScale;
         const verts = midiScene ? computeMidiVertices(N, opts) : computeStaticVertices(N, opts);
+        if (!verts.length) return;
 
         // 선택적 3D 회전 축 표시 (1.2초 페이드아웃 점선)
         if (showAxis && !isExport && !isMini && state.axisShowTimer > 0.01) {
@@ -1967,7 +2105,7 @@
         const projected = verts.map(vertex => {
           const p = rotateVecByQ(vertex, q);
           return { ...vertex, x: cx + p.x * scale, y: centerY - p.y * scale,
-            z: p.z, w: Math.max(.75, vertex.w) * strokeWidthScale };
+            z: p.z, w: vertex.w * strokeWidthScale };
         });
         const open = Boolean(midiScene);
         const ribbon = open ? openRibbonShape(projected, scale) : null;
@@ -1978,7 +2116,7 @@
         const points = ribbon?.points ?? projected;
         const low = Math.min(...projected.map(p => p.z));
         const span = Math.max(.25, Math.max(...projected.map(p => p.z)) - low);
-        const colors = points.map(point => `rgb(${ribbonRgb(theme, (point.z - low) / span, point, showVoiceDist, midiScene?.amount).join(',')})`);
+        const colors = points.map(point => `rgb(${ribbonRgb(theme, (point.z - low) / span, point, showVoiceDist, midiScene?.amount, voicePalette).join(',')})`);
         const edges = ribbonEdges(points, open);
         const segments = (open ? points.slice(0, -1) : points).map((point, i) => {
           const j = (i + 1) % points.length;
@@ -2059,7 +2197,17 @@
         document.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('active', b.dataset.cam === state.camPreset));
 
         els.btnAxis.classList.toggle('active', state.showAxis);
-        els.btnVoiceDist.classList.toggle('active', state.showVoiceDist);
+        const voiceColorsAvailable = state.pressureMode !== 'off';
+        els.btnVoiceDist.disabled = !voiceColorsAvailable;
+        els.btnVoiceDist.classList.toggle('active', voiceColorsAvailable && state.showVoiceDist);
+        get('voiceHint').textContent = t(voiceColorsAvailable
+          ? '재생 중 세 성부가 지나가는 자리를 색으로 구분합니다.'
+          : '붓 필압이 꺼져 있으면 모든 성부가 같은 색으로 보입니다.');
+        get('voiceColors').hidden = !voiceColorsAvailable || !state.showVoiceDist;
+        const voiceColors = voiceColorValues();
+        get('voiceLegend').querySelectorAll('input').forEach(input => {
+          input.value = voiceColors[Number(input.dataset.voiceColor)];
+        });
         els.btnLogHud.classList.toggle('active', state.showLogHud);
         const strokeWidthPct = Math.round(state.strokeWidthScale * 100);
         els.valStrokeWidth.textContent = `${strokeWidthPct}%`;
@@ -2092,7 +2240,7 @@
         if (!els.studio.open || get('exports').hidden || state.clock - lastPreview < 0.09) return;
         lastPreview = state.clock;
         renderLockups();
-        const base = { ...knotOptions(), N: 240, isMini: true, transparentBg: false, showVoiceDist: true, radiusScale: 1.15 };
+        const base = { ...knotOptions(), N: 240, isMini: true, transparentBg: false, radiusScale: 1.15 };
         renderKnot(els.pvIcon24.getContext('2d'), 72, 72, { ...base, baseWidth: 3.0 });
         renderKnot(els.pvIcon44.getContext('2d'), 110, 110, { ...base, theme: state.theme === 'dark' ? 'light' : 'dark', baseWidth: 3.6 });
       }
@@ -2148,8 +2296,9 @@
         const common = {
           theme: state.theme, strokeWidthScale: state.strokeWidthScale,
           pressureMode: state.pressureMode,
-          midiScene: currentMidiScene(midiTime),
-          showVoiceDist: state.showVoiceDist, showAxis: state.showAxis
+          midiScene: currentMidiScene(midiTime, true),
+          showVoiceDist: state.showVoiceDist, showAxis: state.showAxis,
+          voicePalette: state.voicePalette?.map(hexRgb)
         };
 
         if (state.view === 'main') {
@@ -2190,7 +2339,6 @@
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         applyTheme(state.theme);
         try { localStorage.setItem(themeKey, state.theme); } catch (_) {}
-        drawMidiCards();
         syncUI();
       });
 
@@ -2211,13 +2359,27 @@
       });
 
       els.btnAxis.addEventListener('click', () => { state.showAxis = !state.showAxis; if (state.showAxis) state.axisShowTimer = 1.2; syncUI(); });
-      els.btnVoiceDist.addEventListener('click', () => { state.showVoiceDist = !state.showVoiceDist; syncUI(); });
+      els.btnVoiceDist.addEventListener('click', () => {
+        state.showVoiceDist = !state.showVoiceDist;
+        syncUI();
+      });
+      document.getElementById('voiceDefault').addEventListener('click', () => { state.voicePalette = null; syncUI(); });
+      document.getElementById('voiceShuffle').addEventListener('click', () => {
+        const choices = VOICE_PALETTES.filter(palette => palette !== state.voicePalette);
+        state.voicePalette = choices[Math.floor(Math.random() * choices.length)];
+        syncUI();
+      });
+      document.getElementById('voiceLegend').addEventListener('input', event => {
+        const colors = voiceColorValues().slice();
+        colors[Number(event.target.dataset.voiceColor)] = event.target.value;
+        state.voicePalette = colors;
+        syncUI();
+      });
       els.btnLogHud.addEventListener('click', () => { state.showLogHud = !state.showLogHud; syncUI(); });
 
       document.querySelectorAll('[data-rotmode]').forEach((b) => b.addEventListener('click', () => { state.rotMode = b.dataset.rotmode; state.qTarget = null; syncUI(); }));
       document.querySelectorAll('[data-pressure]').forEach((b) => b.addEventListener('click', () => {
         state.pressureMode = b.dataset.pressure;
-        drawMidiCards();
         syncUI();
       }));
       document.querySelectorAll('[data-feel]').forEach((b) => b.addEventListener('click', () => { state.rotFeel = b.dataset.feel; syncUI(); }));
@@ -2236,7 +2398,6 @@
       els.rngExplode.addEventListener('input', (e) => setDecomposition(Number(e.target.value) / 100));
       els.rngStrokeWidth.addEventListener('input', (e) => {
         state.strokeWidthScale = e.target.valueAsNumber / 100;
-        drawMidiCards();
         syncUI();
       });
       els.rngStrength.addEventListener('input', (e) => { state.rotStrengthPct = Number(e.target.value); syncUI(); });
@@ -2388,7 +2549,8 @@
           theme: state.theme, q: [...state.q], N: 900, strokeWidthScale: state.strokeWidthScale,
           midiScene: currentMidiScene(),
           pressureMode: state.pressureMode, baseWidth: state.baseWidth,
-          showVoiceDist: state.showVoiceDist, isExport: true, transparentBg: true
+          showVoiceDist: state.showVoiceDist, isExport: true, transparentBg: true,
+          voicePalette: state.voicePalette?.map(hexRgb)
         };
       }
       function surface(width, height) {
@@ -2443,7 +2605,8 @@
       }
       function exportSvg(size) {
         const uniform = state.pressureMode === 'off';
-        const geometry = vectorGeometry(size, knotOptions(), 0, uniform ? 900 : 360, uniform ? size / 680 : size / 512 * .85);
+        const options = knotOptions();
+        const geometry = vectorGeometry(size, options, 0, uniform ? 900 : 360, uniform ? size / 680 : size / 512 * .85);
         const bg = els.chkTransparent.checked ? '' : `<rect width="100%" height="100%" fill="${pageColor()}"/>`;
         if (uniform) {
           downloadBlob(`canon-symbol-studio-${size}.svg`, vectorBlob(svgRoot(size, size, bg + solidStrokeSvg(geometry, foreground()))));
@@ -2454,7 +2617,7 @@
         const span = Math.max(...points.map(p => p.z)) - low || 1;
         strips.sort((a, b) => a.z - b.z);
         const paths = strips.map(({ d, z, p }) => {
-          const rgb = ribbonRgb(state.theme, (z - low) / span, p, state.showVoiceDist, state.decomposition);
+          const rgb = ribbonRgb(state.theme, (z - low) / span, p, state.showVoiceDist, state.decomposition, options.voicePalette);
           return `<path d="${d}" fill="rgb(${rgb.join(',')})" stroke="rgb(${rgb.join(',')})" stroke-width=".3" stroke-linejoin="round"/>`;
         }).join('');
         downloadBlob(`canon-symbol-studio-${size}.svg`, vectorBlob(svgRoot(size, size, bg + paths)));
@@ -2498,7 +2661,9 @@
         const size = 256;
         const geometry = vectorGeometry(size, knotOptions(), 5, 240, .85);
         const color = foreground();
-        const accents = state.theme === 'dark' ? ['#FFFFFF', '#D0DEF4', '#9AAED0'] : ['#15151B', '#3A4A68', '#687898'];
+        const standardAccents = state.theme === 'dark' ? ['#FFFFFF', '#D0DEF4', '#9AAED0'] : ['#15151B', '#3A4A68', '#687898'];
+        const accents = state.showVoiceDist && state.pressureMode !== 'off' && state.voicePalette
+          ? state.voicePalette : standardAccents;
         const strokes = accents.map((accent, i) => `<path class="voice" style="animation-delay:-${i * 2}s" d="${geometry.trace}" pathLength="100" stroke="${accent}"/>`).join('');
         const outline = geometry.strips?.map(strip => strip.d).join('');
         // 마스크는 면으로 그린 끝과 일정 폭의 몸통을 모두 따른다.
@@ -2858,8 +3023,12 @@
         return clamp(audioCtx.currentTime - playback.origin, playback.offset, playback.duration);
       }
 
-      function currentMidiScene(time = midiPlayback ? midiPosition() : 0) {
-        return midiPlayback && { stages: midiPlayback.seekStages ?? midiPlayback.stages, time, amount: state.decomposition };
+      function currentMidiScene(time = midiPlayback ? midiPosition() : 0, live = false) {
+        return midiPlayback && {
+          stages: midiPlayback.seekStages ?? midiPlayback.stages, time, amount: state.decomposition,
+          drawFromStart: live && midiPlayback.drawFromStart,
+          endTime: live && midiPlayback.eraseAtEnd ? midiPlayback.duration : undefined
+        };
       }
 
       function pauseMidi() {
@@ -2885,6 +3054,8 @@
           playback.offset = 0;
           playback.seekStages = null;
         }
+        if (playback.offset === 0) playback.drawFromStart = true;
+        playback.eraseAtEnd = true;
         const source = context.createBufferSource();
         source.buffer = playback.buffer;
         source.connect(masterGain);
@@ -2909,6 +3080,8 @@
         const playing = Boolean(midiPlayback.source);
         pauseMidi();
         midiPlayback.offset = clamp(position, 0, midiPlayback.duration);
+        midiPlayback.drawFromStart = false;
+        midiPlayback.eraseAtEnd = false;
         // 직접 탐색에서는 선택한 구간부터 새로 그려 앞 구간의 궤적을 건너뛴다.
         midiPlayback.seekStages = midiPlayback.stages.slice(midiStageAt(midiPlayback.stages, midiPlayback.offset));
         if (playing && midiPlayback.offset < midiPlayback.duration) startMidi();
@@ -2929,31 +3102,35 @@
         return lang === 'en' ? `Bars ${range}` : `${range}마디`;
       }
 
+      // 각 매듭을 고리 사이 여백이 보이는 각도와 비례로 맞춘다.
+      function galleryPath(stage) {
+        const curve = MIDI_CURVES[stage.shape];
+        const points = Array.from({ length: 220 }, (_, i) => {
+          const [x, y] = curve(TWO_PI * i / 220);
+          return { x: 28 + x * 40 / 1.84, y: 28 - y * 40 / 1.84 };
+        });
+        return centerPath(points, false);
+      }
+
       function makeMidiCards() {
         return midiPlayback.stages.map(stage => {
           const card = document.createElement('button');
           card.type = 'button';
           card.className = 'gal-card';
-          card.innerHTML = '<span class="gal-title"></span><canvas class="gal-preview" width="220" height="86" aria-hidden="true"></canvas><span class="gal-time mono"></span>';
+          card.innerHTML = `<span class="gal-title"></span>
+            <svg class="gal-preview" viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+              <path d="${galleryPath(stage)}" fill="none" stroke="currentColor" stroke-width="2.45" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="gal-time mono"></span>`;
           card.addEventListener('click', () => {
+            state.camPreset = 'front';
+            state.rotMode = 'off';
+            placeAngle(Q_FRONT);
             seekMidi(stage.start);
             setView('main');
             els.btnOpenExport.focus();
           });
           return card;
-        });
-      }
-
-      function drawMidiCards() {
-        if (!midiPlayback) return;
-        const options = { ...knotOptions(), N: 220, q: Q_FRONT, isMini: true, baseWidth: 2.8, radiusScale: 1.42 };
-        midiPlayback.cards.forEach((card, index) => {
-          const stage = midiPlayback.stages[index];
-          const canvas = card.querySelector('canvas');
-          renderKnot(canvas.getContext('2d'), canvas.width, canvas.height, {
-            ...options,
-            midiScene: stagePreviewScene(stage)
-          });
         });
       }
 
@@ -3021,7 +3198,6 @@
           control.hidden = false;
           control.disabled = false;
         }
-        drawMidiCards();
         localizeMidiGallery();
         status.textContent = '';
         syncUI();
@@ -3087,7 +3263,7 @@
         get('lockups').append(canvas);
       }
 
-      bind('home', () => { placeAngle(savedAngle() || Q_OBLIQUE); setView('main'); });
+      bind('home', () => { placeAngle(savedAngle() || Q_FRONT); setView('main'); });
       bind('freeze', () => setFrozen(!frozen));
       bind('save-angle', () => {
         try {
