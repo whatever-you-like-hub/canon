@@ -7,7 +7,9 @@ import {
   RadioGroup as AriaRadioGroup,
   Text,
 } from 'react-aria-components'
+
 import { getOptionValues } from '../selection-children'
+import { useNativeRequired } from '../use-native-required'
 
 export type RadioGroupOrientation = 'horizontal' | 'vertical'
 
@@ -67,6 +69,7 @@ function isEmptyContent(content: ReactNode) {
  * - 사용자가 선택을 해제할 수 없으므로 `onValueChange`는 `null`을 전달하지 않는다.
  * - `orientation`은 배치와 방향키 탐색 방향을 함께 정하며 기본값은 `vertical`이다.
  * - form 안에서는 선택된 option의 `value`가 group의 `name`으로 제출된다.
+ * - `invalid`는 오류를 표시할 뿐 form 제출을 막지 않는다. `required` 같은 native 검증은 제출을 막는다.
  *
  * ### 예시
  * ```tsx
@@ -91,6 +94,11 @@ export function RadioGroup({
   readOnly,
   ...props
 }: RadioGroupProps) {
+  const nativeRequiredRef = useNativeRequired<HTMLDivElement>(
+    required,
+    ':scope > .canon-radio-group-options > .canon-radio-option > .canon-radio-option-button input',
+  )
+
   if (isEmptyContent(label)) {
     throw new Error('RadioGroup requires a visible label')
   }
@@ -114,6 +122,7 @@ export function RadioGroup({
   return (
     <AriaRadioGroup
       {...props}
+      ref={nativeRequiredRef}
       className="canon-radio-group"
       orientation={orientation}
       value={value}
@@ -122,6 +131,8 @@ export function RadioGroup({
       isDisabled={disabled}
       isRequired={required}
       isInvalid={invalid}
+      // native는 invalid를 custom validity로 걸어 다음 제출을 막으므로, 앱이 준 오류는 표시만 한다.
+      validationBehavior={invalid === undefined ? 'native' : 'aria'}
       isReadOnly={readOnly}
     >
       <Label className="canon-radio-group-label">{label}</Label>

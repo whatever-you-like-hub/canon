@@ -69,6 +69,7 @@ function isEmptyContent(content: ReactNode) {
  * - `value`와 `defaultValue`는 함께 쓸 수 없다(throw). `readOnly`가 아닌 controlled `value`에는 `onValueChange`가 필요하다(throw).
  * - `disabled`는 입력과 form 제출을 막고, `readOnly`는 focus와 form 제출을 유지한다.
  * - 자동 높이, 글자 수 표시, rich text와 Markdown 편집은 지원하지 않는다.
+ * - `invalid`는 오류를 표시할 뿐 form 제출을 막지 않는다. `required` 같은 native 검증은 제출을 막는다.
  *
  * ### 예시
  * ```tsx
@@ -121,6 +122,8 @@ export function TextArea({
       isDisabled={disabled}
       isRequired={required}
       isInvalid={invalid}
+      // native는 invalid를 custom validity로 걸어 다음 제출을 막으므로, 앱이 준 오류는 표시만 한다.
+      validationBehavior={invalid === undefined ? 'native' : 'aria'}
       isReadOnly={readOnly}
     >
       <Label className="canon-text-area-label">{label}</Label>
@@ -128,6 +131,8 @@ export function TextArea({
         className="canon-text-area-input"
         data-size={size}
         data-resize={resize}
+        // aria 동작에서는 React Aria가 required를 빼므로 직접 넘긴다.
+        required={required}
         placeholder={placeholder}
         rows={rows}
       />

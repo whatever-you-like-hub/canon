@@ -31,3 +31,4 @@ import { RadioGroup, RadioOption } from '@canon/react'
 - 사용자가 선택을 해제할 수 없으므로 `onValueChange`는 `null`을 전달하지 않습니다.
 - `orientation`은 배치와 방향키 탐색 방향을 함께 정하며 기본값은 `vertical`입니다.
 - form 안에서는 선택된 option의 `value`가 group의 `name`으로 제출됩니다.
+- `invalid`는 오류를 표시할 뿐 form 제출을 막지 않습니다. 제출하면 안 되는 값은 `onSubmit`에서 다시 확인합니다. `required` 같은 브라우저 검증은 계속 제출을 막습니다.

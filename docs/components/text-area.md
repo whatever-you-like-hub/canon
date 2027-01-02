@@ -28,3 +28,4 @@ import { TextArea } from '@canon/react'
 - `value`와 `defaultValue`는 함께 쓸 수 없습니다. `readOnly`가 아닌 controlled `value`에는 `onValueChange`가 필요합니다.
 - `disabled`는 입력과 form 제출을 막고, `readOnly`는 focus와 form 제출을 유지합니다.
 - 자동 높이, 글자 수 표시, rich text와 Markdown 편집은 지원하지 않습니다.
+- `invalid`는 오류를 표시할 뿐 form 제출을 막지 않습니다. 제출하면 안 되는 값은 `onSubmit`에서 다시 확인합니다. `required` 같은 브라우저 검증은 계속 제출을 막습니다.

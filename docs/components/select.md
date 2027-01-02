@@ -34,3 +34,4 @@ import { Select, SelectItem } from '@canon/react'
 - `value`와 `defaultValue`는 함께 쓸 수 없습니다. controlled `value`에는 `onValueChange`가 필요합니다.
 - `onValueChange`는 선택한 `SelectItem`의 `id` 또는 `null`을 전달합니다. `name`이 있으면 그 `id`를 폼 값으로 제출합니다.
 - `size`의 기본값은 `md`입니다.
+- `invalid`는 오류를 표시할 뿐 form 제출을 막지 않습니다. 제출하면 안 되는 값은 `onSubmit`에서 다시 확인합니다. `required` 같은 브라우저 검증은 계속 제출을 막습니다.
