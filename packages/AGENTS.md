@@ -13,7 +13,7 @@ npm에 배포하는 Canon 패키지 세 개를 담는 workspace 디렉터리다.
 |-----------|---------|
 | `tokens/` | `@canon/tokens`. 토큰 JSON 원본과 CSS 변수, JS/TypeScript, Tailwind preset 산출물 (see `tokens/AGENTS.md`) |
 | `react/` | `@canon/react`. React Aria Components 위에 만든 Canon 컴포넌트와 `styles.css` (see `react/AGENTS.md`) |
-| `cli/` | `@canon/cli`. 소비 프로젝트에서 실행하는 `canon init`, `canon eject`, `canon check-contrast` (see `cli/AGENTS.md`) |
+| `cli/` | `@canon/cli`. 소비 프로젝트에서 실행하는 `canon init`, `canon eject`, `canon check-contrast`, `canon check-buttons` (see `cli/AGENTS.md`) |
 
 ## For AI Agents
 
