@@ -1637,8 +1637,6 @@
         if (GEOM_CACHE.has(key)) return GEOM_CACHE.get(key);
         const def = SHAPE_DEFS[shapeKey];
         const pts = new Array(N);
-        const centroids = [{x:0,y:0,z:0},{x:0,y:0,z:0},{x:0,y:0,z:0}];
-        const counts = [0, 0, 0];
         let maxR = 0;
 
         for (let i = 0; i < N; i++) {
@@ -1653,19 +1651,9 @@
           const p = pts[i];
           p.x *= invR; p.y *= invR; p.z *= invR;
           p.baseCallig = 1.0 + 0.34 * Math.cos(3 * p.t - 0.52) + 0.10 * Math.sin(6 * p.t + 0.25);
-          p.petal = Math.min(2, Math.floor((p.t / TWO_PI) * 3));
-          centroids[p.petal].x += p.x; centroids[p.petal].y += p.y; centroids[p.petal].z += p.z;
-          counts[p.petal]++;
         }
-        for (let k = 0; k < 3; k++) {
-          const c = centroids[k], cnt = Math.max(1, counts[k]);
-          c.x /= cnt; c.y /= cnt; c.z /= cnt;
-          const l = Math.hypot(c.x, c.y, c.z) || 1;
-          c.x /= l; c.y /= l; c.z /= l;
-        }
-        const res = { pts, centroids, N };
-        GEOM_CACHE.set(key, res);
-        return res;
+        GEOM_CACHE.set(key, pts);
+        return pts;
       }
 
       /* =====================================================================
@@ -1693,7 +1681,8 @@
         showVoiceDist: true,
         showLogHud: false,
         pressureMode: 'clear',   // 'off' | 'soft' | 'clear' | 'bold'
-        explode: 0.0,
+        decomposition: 0,
+        drawing: null,
         baseWidth: 3.5,
         tempo: 60,
         tuning: 'equal',
@@ -1965,10 +1954,34 @@
        * ===================================================================== */
       const PRESSURE_MULT = { off: 0, soft: 0.45, clear: 0.85, bold: 1.32 };
 
+      const DRAWING_SECONDS = 3.2;
+      const TRAIL_SECONDS = 0.74;
+      const VOICE_DELAY_SECONDS = 1.45;
+      const DRAWING_LOOP_SECONDS = 6.4;
+
+      function drawingProgress(seconds) {
+        const progress = clamp(seconds / DRAWING_SECONDS, 0, 1);
+        return progress - 0.48 * Math.sin(progress * TWO_PI) / TWO_PI;
+      }
+
+      function drawingWindows(time) {
+        return [0, 1, 2].flatMap(voice => {
+          const elapsed = time - voice * VOICE_DELAY_SECONDS;
+          if (elapsed <= 0) return [];
+          const age = elapsed % DRAWING_LOOP_SECONDS;
+          if (age >= DRAWING_SECONDS + TRAIL_SECONDS) return [];
+
+          // 뒤따르는 성부도 같은 속도 변화로 같은 곡선을 그린다.
+          const front = drawingProgress(age);
+          const tail = drawingProgress(age - TRAIL_SECONDS);
+          const opacity = lerp(1, 0.18, smoothstep(0.88, 2.22, age));
+          return [{ voice, front, tail, opacity }];
+        });
+      }
+
       function computeVertices(shapeKey, N, opts) {
-        const { beatTime, introMode, pressureMode, baseWidth, explode } = opts;
-        const geom = getShapeGeometry(shapeKey, N);
-        const { pts, centroids } = geom;
+        const { beatTime, introMode, pressureMode, baseWidth } = opts;
+        const pts = getShapeGeometry(shapeKey, N);
         const pMult = PRESSURE_MULT[pressureMode] ?? 0.85;
 
         const voices = [0, 1, 2].map((v) => {
@@ -1984,7 +1997,6 @@
 
         for (let i = 0; i < N; i++) {
           const p = pts[i];
-          let gx = p.x, gy = p.y, gz = p.z;
           let glowSum = 0, swellSum = 0, domV = -1, domG = 0;
 
           for (let v = 0; v < 3; v++) {
@@ -2006,17 +2018,12 @@
             swellSum += wake * ((0.60 + 0.65 * durC) * (0.65 + 0.55 * vel) + 0.22 * Math.exp(-vo.note.age * 2.5) * vel);
           }
 
-          if (explode > 0.001) {
-            const c = centroids[p.petal];
-            gx += c.x * explode * 0.40; gy += c.y * explode * 0.40; gz += c.z * explode * 0.40;
-          }
-
           if (pressureMode === 'off') tmpW[i] = baseWidth;
           else {
             const callig = lerp(1.0, p.baseCallig, clamp(0.4 + 0.45 * pMult, 0, 1));
             tmpW[i] = clamp(baseWidth * callig * (0.72 + swellSum * 0.72 * pMult), 0.75, baseWidth * 2.35);
           }
-          verts[i] = { t: p.t, x: gx, y: gy, z: gz, petal: p.petal, glow: glowSum, domV };
+          verts[i] = { x: p.x, y: p.y, z: p.z, glow: glowSum, domV };
         }
 
         const sm = new Float32Array(N);
@@ -2049,7 +2056,7 @@
         const {
           shape, N, theme, q, centerY = height * 0.5, radiusScale = 1.0,
           transparentBg = false, isMini = false, isExport = false, showVoiceMarkers = true,
-          explode = 0, showVoiceDist = true, showAxis = false
+          drawing, showVoiceDist = true, showAxis = false
         } = opts;
 
         const isDark = theme === 'dark';
@@ -2096,15 +2103,35 @@
         }
 
         const zSpan = Math.max(0.25, zMax - zMin);
-        const rgbs = new Array(N);
+        const strokeColors = new Array(N);
         for (let i = 0; i < N; i++) {
-          rgbs[i] = shadeRgb(theme, clamp((verts[i].rz - zMin) / zSpan, 0, 1), verts[i].glow, verts[i].domV, showVoiceDist);
+          const vertex = verts[i];
+          const depth = clamp((vertex.rz - zMin) / zSpan, 0, 1);
+          let { glow, domV } = vertex;
+          let opacity = 1;
+          if (drawing) {
+            const progress = i / N;
+            let reveal = 0;
+            for (const { voice, front, tail, opacity: windowOpacity } of drawing.windows) {
+              if (progress <= tail || progress >= front) continue;
+              const tailFade = smoothstep(tail, tail + 0.11, progress);
+              const frontFade = smoothstep(front, front - 0.014, progress);
+              reveal = tailFade * frontFade * windowOpacity;
+              domV = voice;
+              break;
+            }
+            opacity = lerp(drawing.backdrop, 1, reveal);
+            if (opacity === 0) continue;
+            if (reveal > 0) glow = lerp(glow, 1, drawing.amount);
+          }
+          const rgb = shadeRgb(theme, depth, glow, domV, showVoiceDist).join(',');
+          strokeColors[i] = opacity === 1 ? `rgb(${rgb})` : `rgba(${rgb},${opacity})`;
         }
 
         const segs = [];
         for (let i = 0; i < N; i++) {
           const j = (i + 1) % N;
-          if (explode > 0.02 && verts[i].petal !== verts[j].petal) continue;
+          if (!strokeColors[i] && !strokeColors[j]) continue;
           segs.push({ i, j, zMid: 0.5 * (verts[i].rz + verts[j].rz) });
         }
         segs.sort((a, b) => a.zMid - b.zMid);
@@ -2115,20 +2142,20 @@
         for (let s = 0; s < segs.length; s++) {
           const { i, j } = segs[s];
           const p0 = verts[i], p1 = verts[j];
-          const c0 = rgbs[i], c1 = rgbs[j];
+          const c0 = strokeColors[i], c1 = strokeColors[j];
           const len = Math.hypot(p1.sx - p0.sx, p1.sy - p0.sy);
-          if (len < 0.08) ctx.strokeStyle = `rgb(${c1[0]},${c1[1]},${c1[2]})`;
+          if (len < 0.08) ctx.strokeStyle = c1 ?? c0;
           else {
             const grad = ctx.createLinearGradient(p0.sx, p0.sy, p1.sx, p1.sy);
-            grad.addColorStop(0, `rgb(${c0[0]},${c0[1]},${c0[2]})`);
-            grad.addColorStop(1, `rgb(${c1[0]},${c1[1]},${c1[2]})`);
+            grad.addColorStop(0, c0 ?? 'transparent');
+            grad.addColorStop(1, c1 ?? 'transparent');
             ctx.strokeStyle = grad;
           }
           ctx.lineWidth = Math.max(0.75, 0.5 * (p0.w + p1.w));
           ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
         }
 
-        if (!isExport && showVoiceDist && showVoiceMarkers) {
+        if (!drawing && !isExport && showVoiceDist && showVoiceMarkers) {
           voices.forEach((vo) => {
             if (!vo.active) return;
             const idx = Math.floor((vo.tHead / TWO_PI) * N) % N;
@@ -2219,8 +2246,11 @@
         els.hudMode.textContent = t(MODE_LABELS[state.rotMode] || '임의 회전');
         els.rotLogHud.classList.toggle('hidden', !state.showLogHud);
 
-        els.playLabel.textContent = t(state.isPlaying ? '정지' : '재생');
-        els.playIcon.innerHTML = state.isPlaying
+        const drawing = state.drawing;
+        const playing = state.isPlaying || (drawing && !drawing.paused && !reducedMotion.matches);
+        els.btnPlay.disabled = !!drawing && reducedMotion.matches && !state.isPlaying && !drawing.resumeScore;
+        els.playLabel.textContent = t(playing ? '정지' : '재생');
+        els.playIcon.innerHTML = playing
           ? '<path d="M200,28H160a20,20,0,0,0-20,20V208a20,20,0,0,0,20,20h40a20,20,0,0,0,20-20V48A20,20,0,0,0,200,28Zm-4,176H164V52h32ZM96,28H56A20,20,0,0,0,36,48V208a20,20,0,0,0,20,20H96a20,20,0,0,0,20-20V48A20,20,0,0,0,96,28ZM92,204H60V52H92Z"></path>'
           : '<path d="M234.49,111.07,90.41,22.94A20,20,0,0,0,60,39.87V216.13a20,20,0,0,0,30.41,16.93l144.08-88.13a19.82,19.82,0,0,0,0-33.86ZM84,208.85V47.15L216.16,128Z"></path>';
 
@@ -2237,8 +2267,8 @@
         els.btnAxis.classList.toggle('active', state.showAxis);
         els.btnVoiceDist.classList.toggle('active', state.showVoiceDist);
         els.btnLogHud.classList.toggle('active', state.showLogHud);
-        els.valExplode.textContent = `${Math.round(state.explode * 100)}%`;
-        els.rngExplode.value = Math.round(state.explode * 100);
+        els.valExplode.textContent = `${Math.round(state.decomposition * 100)}%`;
+        els.rngExplode.value = Math.round(state.decomposition * 100);
         els.valStrength.textContent = `${state.rotStrengthPct}%`;
         els.rngStrength.value = state.rotStrengthPct;
         els.detailDrawer.querySelectorAll('button[data-shape], button[data-pressure], button[data-feel], button[data-cam], button[data-timbre], button[data-tuning], button[data-tempo], button[data-bass], #btnAxis, #btnVoiceDist, #btnLogHud')
@@ -2265,7 +2295,7 @@
         if (!els.studio.open || get('exports').hidden || state.clock - lastPreview < 0.09) return;
         lastPreview = state.clock;
         renderLockups();
-        const base = { shape: state.shape, N: 240, beatTime: state.beatTime, introMode: state.introMode, pressureMode: state.pressureMode, explode: state.explode, q: state.q, isExport: true, isMini: true };
+        const base = { shape: state.shape, N: 240, beatTime: state.beatTime, introMode: state.introMode, pressureMode: state.pressureMode, q: state.q, isExport: true, isMini: true };
         renderKnot(els.pvIcon24.getContext('2d'), 72, 72, { ...base, theme: state.theme, baseWidth: 3.0, radiusScale: 1.15 });
         renderKnot(els.pvIcon44.getContext('2d'), 110, 110, { ...base, theme: state.theme === 'dark' ? 'light' : 'dark', baseWidth: 3.6, radiusScale: 1.15 });
       }
@@ -2307,8 +2337,18 @@
           syncUI();
         }
 
-        // 쿼터니언 회전 물리 업데이트
-        if (!state.isDragging && !frozen) {
+        let drawing;
+        if (state.drawing) {
+          // 분해 중에는 획만 움직이고 자동 회전은 멈춘다.
+          state.qTarget = null;
+          state.angVel = 0;
+          if (!state.drawing.paused && !reducedMotion.matches) state.drawing.time += dt;
+          drawing = {
+            amount: state.decomposition,
+            backdrop: (1 - state.decomposition) ** 2,
+            windows: drawingWindows(reducedMotion.matches ? 0.95 : state.drawing.time)
+          };
+        } else if (!state.isDragging && !frozen) {
           if (state.qTarget) {
             state.q = qSlerp(state.q, state.qTarget, 1 - Math.exp(-6.0 * dt));
             const dot = Math.abs(state.q[0]*state.qTarget[0] + state.q[1]*state.qTarget[1] + state.q[2]*state.qTarget[2] + state.q[3]*state.qTarget[3]);
@@ -2326,8 +2366,9 @@
 
         const common = {
           shape: state.shape, theme: state.theme,
-          beatTime: state.beatTime, introMode: state.introMode,
-          pressureMode: state.pressureMode, explode: state.explode,
+          beatTime: state.drawing?.beatTime ?? state.beatTime,
+          introMode: state.drawing?.introMode ?? state.introMode,
+          pressureMode: state.pressureMode, drawing,
           showVoiceDist: state.showVoiceDist, showAxis: state.showAxis
         };
 
@@ -2385,11 +2426,29 @@
         else stopScheduler();
         syncUI();
       }
-      els.btnPlay.addEventListener('click', togglePlay);
+      function togglePlayback() {
+        const drawing = state.drawing;
+        if (!drawing) {
+          togglePlay();
+          return;
+        }
+        if (state.isPlaying) {
+          drawing.paused = true;
+          drawing.resumeScore = true;
+          togglePlay();
+          return;
+        }
+        if (reducedMotion.matches && !drawing.resumeScore) return;
+        drawing.paused = !drawing.paused;
+        if (!drawing.paused && drawing.resumeScore) togglePlay();
+        else syncUI();
+      }
+      els.btnPlay.addEventListener('click', togglePlayback);
 
 
       els.btnIntro.addEventListener('click', () => {
         state.beatTime = 0; state.introMode = true; state.isPlaying = true;
+        if (state.drawing) restartDrawing();
         lastScheduledStep = -1; ensureAudio(); startScheduler(); syncUI();
         showToast('1성부 출발 → 2마디마다 2·3성부 합류');
       });
@@ -2399,6 +2458,13 @@
         const prev = state.rotMode;
         if (prev === 'off') state.rotMode = 'random';
         triggerBassImpulse(state.activeBassIdx, true);
+        if (state.drawing) {
+          if (state.qTarget) placeAngle(state.qTarget);
+          else if (state.angVel) {
+            const angle = state.lastRotDeg * Math.PI / 180;
+            placeAngle(qMul(qFromAxisAngle(...state.angAxis, angle), state.q));
+          }
+        }
         if (prev === 'off') state.rotMode = 'off';
       });
 
@@ -2417,12 +2483,25 @@
       document.querySelectorAll('[data-cam]').forEach((b) => b.addEventListener('click', () => {
         state.camPreset = b.dataset.cam;
         const angle = state.camPreset === 'front' ? Q_FRONT : Q_OBLIQUE;
-        if (frozen || reducedMotion.matches) placeAngle(angle);
+        if (frozen || reducedMotion.matches || state.drawing) placeAngle(angle);
         else state.qTarget = [...angle];
         state.angVel = 0; syncUI();
       }));
 
-      els.rngExplode.addEventListener('input', (e) => { state.explode = Number(e.target.value) / 100; syncUI(); });
+      function restartDrawing() {
+        state.drawing = {
+          time: 0, paused: false, resumeScore: false,
+          beatTime: state.beatTime, introMode: state.introMode
+        };
+      }
+
+      function setDecomposition(amount) {
+        if (amount === 0) state.drawing = null;
+        else if (!state.drawing) restartDrawing();
+        state.decomposition = amount;
+        syncUI();
+      }
+      els.rngExplode.addEventListener('input', (e) => setDecomposition(Number(e.target.value) / 100));
       els.rngStrength.addEventListener('input', (e) => { state.rotStrengthPct = Number(e.target.value); syncUI(); });
 
       // 수동 드래그 쿼터니언 회전 (베이스 임펄스 0.6s 일시 중지)
@@ -2470,7 +2549,7 @@
         renderKnot(off.getContext('2d'), size, size, {
           shape: state.shape, N: 900, theme: state.theme, q: state.q,
           beatTime: state.beatTime, introMode: state.introMode,
-          pressureMode: state.pressureMode, explode: state.explode,
+          pressureMode: state.pressureMode,
           baseWidth: state.baseWidth * (size / 680),
           showVoiceDist: state.showVoiceDist, isExport: true,
           transparentBg: els.chkTransparent.checked
@@ -2507,7 +2586,7 @@
           renderKnot(tmp.getContext('2d'), 400, 400, {
             shape: state.shape, N: 420, theme: state.theme, q: BASSO_LINE[i].qPreset,
             beatTime: i * 8 + 2.2, introMode: false, pressureMode: state.pressureMode,
-            explode: 0, baseWidth: 4.5, showVoiceDist: state.showVoiceDist, isExport: true, transparentBg: true
+            baseWidth: 4.5, showVoiceDist: state.showVoiceDist, isExport: true, transparentBg: true
           });
           c.drawImage(tmp, x + (cw - 360) / 2, y + 66, 360, 360);
 
@@ -2569,7 +2648,7 @@
       function knotOptions() {
         return {
           shape: state.shape, theme: state.theme, q: [...state.q], N: 900,
-          beatTime: state.beatTime, introMode: state.introMode, explode: state.explode,
+          beatTime: state.beatTime, introMode: state.introMode,
           pressureMode: state.pressureMode, baseWidth: state.baseWidth,
           showVoiceDist: state.showVoiceDist, isExport: true, transparentBg: true
         };
@@ -2602,9 +2681,8 @@
           const factor = p.w * .5 / (Math.hypot(dx, dy) || 1);
           return [format(p.x - dy * factor, p.y + dx * factor), format(p.x + dy * factor, p.y - dx * factor)];
         });
-        const strips = edges.flatMap(([left, right], i) => {
+        const strips = edges.map(([left, right], i) => {
           const j = (i + 1) % count;
-          if (options.explode > .02 && verts[i].petal !== verts[j].petal) return [];
           return { d: `M${left}L${right}L${edges[j][1]}L${edges[j][0]}Z`, z: (points[i].z + points[j].z) / 2, p: points[i] };
         });
         return { points, strips, center: `M${points.map(p => format(p.x, p.y)).join('L')}Z` };
@@ -3025,17 +3103,20 @@
         demoSaved = {
           frozen, view: state.view, q: [...state.q], isPlaying: state.isPlaying, beatTime: state.beatTime,
           settings: {
-            shape: state.shape, explode: state.explode, showVoiceDist: state.showVoiceDist, rotMode: state.rotMode,
+            shape: state.shape, decomposition: state.decomposition, showVoiceDist: state.showVoiceDist, rotMode: state.rotMode,
+            drawing: state.drawing,
             introMode: state.introMode, activeBassIdx: state.activeBassIdx, lastBassLabel: state.lastBassLabel, lastRotDeg: state.lastRotDeg
           }
         };
         demo = name;
+        state.decomposition = 0;
+        state.drawing = null;
         setView('main');
 
         if (name === 'shape') {
           // 120° 대칭은 3엽 매듭을 정면에서 볼 때 드러난다.
           state.shape = 'trefoil';
-          state.explode = 0.6;
+          setDecomposition(0.6);
           frozen = true;
           placeAngle(Q_FRONT);
         } else if (name === 'voice') {
@@ -3089,7 +3170,7 @@
         if (event.target.closest('input, select, textarea, [contenteditable]')) return;
         if (event.code === 'Space' && !event.repeat && !els.studio.open && !event.target.closest('button, summary, a')) {
           event.preventDefault();
-          togglePlay();
+          togglePlayback();
         } else if (event.key.toLowerCase() === 'r') {
           els.btnRandomOnce.click();
         }
@@ -3153,7 +3234,10 @@
       applyLanguage();
       get('site-icon').href = URL.createObjectURL(vectorBlob(svgRoot(64, 64, flatMark(64, '#7C879A', 4.8, 144))));
       syncUI();
-      reducedMotion.addEventListener('change', event => { if (event.matches) placeAngle(state.q); });
+      reducedMotion.addEventListener('change', event => {
+        if (event.matches) placeAngle(state.q);
+        if (state.drawing) syncUI();
+      });
       document.addEventListener('visibilitychange', updateVisibility);
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(([entry]) => {
