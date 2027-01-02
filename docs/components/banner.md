@@ -27,7 +27,7 @@ import { Banner } from '@canon/react'
 
 ## 저장 실패
 
-폼의 저장 실패는 폼 안의 negative Banner로 알립니다. [Save feedback guide](../guides/save-failure.md)를 따릅니다.
+폼의 저장 실패는 폼 안의 negative Banner로 알립니다. [Save feedback guide](../patterns/save-failure.md)를 따릅니다.
 
 ## Props
 

@@ -80,5 +80,5 @@ test('the published docs show the code that runs here', async () => {
   const read = (file: string) => readFile(new URL(file, import.meta.url), 'utf8')
 
   expect(await read('../../../../docs/components/dialog.md')).toContain('```tsx\n' + await read('./DocumentList.tsx') + '```')
-  expect(await read('../../../../docs/guides/settings-screen.md')).toContain('```tsx\n' + await read('./SettingsScreen.tsx') + '```')
+  expect(await read('../../../../docs/patterns/settings-screen.md')).toContain('```tsx\n' + await read('./SettingsScreen.tsx') + '```')
 })

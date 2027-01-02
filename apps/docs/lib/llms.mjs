@@ -2,7 +2,7 @@ const siteUrl = 'https://whatever-you-like-hub.github.io/canon'
 
 export function getLlmsText(documents) {
   const toLinkLine = ({ title, route }) => `- [${title}](${siteUrl}${route === '/' ? '' : route}/)`
-  const startRoutes = ['/docs', '/docs/guides/settings-screen', '/docs/guides/save-failure', '/docs/components/dialog']
+  const startRoutes = ['/docs', '/docs/patterns/settings-screen', '/docs/patterns/save-failure', '/docs/components/dialog']
 
   return [
     '# Canon',

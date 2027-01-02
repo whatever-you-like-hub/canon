@@ -9,6 +9,7 @@ import { SettingsScreenPlayground } from '../../../components/SettingsScreenPlay
 import { MarkdownPage } from '../../../components/MarkdownPage.jsx'
 import { SegmentedControlPlayground, TabsPlayground, ToggleButtonPlayground } from '../../../components/ChoicePlayground.jsx'
 import { getDocument, getDocuments } from '../../../lib/docs.mjs'
+import { legacyPatternRoutes } from '../../../lib/document-routes.mjs'
 
 import { MenuPlayground } from '../../../components/MenuPlayground.jsx'
 import { PopoverPlayground } from '../../../components/PopoverPlayground.jsx'
@@ -28,7 +29,7 @@ import { OutlinePlayground, OverflowListPlayground, ToolbarPlayground } from '..
 import { AvatarGroupPlayground, ButtonGroupPlayground, ToggleButtonGroupPlayground, VisuallyHiddenPlayground } from '../../../components/GroupPlayground.jsx'
 
 const playgrounds = {
-  '/docs/guides/settings-screen': SettingsScreenPlayground,
+  '/docs/patterns/settings-screen': SettingsScreenPlayground,
   '/docs/components/dialog': DialogPlayground,
   '/docs/components/number-field': NumberFieldPlayground,
   '/docs/components/text-area': TextAreaPlayground,
@@ -97,9 +98,10 @@ const playgrounds = {
 export const dynamicParams = false
 
 export async function generateStaticParams() {
-  return (await getDocuments())
-    .filter((document) => document.route.startsWith('/docs/'))
-    .map((document) => ({ slug: document.route.replace(/^\/docs\/?/, '').split('/').filter(Boolean) }))
+  const documentRoutes = (await getDocuments()).map((document) => document.route)
+  return [...documentRoutes, ...legacyPatternRoutes.keys()]
+    .filter((route) => route.startsWith('/docs/'))
+    .map((route) => ({ slug: route.slice('/docs/'.length).split('/') }))
 }
 
 export async function generateMetadata({ params }) {

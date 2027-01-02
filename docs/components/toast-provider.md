@@ -41,7 +41,7 @@ function CopyButton() {
 
 ## 저장 결과
 
-폼의 저장 성공은 Toast로 알리고, 실패는 Toast로 알리지 않습니다. [Save feedback guide](../guides/save-failure.md)를 따릅니다.
+폼의 저장 성공은 Toast로 알리고, 실패는 Toast로 알리지 않습니다. [Save feedback guide](../patterns/save-failure.md)를 따릅니다.
 
 ## Props
 

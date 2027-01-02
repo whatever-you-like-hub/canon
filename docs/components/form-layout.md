@@ -35,7 +35,7 @@ import { FormLayout, FormLayoutGroup, TextField } from '@canon/react'
 
 `FormLayoutGroup`은 `FormLayout` 안에서 씁니다. 관련 입력은 `FormLayoutGroup`으로 묶습니다. HTML `fieldset`의 이름은 `legend`가 제공합니다. 그룹에는 비어 있지 않은 `label`이 필요합니다.
 
-저장 결과를 알리는 방법은 [Save feedback guide](../guides/save-failure.md)를 따릅니다.
+저장 결과를 알리는 방법은 [Save feedback guide](../patterns/save-failure.md)를 따릅니다.
 
 ## Props
 

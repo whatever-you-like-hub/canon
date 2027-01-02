@@ -12,7 +12,7 @@ const REQUIRED_DESIGN = [
   'React props, runtime 상태, Figma property의 책임과 이름을 정한다 [Properties](./docs/foundations/properties.md)',
   'interaction foundation을 확인한다 [Interaction](./docs/decisions/interaction-foundation.md)',
   'docs web, search, playground의 구조를 정한다 [Docs platform](./docs/decisions/docs-platform.md)',
-  '제품 상황에 맞는 컴포넌트를 고른다 [Selection](./docs/guides/README.md)',
+  '제품 상황에 맞는 컴포넌트를 고른다 [Selection](./docs/patterns/README.md)',
   '문서화되지 않은 질문은 추정하지 않고 미확인으로 남긴다.',
 ].join('\n')
 
@@ -52,7 +52,7 @@ async function fixture(t) {
   const root = await mkdtemp(path.join(tmpdir(), 'canon-docs-'))
   t.after(() => rm(root, { recursive: true, force: true }))
   await mkdir(path.join(root, 'docs/decisions'), { recursive: true })
-  await mkdir(path.join(root, 'docs/guides'), { recursive: true })
+  await mkdir(path.join(root, 'docs/patterns'), { recursive: true })
   await mkdir(path.join(root, 'docs/foundations'), { recursive: true })
   await mkdir(path.join(root, 'docs/components'), { recursive: true })
   await mkdir(path.join(root, 'docs/maintainers'), { recursive: true })
@@ -60,7 +60,7 @@ async function fixture(t) {
   await writeFile(path.join(root, 'docs/maintainers/figma-workflow.md'), '# Workflow\n')
   await writeFile(path.join(root, 'docs/components/README.md'), '# Components\n')
   await writeFile(path.join(root, 'docs/foundations/properties.md'), '# Properties\n')
-  await writeFile(path.join(root, 'docs/guides/README.md'), '# Guides\n')
+  await writeFile(path.join(root, 'docs/patterns/README.md'), '# Guides\n')
   await writeFile(
     path.join(root, 'docs/decisions/interaction-foundation.md'),
     '---\nid: interaction-foundation\nstatus: adopted\nverified: 2026-11-01\n---\n# Interaction\n',
@@ -88,26 +88,26 @@ test('requires runtime status docs to acknowledge the public React package', asy
   const root = await fixture(t)
   await writeFile(path.join(root, 'DESIGN.md'), REQUIRED_DESIGN)
   await writeFile(path.join(root, 'docs/README.md'), '# Docs\n현재 runtime 컴포넌트 패키지는 없다.\n')
-  await writeFile(path.join(root, 'docs/guides/README.md'), '# Guides\n현재 선택 가이드는 없다.\n')
+  await writeFile(path.join(root, 'docs/patterns/README.md'), '# Guides\n현재 선택 가이드는 없다.\n')
   await mkdir(path.join(root, 'packages/react'), { recursive: true })
   await writeFile(path.join(root, 'packages/react/package.json'), '{"name":"@canon/react"}\n')
 
   assert.deepEqual(await validateDocs(root), [
     'docs/README.md: missing @canon/react runtime status',
-    'docs/guides/README.md: missing @canon/react runtime status',
-    'docs/guides/README.md: missing Button runtime status',
-    'docs/guides/README.md: missing IconButton runtime status',
-    'docs/guides/README.md: missing Checkbox runtime status',
-    'docs/guides/README.md: missing Dialog runtime status',
-    'docs/guides/README.md: missing Menu runtime status',
-    'docs/guides/README.md: missing NumberField runtime status',
-    'docs/guides/README.md: missing Popover runtime status',
-    'docs/guides/README.md: missing RadioGroup runtime status',
-    'docs/guides/README.md: missing Select runtime status',
-    'docs/guides/README.md: missing Switch runtime status',
-    'docs/guides/README.md: missing TextField runtime status',
-    'docs/guides/README.md: missing TextArea runtime status',
-    'docs/guides/README.md: missing Tooltip runtime status',
+    'docs/patterns/README.md: missing @canon/react runtime status',
+    'docs/patterns/README.md: missing Button runtime status',
+    'docs/patterns/README.md: missing IconButton runtime status',
+    'docs/patterns/README.md: missing Checkbox runtime status',
+    'docs/patterns/README.md: missing Dialog runtime status',
+    'docs/patterns/README.md: missing Menu runtime status',
+    'docs/patterns/README.md: missing NumberField runtime status',
+    'docs/patterns/README.md: missing Popover runtime status',
+    'docs/patterns/README.md: missing RadioGroup runtime status',
+    'docs/patterns/README.md: missing Select runtime status',
+    'docs/patterns/README.md: missing Switch runtime status',
+    'docs/patterns/README.md: missing TextField runtime status',
+    'docs/patterns/README.md: missing TextArea runtime status',
+    'docs/patterns/README.md: missing Tooltip runtime status',
     'docs/decisions/interaction-foundation.md: missing @canon/react runtime status',
     'docs/decisions/interaction-foundation.md: missing Button runtime status',
     'docs/decisions/interaction-foundation.md: missing IconButton runtime status',
@@ -203,7 +203,7 @@ test('requires the six Canon design routing seams', async (t) => {
     'DESIGN.md: missing component property model route ./docs/foundations/properties.md',
     'DESIGN.md: missing interaction decision route ./docs/decisions/interaction-foundation.md',
     'DESIGN.md: missing docs platform decision route ./docs/decisions/docs-platform.md',
-    'DESIGN.md: missing component selection route ./docs/guides/README.md',
+    'DESIGN.md: missing component selection route ./docs/patterns/README.md',
     'DESIGN.md: missing unconfirmed-question fallback',
   ])
 })
@@ -218,7 +218,7 @@ test('requires each design question and target on the same line', async (t) => {
       '| React props, runtime 상태, Figma property의 책임과 이름을 정한다 | [Properties](./docs/foundations/properties.md) |',
       '| interaction foundation을 확인한다 | [Interaction](./docs/decisions/interaction-foundation.md) |',
       '| docs web, search, playground의 구조를 정한다 | [Docs platform](./docs/decisions/docs-platform.md) |',
-      '| 제품 상황에 맞는 컴포넌트를 고른다 | [Selection](./docs/guides/README.md) |',
+      '| 제품 상황에 맞는 컴포넌트를 고른다 | [Selection](./docs/patterns/README.md) |',
       '문서화되지 않은 질문은 추정하지 않고 미확인으로 남긴다.',
     ].join('\n'),
   )
@@ -444,7 +444,7 @@ test('reads CSS data selectors from the files styles.css imports', async (t) => 
 
 test('does not read a home or Users folder inside a relative path as a local path', async (t) => {
   const root = await buttonFixture(t, {
-    files: { 'docs/guides/README.md': '시작 가이드. @canon/react 예시는 `../components/home/sections/Hero.jsx`와 `apps/Users/list/page.jsx`에 둔다.\n' },
+    files: { 'docs/patterns/README.md': '시작 가이드. @canon/react 예시는 `../components/home/sections/Hero.jsx`와 `apps/Users/list/page.jsx`에 둔다.\n' },
   })
   assert.deepEqual((await validateDocs(root)).filter((error) => error.includes('local')), [])
 })

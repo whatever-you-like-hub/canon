@@ -2,6 +2,8 @@ import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { canonicalDocumentRoute } from './document-routes.mjs'
+
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 const repositoryUrl = 'https://github.com/whatever-you-like-hub/canon'
 const PRIVATE_DOCS_DIRECTORY = 'docs/maintainers'
@@ -67,7 +69,8 @@ export function getDocuments() {
 }
 
 export async function getDocument(route) {
-  return (await getDocuments()).find((document) => document.route === route)
+  const canonicalRoute = canonicalDocumentRoute(route)
+  return (await getDocuments()).find((document) => document.route === canonicalRoute)
 }
 
 export async function getDocumentIndex() {

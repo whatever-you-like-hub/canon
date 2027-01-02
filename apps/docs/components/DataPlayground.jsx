@@ -9,7 +9,7 @@ export function EmptyStatePlayground() {
   return (
     <PrimitivesPlayground>
       <EmptyState title="아직 보고서가 없어요" level={3} description="가이드에서 보고서를 구성하는 방법을 확인해 보세요.">
-        <Link href="../../guides/">사용 가이드 보기</Link>
+        <Link href="../../patterns/">사용 가이드 보기</Link>
       </EmptyState>
       <EmptyState title="검색 결과가 없어요" level={3} description="검색어를 바꿔 다시 찾아보세요." />
     </PrimitivesPlayground>

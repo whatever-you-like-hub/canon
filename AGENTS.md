@@ -72,9 +72,9 @@ Canon 디자인 시스템의 pnpm monorepo다. 디자인 토큰(`@canon/tokens`)
 - 내부 제작과 구조 규칙은 [컴포넌트 제작 규칙](docs/maintainers/components/README.md)과 [저장소 구조](docs/maintainers/repository-structure.md)를 읽는다.
 - 결정 문서를 추가하면 `apps/docs/lib/docs.test.mjs`의 사이드바 route 목록을 갱신한다.
 
-- frontmatter: `verified`는 본문을 Figma, 코드, 공식 원천과 다시 대조한 날짜(`YYYY-MM-DD`)다. 일부만 고쳤다면 갱신하지 않는다. `navigation`(`getting-started`, `foundation`, `architecture`, `component`)과 `navigationOrder`는 docs 사이트의 사이드바 위치를 정한다.
+- frontmatter: `verified`는 본문을 Figma, 코드, 공식 원천과 다시 대조한 날짜(`YYYY-MM-DD`)다. 일부만 고쳤다면 갱신하지 않는다. `navigation`(`getting-started`, `recipe`, `foundation`, `architecture`, `component`)과 `navigationOrder`는 docs 사이트의 사이드바 위치를 정한다.
 - `docs/decisions/*.md`는 `id`(중복 금지), `status`(`proposed`, `adopted`, `superseded`, `deprecated`), `verified`가 필수다.
-- 파일 경로가 곧 URL이다(`docs/components/button.md` → `/docs/components/button`, `docs/guides/README.md` → `/docs/guides`). 기존 URL을 보존하기 위해 문서를 옮기지 않는다.
+- 파일 경로가 곧 URL이다(`docs/components/button.md` → `/docs/components/button`, `docs/patterns/README.md` → `/docs/patterns`). 기존 URL을 보존하기 위해 문서를 옮기지 않는다.
 - runtime 상태 문서를 바꿀 때는 [runtime 상태 검사](scripts/docs/AGENTS.md#working-in-this-directory)를 확인한다.
 - Props, 기본값, 토큰 값을 여러 문서에 복제하지 않고 정본을 링크한다.
 
