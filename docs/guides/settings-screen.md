@@ -18,6 +18,8 @@ navigationOrder: 5
 전역 CSS에서 `@canon/tokens/css`와 `@canon/react/styles.css`를 불러온다.
 
 ```tsx
+'use client'
+
 import { type FormEvent, useState } from 'react'
 import { Banner, Button, Checkbox, FormLayout, TextField, ToastProvider, useToast } from '@canon/react'
 
@@ -84,6 +86,38 @@ export function SettingsScreen({ initialSettings, initialDocuments, saveSettings
 ```
 
 `saveSettings`와 `deleteDocument`는 실패하면 reject한다. 응답이 없을 때도 reject하도록 시간 제한을 둔다.
+
+## Next.js App Router
+
+두 파일의 첫 줄 `'use client'`는 Next.js가 브라우저에서 실행할 코드를 표시한다.
+서버 컴포넌트는 함수를 넘길 수 없으므로 `saveSettings`와 `deleteDocument`를 만드는 파일에도 `'use client'`를 넣는다.
+`page.tsx`는 그 파일을 렌더링한다.
+아래 예는 실패 표시를 볼 수 있게 저장이 항상 실패한다.
+
+```tsx
+'use client'
+
+import { SettingsScreen } from './SettingsScreen'
+
+export function SettingsDemo() {
+  return (
+    <SettingsScreen
+      initialSettings={{ name: 'Canon', weeklyDigest: false }}
+      initialDocuments={[{ id: 'minutes', name: '회의록' }]}
+      saveSettings={async () => { throw new Error('save failed') }}
+      deleteDocument={async () => {}}
+    />
+  )
+}
+```
+
+```tsx
+import { SettingsDemo } from './SettingsDemo'
+
+export default function Page() {
+  return <SettingsDemo />
+}
+```
 
 ## 키보드로 확인
 
