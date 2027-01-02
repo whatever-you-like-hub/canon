@@ -92,7 +92,7 @@ Figma 변수는 다섯 컬렉션이다.
 | `control` | 컨트롤의 채움 | `neutral`, `accent`, `selected`, `selected-hover`, `selected-pressed`, `inverse`, `disabled` |
 | `text` | 글자 | `default`, `low`, `lowest`, `placeholder`, `helper`, `link`, `disabled`, `inverse`, `on-status` |
 | `icon` | 아이콘 | `default`, `low`, `disabled`, `inverse` |
-| `border` | 테두리 | `default`, `emphasis`, `focus`, `selected`, `disabled` |
+| `border` | 테두리 | `default`, `emphasis`, `focus`, `selected`, `disabled`, `control`, `control-hover` |
 | `status` | 상태 의미의 글자·채움·면 | `{의미}/emphasis`, `{의미}/default`, `{의미}/low` |
 | `overlay` | 상태 변화를 얹는 반투명 층 | `hover`, `pressed`, `hover-inverse`, `pressed-inverse`, `scrim` |
 | `static` | 모드와 상관없는 고정색 | `white`, `black` |
@@ -194,6 +194,8 @@ light 값은 `tint=cool` 기준이다. `*` 표시는 「5. Values that differ fr
 | `border/focus` | blue/600 | blue/300 |
 | `border/selected` | brand/950 | brand/50 |
 | `border/disabled` | gray/100 | gray/1000 |
+| `border/control` | gray/900 | gray/500 |
+| `border/control-hover` | gray/1000 | gray/100 |
 | `overlay/hover` | blackAlpha/50 | whiteAlpha/50 |
 | `overlay/pressed` | blackAlpha/50 | whiteAlpha/50 |
 | `overlay/hover-inverse` | whiteAlpha/50 | blackAlpha/50 |
@@ -255,7 +257,7 @@ Button 계열 `xl`은 `radius/3xl`을 사용한다. Pagination과 Dialog 닫기 
 | `brand/default` | 회색 | 동기화 후 대조 | 강조 버튼과 링크 대비에 맞춘 기본 팔레트 |
 | `control/accent`와 primary 전경 | brand/1000, brand/400과 text/inverse | 동기화 후 대조 | 라이트에서는 어두운 버튼, 다크에서는 밝은 버튼을 씁니다. |
 | `text/low` dark | gray/300 | gray/400 | 2026-11-15 대비 계약(지원 글자 4.5:1) |
-| 꺼진 Checkbox 테두리(React) | `icon/low`, hover는 `icon/default` | 동기화 후 대조 | `border/default`·`emphasis`는 바탕 대비 3:1에 못 미칩니다. 전용 토큰이 없어 아이콘 토큰을 빌려 씁니다. SwiftUI·Compose는 아직 `border/default`입니다. |
+| `border/control`, `border/control-hover` | 위 표의 값 | 없음 | 꺼진 컨트롤의 테두리는 바탕 대비 3:1이 필요합니다. 지금은 React Checkbox만 씁니다. SwiftUI·Compose는 아직 `border/default`입니다. |
 | `surface/accent` | brand/50, brand/950 | 없음 | SelectItem 선택 배경과 docs 내비 활성 배경이 쓴다 |
 | notice 채움 위 글자 | `static/black` | `text/on-status`(흰색) | 노란 바탕 흰 글자 대비 부족 |
 | 기본 모드 모서리 곡선 | 크기 범주에 따른 CSS 근사 | Corner smoothing 100% | Figma는 양쪽 변의 여유에 따라 곡선을 조정합니다. |
