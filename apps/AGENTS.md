@@ -83,6 +83,7 @@ Canon Symbol Studio. 매듭 심볼을 보고 로고·아이콘·영상을 뽑는
 - Menu, Popover, Tooltip의 Playground는 `OverlayPlayground.jsx`에서 미리보기와 예제 JSX를 보여 준다.
 
 ### lib/
+- `llms.mjs`: `app/llms.txt/route.js`가 정적 빌드에서 `/llms.txt`로 내보내는 문서 목록을 만든다.
 - `appearance.mjs`: 테마와 모서리 모양의 선택지, 루트 속성 변경 함수, 저장값을 읽는 초기 스크립트를 제공한다.
 - `form-controls-playground.mjs`: 입력 미리보기에서 고를 크기와 상태를 정의한다.
 - `dialog-playground.mjs`: Dialog 미리보기에 표시하는 JSX 예시를 제공한다.
@@ -108,7 +109,7 @@ Canon Symbol Studio. 매듭 심볼을 보고 로고·아이콘·영상을 뽑는
 - 사이드바 그룹은 문서 frontmatter가 정한다. 새 문서에 `navigation`(`getting-started`/`foundation`/`architecture`/`component`)이 없으면 사이드바에 나타나지 않고, 일반 문서의 순서는 `navigationOrder`가 정한다.
 - `docs/components/README.md`(`/docs/components`)는 `navigation: component`지만 playground가 없는 Overview이며 `app/docs/[...slug]/page.jsx`의 `playgrounds`에도 없다.
 - 검색 색인은 `layout.jsx`에서 클라이언트로 전달되는 전체 문서 본문 텍스트(`body`)를 포함한다. 비공개 내용은 `docs/`에 두지 않는다.
-- 정적 export라서 서버 런타임 기능(route handler, 동적 데이터)을 쓰지 않는다. 개발 서버는 `basePath`가 빈 값이라 `http://localhost:3000/docs/components/button/`처럼 연다.
+- 정적 export라서 서버 런타임 기능(route handler, 동적 데이터)을 쓰지 않는다. 빌드 때 파일을 만드는 `force-static` handler인 `app/llms.txt/route.js`만 예외다. 개발 서버는 `basePath`가 빈 값이라 `http://localhost:3000/docs/components/button/`처럼 연다.
 
 ### Testing Requirements
 - 단위 테스트: `pnpm --filter @canon/docs test`(`node --test lib/docs.test.mjs`와 `components/`의 vitest). `@canon/react`의 `dist`가 있어야 한다.

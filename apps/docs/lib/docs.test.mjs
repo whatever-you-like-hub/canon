@@ -9,6 +9,7 @@ import test from 'node:test'
 import { parseDocument, readDocuments, sourceToRoute, toWebHref } from './docs.mjs'
 import { getNavigationMode, getNavigationSections, groupNavigationDocuments } from './navigation.mjs'
 import { searchDocuments } from './search.mjs'
+import { getLlmsText } from './llms.mjs'
 import { getButtonPlaygroundModel, initialButtonPlaygroundState } from './button-playground.mjs'
 import { getFieldPlaygroundModel } from './field-playground.mjs'
 import { getChoicePlaygroundModel } from './choice-playground.mjs'
@@ -315,4 +316,13 @@ test('appearance startup restores supported choices and falls back on invalid or
     runInNewContext(appearanceScript, { document: { documentElement: { dataset } }, localStorage: { getItem } })
     assert.deepEqual(dataset, expected)
   }
+})
+
+test('llms.txt points at the published documents and starts with the settings screen path', async () => {
+  const documents = await readDocuments()
+  const text = getLlmsText(documents)
+
+  assert.equal(text.match(/^- \[/gm).length, documents.length)
+  assert.ok(text.indexOf('/canon/docs/guides/settings-screen/') < text.indexOf('## All documents'))
+  assert.match(text, /npm에 배포하지 않았습니다/)
 })
