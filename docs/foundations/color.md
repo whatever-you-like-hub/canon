@@ -128,6 +128,7 @@ Figma 변수는 다섯 컬렉션이다.
    - 채움 토큰 위에 `overlay/hover` 또는 `overlay/pressed`를 한 겹 더한다.
    - `control/accent`와 `status/{의미}/default` 위에는 `overlay/hover-inverse`, `overlay/pressed-inverse`를 씁니다.
    - 예외는 `control/selected`다. 선택된 중립 채움은 `control/selected-hover`, `control/selected-pressed` 전용 토큰을 쓴다.
+   - 테두리는 overlay를 얹지 않는다. 선택되지 않은 컨트롤의 윤곽은 `border/control`, hover는 `border/control-hover`를 쓴다.
    - 이유: overlay는 어떤 바탕 위에서도 동작해서 hover·pressed 토큰을 색마다 만들 필요가 없다.
 4. **채움 위 글자는 채움에 맞춰 고른다.**
    - `status/{의미}/default` 위 글자는 `text/on-status`(흰색)입니다.
@@ -194,8 +195,8 @@ light 값은 `tint=cool` 기준이다. `*` 표시는 「5. Values that differ fr
 | `border/focus` | blue/600 | blue/300 |
 | `border/selected` | brand/950 | brand/50 |
 | `border/disabled` | gray/100 | gray/1000 |
-| `border/control` | gray/900 | gray/500 |
-| `border/control-hover` | gray/1000 | gray/100 |
+| `border/control` | gray/900 * | gray/500 * |
+| `border/control-hover` | gray/1000 * | gray/100 * |
 | `overlay/hover` | blackAlpha/50 | whiteAlpha/50 |
 | `overlay/pressed` | blackAlpha/50 | whiteAlpha/50 |
 | `overlay/hover-inverse` | whiteAlpha/50 | blackAlpha/50 |
