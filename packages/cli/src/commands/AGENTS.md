@@ -13,6 +13,7 @@
 | `init.ts` | `canon.css`를 만든다. 내용은 `@import '@canon/tokens/css';`와 `:root` 오버라이드 주석이다. `canon.config.json`은 만들지 않는다 |
 | `eject.ts` | `canon/tokens/*.json`을 복사하고 `canon/build.mjs`를 만든다. 다음 단계 안내에 `style-dictionary@<버전>`을 출력한다 |
 | `check-contrast.ts` | 앱 CSS의 `:root` `--brand-*` 재정의를 설치된 `@canon/tokens` CSS에 얹어 Light·Dark 대비를 확인한다. 계산은 `packages/tokens/scripts/contrast.js`를 빌드에 포함해 토큰 테스트와 같이 쓴다. 읽지 못한 값은 `unverified`이고 종료 코드 1이다. 검증은 `scripts/cli-check-contrast.test.js` |
+| `check-buttons.ts` | 같은 JSX 요소·fragment의 직접 자식인 `variant="primary"` Button이 둘 이상이면 실패한다. 소비 프로젝트의 `typescript`로 읽는다. 검증은 `scripts/cli-check-buttons.test.js` |
 
 ## For AI Agents
 
