@@ -4,7 +4,7 @@
 **Generated:** 2026-11-22 · **Updated:** 2026-11-28
 
 ## Purpose
-`@canon/cli`는 소비 프로젝트에 Canon 토큰을 적용하는 `canon` 명령(`init`, `eject`)이다. 파일 두 종류를 만들고 기존 파일은 덮어쓰지 않는다. 사용자 메시지는 모두 한국어다. 이 동작을 설명하는 `docs` 문서는 현재 없고 `scripts/package-smoke.test.js`가 동작을 검증한다.
+`@canon/cli`는 소비 프로젝트에 Canon 토큰을 적용하는 `canon` 명령(`init`, `eject`, `check-contrast`)이다. `init`과 `eject`는 파일을 만들고 기존 파일은 덮어쓰지 않는다. `check-contrast`는 읽기만 한다. 사용자 메시지는 모두 한국어다. 이 동작을 설명하는 `docs` 문서는 현재 없고 `scripts/package-smoke.test.js`가 동작을 검증한다.
 
 ## Key Files
 
