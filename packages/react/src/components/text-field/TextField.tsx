@@ -70,6 +70,7 @@ const textFieldTypes = new Set<TextFieldType>(['text', 'search', 'email', 'passw
  * - `type`은 `text`, `search`, `email`, `password`, `url`, `tel`만 받는다(그 밖은 throw). 기본값은 `text`다.
  * - `label`은 보이며 필수다(throw). `placeholder`로 대신하지 않는다.
  * - `invalid`에는 비어 있지 않은 `errorMessage`가 필요하다(throw).
+ * - `invalid`는 오류를 표시할 뿐 form 제출을 막지 않는다. `required`, `type`, `pattern` 같은 native 검증은 제출을 막는다.
  * - `value`와 `defaultValue`는 함께 쓸 수 없다(throw). `readOnly`가 아닌 controlled `value`에는 `onValueChange`가 필요하다(throw).
  * - `disabled`는 입력과 form 제출을 막고, `readOnly`는 focus와 form 제출을 유지한다.
  * - prefix, suffix, clear button, password reveal은 지원하지 않는다.
@@ -127,6 +128,8 @@ export function TextField({
       isDisabled={disabled}
       isRequired={required}
       isInvalid={invalid}
+      // native는 invalid를 custom validity로 걸어 다음 제출을 막으므로, 앱이 준 오류는 표시만 한다.
+      validationBehavior={invalid ? 'aria' : 'native'}
       isReadOnly={readOnly}
       type={type}
       value={value}
@@ -143,6 +146,8 @@ export function TextField({
       <Input
         className="canon-text-field-input"
         data-size={size}
+        // aria 동작에서는 React Aria가 required를 빼므로 직접 넘긴다.
+        required={required}
         placeholder={placeholder}
         inputMode={inputMode}
         pattern={pattern}
