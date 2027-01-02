@@ -69,6 +69,7 @@ function ToastItem({ entry, dismiss }: { entry: ToastEntry; dismiss: (id: number
  *
  * ### 쓰지 않는 경우
  * - 계속 알아야 하는 정보는 {@link Banner}, 대상에 붙는 상태는 {@link Badge}, 완료 전의 대기 표시는 {@link Spinner}를 씁니다.
+ * - 폼의 저장 실패는 {@link Banner}를 씁니다.
  * <!-- /canon:selection -->
  *
  * ### 제약

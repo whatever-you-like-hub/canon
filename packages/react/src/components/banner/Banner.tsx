@@ -21,6 +21,7 @@ export type BannerProps = {
  * <!-- canon:selection source=docs/components/banner.md -->
  * ### 언제 쓰나
  * - 서비스 이용 제한이나 페이지 단위의 안내를 지속적으로 표시할 때 씁니다.
+ * - 폼의 저장이 실패하면 폼 안에 `tone="negative"`로 표시합니다.
  *
  * ### 쓰지 않는 경우
  * - 동작의 짧은 결과는 {@link ToastProvider}, 대상 옆의 짧은 상태는 {@link Badge}, 진행 중 표시는 {@link Spinner}를 씁니다.

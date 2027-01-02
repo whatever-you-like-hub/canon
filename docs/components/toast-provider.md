@@ -15,6 +15,7 @@ Toast는 방금 실행한 동작의 짧은 결과입니다. ToastProvider로 앱
 ### 쓰지 않는 경우
 
 - 계속 알아야 하는 정보는 [Banner](./banner.md), 대상에 붙는 상태는 [Badge](./badge.md), 완료 전의 대기 표시는 [Spinner](./spinner.md)를 씁니다.
+- 폼의 저장 실패는 [Banner](./banner.md)를 씁니다.
 
 ## Basic usage
 
@@ -37,6 +38,10 @@ function CopyButton() {
   <CopyButton />
 </ToastProvider>
 ```
+
+## 저장 결과
+
+폼의 저장 성공은 Toast로 알리고, 실패는 Toast로 알리지 않습니다. [Save feedback guide](../guides/save-failure.md)를 따릅니다.
 
 ## Props
 

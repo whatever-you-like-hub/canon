@@ -11,6 +11,7 @@ navigation: component
 ### 언제 쓰나
 
 - 서비스 이용 제한이나 페이지 단위의 안내를 지속적으로 표시할 때 씁니다.
+- 폼의 저장이 실패하면 폼 안에 `tone="negative"`로 표시합니다.
 
 ### 쓰지 않는 경우
 
@@ -23,6 +24,10 @@ import { Banner } from '@canon/react'
 
 <Banner tone="notice">오늘 오후부터 보고서 내보내기가 일시 중단됩니다.</Banner>
 ```
+
+## 저장 실패
+
+폼의 저장 실패는 폼 안의 negative Banner로 알립니다. [Save feedback guide](../guides/save-failure.md)를 따릅니다.
 
 ## Props
 
