@@ -91,7 +91,8 @@ export function SettingsScreen({ initialSettings, initialDocuments, saveSettings
 
 두 파일의 첫 줄 `'use client'`는 Next.js가 브라우저에서 실행할 코드를 표시한다.
 서버 컴포넌트는 함수를 넘길 수 없으므로 `saveSettings`와 `deleteDocument`를 만드는 파일에도 `'use client'`를 넣는다.
-`page.tsx`는 그 파일을 렌더링한다.
+아래 첫 번째 코드가 그 파일인 `SettingsDemo.tsx`다.
+두 번째 코드인 `page.tsx`는 `SettingsDemo.tsx`를 렌더링한다.
 아래 예는 실패 표시를 볼 수 있게 저장이 항상 실패한다.
 
 ```tsx
