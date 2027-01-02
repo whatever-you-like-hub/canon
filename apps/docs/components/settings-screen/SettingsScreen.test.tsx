@@ -11,11 +11,15 @@ globalThis.CSS.escape ??= (value) => value
 
 afterEach(cleanup)
 
-function renderScreen(saveSettings = vi.fn(async () => {}), deleteDocument = vi.fn(async () => {})) {
+function renderScreen(
+  saveSettings = vi.fn(async () => {}),
+  deleteDocument = vi.fn(async () => {}),
+  documents = [{ id: 'a', name: '회의록' }],
+) {
   render(
     <SettingsScreen
       initialSettings={{ name: 'Canon', weeklyDigest: false }}
-      initialDocuments={[{ id: 'a', name: '회의록' }]}
+      initialDocuments={documents}
       saveSettings={saveSettings}
       deleteDocument={deleteDocument}
     />,
@@ -58,6 +62,18 @@ test('cancels a delete with Escape and returns focus to the delete button', asyn
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   await waitFor(() => expect(document.activeElement).toBe(trigger))
   expect(deleteDocument).not.toHaveBeenCalled()
+})
+
+test('moves focus to the next delete button after a delete', async () => {
+  const user = renderScreen(undefined, undefined, [{ id: 'a', name: '회의록' }, { id: 'b', name: '기획안' }])
+
+  screen.getByRole('button', { name: '회의록 삭제' }).focus()
+  await user.keyboard('{Enter}')
+  await screen.findByRole('dialog')
+  await user.click(screen.getByRole('button', { name: '삭제' }))
+
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: '기획안 삭제' })))
 })
 
 test('the published docs show the code that runs here', async () => {
