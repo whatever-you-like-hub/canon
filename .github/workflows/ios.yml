@@ -12,7 +12,6 @@ on:
       - 'packages/tokens/**'
       - .github/workflows/ios.yml
   pull_request:
-    branches: [main]
     paths:
       - Package.swift
       - 'Sources/**'
