@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react'
-import { acceptsPointer, erase, hitTest, nextId, nextLabel, pressureScale, type Point, type Stroke } from './model'
+import { acceptsPointer, erase, hitTest, nextId, nextLabel, pressureScale, segmentWidth, type Point, type Stroke } from './model'
 
 export type Tool = 'pen' | 'eraser' | 'select'
 
@@ -116,10 +116,10 @@ function StrokeShape({ stroke }: { stroke: Stroke }) {
   const [first, ...rest] = stroke.points
   return (
     <g style={{ stroke: stroke.color, fill: stroke.color }} strokeLinecap="round" data-stroke={stroke.id}>
-      {rest.length === 0 && <circle cx={first.x} cy={first.y} r={(stroke.width * first.pressure) / 2} stroke="none" />}
+      {rest.length === 0 && <circle cx={first.x} cy={first.y} r={segmentWidth(stroke, first) / 2} stroke="none" />}
       {rest.map((point, index) => {
         const from = stroke.points[index]
-        return <line key={index} x1={from.x} y1={from.y} x2={point.x} y2={point.y} strokeWidth={stroke.width * point.pressure} />
+        return <line key={index} x1={from.x} y1={from.y} x2={point.x} y2={point.y} strokeWidth={segmentWidth(stroke, point)} />
       })}
     </g>
   )

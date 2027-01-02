@@ -39,18 +39,23 @@ function distanceToSegment(point: Point, from: Point, to: Point) {
 /** 지워서 나뉜 조각(1-1, 1-2)이 번호를 쓰지 않도록 앞 번호만 센다. */
 export const nextLabel = (strokes: Stroke[]) => String(Math.max(0, ...strokes.map((stroke) => parseInt(stroke.label, 10))) + 1)
 
+/** `end`에서 끝나는 선분의 굵기다. 점 하나인 획은 이 값이 지름이다. 그리기, 지우기, 선택이 함께 쓴다. */
+export const segmentWidth = (stroke: Stroke, end: Point) => stroke.width * end.pressure
+
 /** 점 사이가 넓으면 지우개가 그 사이를 통과하므로 2px 이하 간격으로 채운다. */
 function densify(points: Point[]) {
   return points.flatMap((point, index) => {
     const previous = points[index - 1]
-    if (!previous) return [point]
+    // 첫 점의 필압은 그려지지 않으므로 첫 선분의 굵기에 맞춘다.
+    if (!previous) return [{ ...point, pressure: (points[1] ?? point).pressure }]
     const steps = Math.max(1, Math.ceil(Math.hypot(point.x - previous.x, point.y - previous.y) / 2))
     return Array.from({ length: steps }, (_, step) => {
       const ratio = (step + 1) / steps
       return {
         x: previous.x + (point.x - previous.x) * ratio,
         y: previous.y + (point.y - previous.y) * ratio,
-        pressure: previous.pressure + (point.pressure - previous.pressure) * ratio,
+        // 선분은 끝점 필압의 굵기로 그리므로 채운 점도 같은 값을 써야 보이는 모양이 유지된다.
+        pressure: point.pressure,
       }
     })
   })
@@ -64,8 +69,11 @@ export function erase(strokes: Stroke[], from: Point, to: Point, radius: number)
   const result = strokes.flatMap((stroke) => {
     const pieces: Point[][] = [[]]
     let hit = false
-    for (const point of densify(stroke.points)) {
-      if (distanceToSegment(point, from, to) <= radius + (stroke.width * point.pressure) / 2) {
+    const points = densify(stroke.points)
+    for (const [index, point] of points.entries()) {
+      // 점 주위에는 들어오는 선분과 나가는 선분 중 굵은 쪽이 보인다.
+      const drawnWidth = Math.max(segmentWidth(stroke, point), segmentWidth(stroke, points[index + 1] ?? point))
+      if (distanceToSegment(point, from, to) <= radius + drawnWidth / 2) {
         hit = true
         pieces.push([])
       } else {
@@ -75,12 +83,12 @@ export function erase(strokes: Stroke[], from: Point, to: Point, radius: number)
     if (!hit) return [stroke]
 
     changed = true
-    const kept = pieces.filter((points) => points.length > 1)
-    return kept.map((points, index) => ({
+    const kept = pieces.filter((piece) => piece.length > 0)
+    return kept.map((piece, index) => ({
       ...stroke,
       id: index === 0 ? stroke.id : id++,
       label: kept.length > 1 ? `${stroke.label}-${index + 1}` : stroke.label,
-      points,
+      points: piece,
     }))
   })
 
@@ -92,7 +100,9 @@ export function hitTest(strokes: Stroke[], point: Point, slack: number) {
   return strokes.findLast((stroke) =>
     stroke.points.some((end, index) => {
       const start = stroke.points[index - 1] ?? end
-      return distanceToSegment(point, start, end) <= (stroke.width * end.pressure) / 2 + slack
+      // 첫 점은 첫 선분의 굵기로 보인다.
+      const drawnEnd = index === 0 ? stroke.points[1] ?? end : end
+      return distanceToSegment(point, start, end) <= segmentWidth(stroke, drawnEnd) / 2 + slack
     }))
 }
 
