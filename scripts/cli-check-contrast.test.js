@@ -54,17 +54,20 @@ test('a dark-only shade is checked against dark surfaces', async (t) => {
   assert.doesNotMatch(result.stdout, /^\s+light,/m)
 })
 
-for (const [label, css, reason] of [
+for (const [label, css, reason, files] of [
   ['an unreadable color format', `:root {${purple} --brand-600: oklch(50% 0.2 300); }`, /Unsupported color/],
   ['a missing reference', `:root {${purple} --brand-600: var(--nowhere); }`, /Missing CSS variable --nowhere/],
   ['a file without brand overrides', ':root { --other: #000000; }', /재정의를 찾지 못했습니다/],
   ['a brand override outside :root', `:root {${purple}} .promo { --brand-600: #ffe866; }`, /--brand-600를 '\.promo'/],
   ['a layered override', `@layer base { :root {${purple}} }`, /재정의를 찾지 못했습니다/],
   ['a semantic override', `:root {${purple} --semantic-text-link: #777777; }`, /--semantic-text-link를/],
-  ['an unread relative import', `@import './more.css';\n:root {${purple}}`, /more\.css는 읽지 않았습니다/],
+  ['an unread relative import', `@import './more.css';\n:root {${purple}}`, /\.\/more\.css는 인자에서/],
+  ['an unquoted url import', `@import url(./more.css);\n:root {${purple}}`, /more\.css는 인자에서/],
+  ['an import without ./', `@import "more.css";\n:root {${purple}}`, /more\.css는 인자에서/, { 'more.css': '' }],
+  ['an escaped variable name', `:root {${purple} --br\\61nd-600: #ffe866; }`, /이스케이프/],
 ]) {
   test(`${label} is not reported as a pass`, async (t) => {
-    const result = await checkContrast(t, css)
+    const result = await checkContrast(t, css, files)
     assert.equal(result.status, 1)
     assert.doesNotMatch(result.stdout, /result: pass/)
     assert.match(result.stdout, reason)

@@ -1,4 +1,4 @@
-import { promises as fs } from 'fs'
+import { existsSync, promises as fs } from 'fs'
 import { createRequire } from 'module'
 import path from 'path'
 import { composite, contrastRatio, resolveColor } from '../../../tokens/scripts/contrast.js'
@@ -11,6 +11,7 @@ function declarationsIn(css: string): Declaration[] {
   const selectors: string[] = []
   let text = ''
   const flush = () => {
+    if (/^\s*--[^:]*\\/.test(text)) throw new Error('이스케이프를 쓴 변수 이름은 읽지 못합니다')
     const match = text.trim().match(/^(--[\w-]+)\s*:\s*([\s\S]*)$/)
     if (match) found.push({ name: match[1], value: match[2].trim(), selectors: [...selectors] })
     text = ''
@@ -36,6 +37,21 @@ function declarationsIn(css: string): Declaration[] {
 }
 
 const isPlainRoot = ({ selectors }: Declaration) => selectors.length === 1 && selectors[0] === ':root'
+
+// import한 파일이 먼저 적용되므로, 인자에서도 가져오는 파일보다 앞에 있어야 같은 결과가 된다.
+function unreadImports(css: string, file: string, files: string[]) {
+  const imports = css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/@import\s+(?:url\(\s*)?(?:"([^"]*)"|'([^']*)'|([^\s"');]+))/g)
+  return [...imports].flatMap(([, double, single, bare]) => {
+    const imported = double ?? single ?? bare
+    if (imported.startsWith('@canon/tokens')) return []
+    const target = path.resolve(path.dirname(file), imported)
+    // 'tailwindcss' 같은 패키지 import는 앱의 색을 정의하지 않는다고 보고 넘긴다.
+    if (!/^[./]/.test(imported) && !existsSync(target)) return []
+    const index = files.indexOf(target)
+    if (index >= 0 && index < files.indexOf(file)) return []
+    return [`-,-,${path.basename(file)}가 가져오는 ${imported}는 인자에서 ${path.basename(file)}보다 앞에 지정해야 합니다`]
+  })
+}
 
 // 기준은 packages/tokens/scripts/build.test.js의 대비 테스트와 같다.
 function checkTheme(theme: string, variables: Map<string, string>, used: Set<string>) {
@@ -108,28 +124,25 @@ export async function checkContrast(args: string[]) {
     try {
       const css = await fs.readFile(file, 'utf8')
       app.push(...declarationsIn(css))
-      for (const [, imported] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/@import\s+(?:url\()?["'](\.[^"']+)["']/g)) {
-        if (!files.includes(path.resolve(path.dirname(file), imported))) {
-          unverified.push(`-,-,${path.basename(file)}가 가져오는 ${imported}는 읽지 않았습니다. 인자에 함께 지정하세요`)
-        }
-      }
+      unverified.push(...unreadImports(css, file, files))
     } catch (error) {
       return stop(`${path.relative(process.cwd(), file)}: ${(error as Error).message}`)
     }
   }
-  if (!app.some((d) => d.name.startsWith('--brand-') && isPlainRoot(d))) {
+  if (!app.some((declaration) => declaration.name.startsWith('--brand-') && isPlainRoot(declaration))) {
     unverified.push('-,-,:root의 --brand-* 재정의를 찾지 못했습니다')
   }
 
-  const light = new Map(canon.filter(isPlainRoot).map((d) => [d.name, d.value]))
+  const light = new Map(canon.filter(isPlainRoot).map((declaration) => [declaration.name, declaration.value]))
   const canonNames = new Set(light.keys())
   const dark = new Map([
     ...light,
-    ...canon.filter((d) => d.selectors.join() === '[data-theme="dark"]').map((d) => [d.name, d.value] as const),
+    ...canon.filter((declaration) => declaration.selectors.join() === '[data-theme="dark"]')
+      .map((declaration) => [declaration.name, declaration.value] as const),
   ])
-  for (const d of app.filter(isPlainRoot)) {
-    light.set(d.name, d.value)
-    dark.set(d.name, d.value)
+  for (const { name, value } of app.filter(isPlainRoot)) {
+    light.set(name, value)
+    dark.set(name, value)
   }
 
   const used = new Set<string>()
@@ -138,11 +151,11 @@ export async function checkContrast(args: string[]) {
   unverified.push(...results.flatMap((r) => r.unverified))
 
   // 검사에 쓰는 값을 다른 위치에서 바꾸면 cascade 결과를 알 수 없으므로 통과로 보지 않는다.
-  const overridden = app.filter((d) => used.has(d.name) && (
-    !isPlainRoot(d) || (canonNames.has(d.name) && !d.name.startsWith('--brand-'))
+  const overridden = app.filter((declaration) => used.has(declaration.name) && (
+    !isPlainRoot(declaration) || (canonNames.has(declaration.name) && !declaration.name.startsWith('--brand-'))
   ))
-  for (const d of overridden) {
-    unverified.push(`-,-,${d.name}를 '${d.selectors.join(' > ')}'에서 재정의해 적용 결과를 알 수 없습니다`)
+  for (const { name, selectors } of overridden) {
+    unverified.push(`-,-,${name}를 '${selectors.join(' > ')}'에서 재정의해 적용 결과를 알 수 없습니다`)
   }
 
   const passed = !failed.length && !unverified.length
