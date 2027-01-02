@@ -1,11 +1,13 @@
 import { init } from './commands/init.js'
 import { eject } from './commands/eject.js'
+import { checkContrast } from './commands/check-contrast.js'
 
 const [, , command, ...args] = process.argv
 
 const commands: Record<string, (args: string[]) => Promise<void>> = {
   init,
   eject,
+  'check-contrast': checkContrast,
 }
 
 async function main() {
@@ -34,6 +36,7 @@ function printHelp() {
   명령어:
     init      프로젝트에 Canon 설정 초기화
     eject     Canon 토큰 파일을 프로젝트로 복사 (완전 커스텀)
+    check-contrast <css...>  재정의한 브랜드 색의 Light·Dark 대비 확인
   `)
 }
 

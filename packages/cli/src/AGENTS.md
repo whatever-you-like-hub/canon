@@ -10,7 +10,7 @@
 
 | File | Description |
 |------|-------------|
-| `index.ts` | `process.argv`의 첫 인자를 `commands` 맵(`init`, `eject`)에서 찾아 실행한다 |
+| `index.ts` | `process.argv`의 첫 인자를 `commands` 맵(`init`, `eject`, `check-contrast`)에서 찾아 실행한다 |
 
 ## Subdirectories
 

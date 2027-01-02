@@ -11,6 +11,7 @@
 | File | Description |
 |------|-------------|
 | `package-smoke.test.js` | CommonJS. `npm pack`한 tokens·cli를 임시 consumer에 풀어 tokens의 배포 파일 목록 정확 일치, CJS/ESM/Tailwind/CSS import, TypeScript 타입, CLI `eject`·`init`, 실패 시 종료 코드와 메시지를 검증한다. |
+| `cli-check-contrast.test.js` | 빌드한 CLI의 `check-contrast`를 임시 consumer에서 실행해 통과, 대비 실패, 미확인 입력을 검증한다. |
 | `package-consumption.test.mjs` | ESM. `pnpm --filter <pkg> pack`한 tokens·cli·react tarball을 `file:` 의존성으로 임시 consumer에 `pnpm install --ignore-scripts`한 뒤 import(ESM/CJS), `renderToString` 결과, `.d.ts` 내용, `pnpm exec canon eject`를 검증한다. |
 
 ## Subdirectories

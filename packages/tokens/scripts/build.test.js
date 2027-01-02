@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import tailwindPreset from '../dist/tailwind/preset.js'
+import { composite, contrastRatio, resolveColor } from './contrast.js'
 
 const css = await readFile(new URL('../dist/css/variables.css', import.meta.url), 'utf8')
 const previewHtml = await readFile(new URL('../preview/index.html', import.meta.url), 'utf8')
@@ -52,31 +53,6 @@ test('exports motion uses as aliases for durations and easing curves', () => {
   assert.equal(rootVariables.has('--motion-continuous-duration'), false)
 })
 
-const resolveColor = (variables, name, seen = new Set()) => {
-  assert.ok(!seen.has(name), `Circular CSS variable reference at ${name}`)
-  seen.add(name)
-  const value = variables.get(name)
-  assert.ok(value, `Missing CSS variable ${name}`)
-  const reference = value.match(/^var\((--[^)]+)\)$/)?.[1]
-  return reference ? resolveColor(variables, reference, seen) : value
-}
-
-const relativeLuminance = (hex) => {
-  assert.match(hex, /^#[0-9a-f]{6}$/i)
-  const channels = [1, 3, 5].map((offset) => Number.parseInt(hex.slice(offset, offset + 2), 16) / 255)
-  const [red, green, blue] = channels.map((channel) =>
-    channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
-  )
-  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
-}
-
-const contrastRatio = (variables, foreground, background) => {
-  const foregroundLuminance = relativeLuminance(resolveColor(variables, foreground))
-  const backgroundLuminance = relativeLuminance(resolveColor(variables, background))
-  return (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
-    (Math.min(foregroundLuminance, backgroundLuminance) + 0.05)
-}
-
 test('semantic colors use Figma roles and remove obsolete target-specific tokens', () => {
   const statusColors = { informative: 'blue', positive: 'green', notice: 'yellow', negative: 'red' }
   for (const [intent, color] of Object.entries(statusColors)) {
@@ -125,17 +101,6 @@ test('custom brand shades still drive the same semantic roles', () => {
     }
   }
 })
-
-const composite = (variables, background, overlay) => {
-  const base = resolveColor(variables, background)
-  const rgba = resolveColor(variables, overlay).match(/^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/)
-  assert.ok(rgba, `Unsupported overlay ${overlay}`)
-  const alpha = Number(rgba[4])
-  return '#' + [1, 3, 5].map((offset, i) => {
-    const channel = Number(rgba[i + 1]) * alpha + Number.parseInt(base.slice(offset, offset + 2), 16) * (1 - alpha)
-    return Math.round(channel).toString(16).padStart(2, '0')
-  }).join('')
-}
 
 test('solid labels meet WCAG AA on Figma fills with hover and pressed overlays', () => {
   for (const [theme, variables] of [['light', rootVariables], ['dark', darkVariables]]) {
