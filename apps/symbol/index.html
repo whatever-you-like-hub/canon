@@ -1,7 +1,19 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="dark">
+<html lang="ko" data-theme="light">
 <head>
   <meta charset="UTF-8" />
+  <meta name="color-scheme" content="light" />
+  <script>
+    const themeKey = 'canon-symbol-studio-theme';
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="color-scheme"]').content = theme;
+    }
+    try {
+      const savedTheme = localStorage.getItem(themeKey);
+      if (savedTheme === 'light' || savedTheme === 'dark') applyTheme(savedTheme);
+    } catch (_) {}
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Canon Symbol Studio</title>
   <meta name="description" content="캐논 디자인 시스템 인터랙티브 심볼">
@@ -13,9 +25,7 @@
     // 설정
     const CONFIG = Object.freeze({
       brand: 'canon design system',
-      description: '캐논 디자인 시스템 인터랙티브 심볼',
-      shape: 'trefoil',
-      theme: 'dark'
+      description: '캐논 디자인 시스템 인터랙티브 심볼'
     });
   </script>
   <style>
@@ -739,16 +749,16 @@
 /* canon-tokens:end */
     /* Canon 컴포넌트 CSS(packages/react)의 값을 이 화면의 마크업에 옮긴 것이다. 색, 간격, radius, 글자는 위 토큰만 쓴다. */
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    :root { color-scheme: dark; }
-    html[data-theme="light"] { color-scheme: light; }
+    :root { color-scheme: light; }
+    html[data-theme="dark"] { color-scheme: dark; }
 
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: var(--semantic-static-black); color: var(--semantic-text-default);
+      background: var(--semantic-static-white); color: var(--semantic-text-default);
       font: var(--typography-body-14-font-weight) var(--typography-body-14-font-size) / var(--typography-body-14-line-height) var(--typography-body-14-font-family);
       -webkit-font-smoothing: antialiased;
     }
-    html[data-theme="light"], html[data-theme="light"] body { background: var(--semantic-static-white); }
+    html[data-theme="dark"], html[data-theme="dark"] body { background: var(--semantic-static-black); }
     .hidden, [hidden], #studio [hidden] { display: none !important; }
     .mono { font-family: var(--font-family-mono); font-variant-numeric: tabular-nums; }
 
@@ -815,40 +825,30 @@
 
     .site-footer { inset: auto var(--spacing-150) max(var(--spacing-300), env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: var(--spacing-100); }
     .site-footer p { color: var(--semantic-text-helper); font-size: var(--typography-caption-12-font-size); line-height: var(--typography-caption-12-line-height); }
-    .basso-strip { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); width: min(100%, calc(8 * var(--size-48))); gap: var(--spacing-050); pointer-events: auto; }
-    .basso-chip {
-      --canon-corner-radius: var(--radius-lg);
-      position: relative; overflow: hidden; width: 100%; min-width: 0; padding: 0;
-      font: var(--typography-label-13-font-weight) var(--typography-label-13-font-size) / var(--typography-label-13-line-height) var(--typography-label-13-font-family);
-    }
-    .basso-chip span:not(.b-gauge) { position: relative; }
-    .b-gauge { position: absolute; left: 0; bottom: 0; width: 100%; height: 0; background: var(--semantic-border-emphasis); pointer-events: none; }
-    .basso-chip.active { background-color: var(--semantic-control-selected); color: var(--semantic-text-inverse); }
-    .basso-chip.is-minor.active { background-color: var(--semantic-status-informative-low); color: var(--semantic-status-informative-emphasis); border-color: var(--semantic-status-informative-default); }
-
-    /* 다각도(Card), 구간 갤러리(SelectableCard) */
+    /* 다각도(Card), 구간 이동(SelectableCard) */
     .multi-view, .gallery-view { position: fixed; inset: var(--spacing-800) 0 calc(var(--spacing-1200) + var(--spacing-300)) 0; padding: var(--spacing-100) var(--spacing-300); display: flex; align-items: center; z-index: 2; }
     .multi-view { justify-content: center; }
-    .gallery-view { flex-direction: column; justify-content: safe center; overflow-y: auto; }
+    .gallery-view { flex-direction: column; justify-content: safe center; gap: var(--spacing-150); overflow-y: auto; }
+    body:has(#studio[open]) .gallery-view { visibility: hidden; }
     .multi-grid { width: 100%; max-width: 1080px; height: 100%; max-height: 600px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--spacing-150); }
-    .gallery-grid { width: 100%; max-width: 1160px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-150); }
+    .gallery-grid { width: 100%; max-width: 720px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-150); }
+    .gallery-view h2 { font: var(--typography-body-14-semibold-font-weight) var(--typography-body-14-semibold-font-size) / var(--typography-body-14-semibold-line-height) var(--typography-body-14-semibold-font-family); }
     .multi-card, .gal-card {
       --canon-corner-radius: var(--radius-2xl);
       border: var(--border-width-default) solid var(--semantic-border-default); border-radius: var(--canon-corner-radius);
       background-color: var(--semantic-surface-default); color: var(--semantic-text-default);
     }
     .multi-card { position: relative; overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
-    .multi-card canvas, .gal-canvas-wrap canvas { width: 100%; height: 100%; display: block; }
+    .multi-card canvas { width: 100%; height: 100%; display: block; }
     .multi-label { position: absolute; top: var(--spacing-100); left: var(--spacing-150); pointer-events: none; font: var(--typography-label-12-semibold-font-weight) var(--typography-label-12-semibold-font-size) / var(--typography-label-12-semibold-line-height) var(--typography-label-12-semibold-font-family); }
     .multi-label span { margin-left: var(--spacing-075); color: var(--semantic-text-helper); font-weight: var(--font-weight-regular); }
-    .gal-card { height: auto; min-width: 0; flex-direction: column; align-items: center; gap: var(--spacing-075); padding: var(--spacing-150); text-align: left; }
+    .gal-card { height: auto; min-width: 0; flex-direction: column; align-items: flex-start; gap: var(--spacing-075); padding: var(--spacing-150); text-align: left; }
     .gal-card:hover { border-color: var(--semantic-border-emphasis); }
-    .gal-card.active { border-color: var(--semantic-control-selected); }
-    .gal-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-075); }
-    .gal-title { overflow: hidden; text-overflow: ellipsis; font: var(--typography-label-14-semibold-font-weight) var(--typography-label-14-semibold-font-size) / var(--typography-label-14-semibold-line-height) var(--typography-label-14-semibold-font-family); }
-    .gal-badge { padding: var(--spacing-025) var(--spacing-100); border: var(--border-width-default) solid var(--semantic-border-emphasis); border-radius: var(--radius-full); font: var(--typography-label-12-semibold-font-weight) var(--typography-label-12-semibold-font-size) / var(--typography-label-12-semibold-line-height) var(--typography-label-12-semibold-font-family); }
-    .gal-canvas-wrap { width: 100%; max-width: 162px; aspect-ratio: 1 / 1; }
-    .gal-desc { width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--semantic-text-helper); font-size: var(--typography-caption-12-font-size); font-weight: var(--font-weight-regular); line-height: var(--typography-caption-12-line-height); }
+    .gal-card[aria-current="true"] { border-color: var(--semantic-control-selected); background-color: var(--semantic-control-neutral); }
+    .gal-title { white-space: normal; font: var(--typography-label-14-semibold-font-weight) var(--typography-label-14-semibold-font-size) / var(--typography-label-14-semibold-line-height) var(--typography-label-14-semibold-font-family); }
+    .gal-time { color: var(--semantic-text-helper); }
+    .gal-preview { width: 100%; height: var(--size-56); display: block; }
+    #midi-progress { color: var(--semantic-text-helper); }
 
     /* 스튜디오: Dialog를 오른쪽 서랍으로 쓴다. */
     #studio {
@@ -906,8 +906,6 @@
     #progress::-webkit-progress-value { border-radius: var(--radius-full); background: var(--semantic-control-accent); }
     #progress::-moz-progress-bar { border-radius: var(--radius-full); background: var(--semantic-control-accent); }
     #record-status:empty { display: none; }
-    #local-back { align-self: flex-start; }
-    #local-status:empty { display: none; }
 
     /* Card(fieldset), Accordion(details) */
     #studio fieldset { --canon-corner-radius: var(--radius-2xl); display: flex; flex-direction: column; gap: var(--spacing-100); min-width: 0; padding: var(--spacing-200); border: var(--border-width-default) solid var(--semantic-border-default); border-radius: var(--canon-corner-radius); }
@@ -929,9 +927,7 @@
       .studio-top { position: sticky; top: 0; z-index: 1; padding-top: var(--spacing-200); background: var(--semantic-surface-raised); }
       body:has(#studio[open]) .site-actions { visibility: hidden; } /* 모달 뒤라 누를 수 없고 매듭 자리를 가린다. */
       body:has(#studio[open]) #heroCanvas { top: var(--spacing-800); height: calc(50dvh - var(--spacing-800) - var(--spacing-800)); }
-      body:has(#studio[open]) :is(.multi-view, .gallery-view) { top: var(--spacing-800); bottom: calc(50dvh + var(--spacing-800)); }
-      body:has(#studio[open]) .site-footer { bottom: calc(50dvh + var(--spacing-100)); }
-      body:has(#studio[open]) .site-footer p { display: none; }
+      body:has(#studio[open]) .multi-view { top: var(--spacing-800); bottom: calc(50dvh + var(--spacing-800)); }
     }
     /* 낮은 가로 화면에서는 제목 영역을 고정하면 시트 본문이 거의 남지 않는다. */
     @media (max-width: 819px) and (max-height: 499px) {
@@ -971,15 +967,14 @@
     }
 
     @media (forced-colors: active) {
-      button[aria-pressed="true"], .basso-chip.active, .gal-card.active { border-color: currentColor; }
+      button[aria-pressed="true"], .gal-card[aria-current="true"] { border-color: currentColor; }
       input[type="range"] { appearance: auto; -webkit-appearance: auto; }
     }
 
     @media (min-width: 820px) {
       #studio::backdrop { background: transparent; } /* 넓은 화면은 매듭을 보면서 조정하므로 가리지 않는다. */
       body:has(#studio[open]) #heroCanvas { width: calc(100% - 448px); }
-      body:has(#studio[open]) :is(.multi-view, .gallery-view) { right: 448px; }
-      body:has(#studio[open]) .site-footer { right: calc(448px + var(--spacing-150)); }
+      body:has(#studio[open]) .multi-view { right: 448px; }
     }
     @media (max-width: 1020px) {
       .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1003,8 +998,8 @@
   <header class="site-header">
     <button id="home" type="button" aria-label="대표 각도로 돌아가기">canon design system</button>
     <div class="site-actions">
-      <button id="btnTheme" type="button">밝은 테마</button>
-      <button id="sound" type="button">사운드 켜기</button>
+      <button id="btnTheme" type="button">어두운 테마</button>
+      <button id="sound" type="button" hidden disabled>사운드 켜기</button>
       <button id="btnOpenExport" type="button" aria-haspopup="dialog" aria-expanded="false">스튜디오 열기</button>
       <button id="btnLang" type="button" lang="en">EN</button>
     </div>
@@ -1018,14 +1013,14 @@
     <div id="multiGrid" class="multi-grid"></div>
   </section>
 
-  <!-- VIEW 3: 구간 갤러리 (4×2 전시 카드) -->
-  <section id="galleryView" class="gallery-view hidden" aria-label="8구간 갤러리">
+  <!-- VIEW 3: 구간 이동 -->
+  <section id="galleryView" class="gallery-view hidden" aria-labelledby="gallery-title">
+    <h2 id="gallery-title">캐논 구간 이동</h2>
     <div id="galleryGrid" class="gallery-grid"></div>
   </section>
 
   <footer class="site-footer">
-    <div id="bassoStrip" class="basso-strip" role="group" aria-label="바소 콘티누오 8음"></div>
-    <p id="tagline">캐논 디자인 시스템 인터랙티브 심볼</p>
+    <p id="tagline" role="status">캐논 디자인 시스템 인터랙티브 심볼</p>
   </footer>
 
   <dialog id="studio" aria-labelledby="studio-title">
@@ -1052,34 +1047,34 @@
         <div class="view-switch" role="group" aria-label="보기 전환">
           <button class="view-btn active" data-view="main" type="button">매듭 감상</button>
           <button class="view-btn" data-view="multi" type="button">다각도</button>
-          <button class="view-btn" data-view="gallery" type="button">구간 갤러리</button>
+          <button class="view-btn" data-view="gallery" type="button" hidden disabled>구간 이동</button>
         </div>
         <div class="field"><span class="field-label">재생과 회전</span>
-          <button id="btnPlay" class="play-pill" type="button">
+          <button id="btnPlay" class="play-pill" type="button" hidden disabled>
             <svg id="playIcon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M234.49,111.07,90.41,22.94A20,20,0,0,0,60,39.87V216.13a20,20,0,0,0,30.41,16.93l144.08-88.13a19.82,19.82,0,0,0,0-33.86ZM84,208.85V47.15L216.16,128Z"></path></svg>
             <span id="playLabel">재생</span>
           </button>
-          <div class="seg-pill" role="group" aria-label="베이스 회전 방식">
+          <p id="playback-status" role="status"></p>
+          <div id="midi-transport" class="field" hidden>
+            <div class="field-head"><label for="midi-position" class="field-label">재생 위치</label><span id="midi-progress" class="mono"></span></div>
+            <input id="midi-position" type="range" min="0" max="1" step="any" value="0" />
+            <span id="midi-stage"></span>
+          </div>
+          <div class="seg-pill" role="group" aria-label="회전 방식">
             <button class="dock-btn" data-rotmode="off" type="button">끔</button>
             <button class="dock-btn active" data-rotmode="random" type="button">임의 회전</button>
             <button class="dock-btn" data-rotmode="spring" type="button">탄성 도약</button>
-            <button class="dock-btn" data-rotmode="chord" type="button">화음 고정각</button>
+            <button class="dock-btn" data-rotmode="chord" type="button">고정 각도</button>
           </div>
         </div>
         <div id="rotLogHud" class="rot-log-hud mono">
-          <strong id="hudNote">대기 · D3</strong>
-          <span>|</span>
           <span id="hudAngle">회전 +0°</span>
           <span>|</span>
           <span id="hudMode">임의 회전</span>
         </div>
         <section id="detailDrawer" class="detail-drawer" aria-label="조형 및 세부 설정">
-          <div class="field"><span class="field-label">매듭 형태</span>
-            <div class="seg-pill" role="group" aria-label="매듭 형태">
-              <button class="dock-btn active" data-shape="trefoil" type="button">3엽 매듭</button>
-              <button class="dock-btn" data-shape="ribbon" type="button">리본 고리</button>
-              <button class="dock-btn" data-shape="crown" type="button">공명 고리</button>
-            </div>
+          <div class="field"><div class="field-head"><label for="rngStrokeWidth" class="field-label">선 굵기</label><span id="valStrokeWidth" class="mono">100%</span></div>
+            <input id="rngStrokeWidth" type="range" min="70" max="140" step="5" value="100" />
           </div>
           <div class="field"><div class="field-head"><span class="field-label">분해 보기</span><span id="valExplode" class="mono">0%</span></div>
             <input id="rngExplode" type="range" aria-label="분해 보기" min="0" max="100" step="1" value="0" />
@@ -1105,54 +1100,17 @@
           <div class="field"><span class="field-label">시점</span>
             <div class="seg-pill" role="group" aria-label="시점">
               <button class="dock-btn active" data-cam="oblique" type="button">입체</button>
-              <button class="dock-btn" data-cam="front" type="button">정면 대칭</button>
+              <button class="dock-btn" data-cam="front" type="button">정면</button>
             </div>
           </div>
           <div class="field"><span class="field-label">화면 표시</span>
             <div class="button-row"><button id="btnAxis" class="dock-btn" type="button">회전 축 표시</button><button id="btnVoiceDist" class="dock-btn active" type="button">성부 구분</button><button id="btnLogHud" class="dock-btn active" type="button">회전 기록</button></div>
-            <div class="button-row"><button id="btnRandomOnce" class="dock-btn" type="button" title="단축키 R">임의 각도 한 번</button><button id="btnIntro" class="dock-btn" type="button">1→2→3 진입</button></div>
-          </div>
-          <div class="field"><span class="field-label">음색</span>
-            <div class="seg-pill" role="group" aria-label="음색">
-              <button class="dock-btn active" data-timbre="strings" type="button">현악</button>
-              <button class="dock-btn" data-timbre="organ" type="button">오르간</button>
-            </div>
-          </div>
-          <div class="field"><span class="field-label">조율</span>
-            <div class="seg-pill" role="group" aria-label="조율">
-              <button class="dock-btn" data-tuning="just" type="button">순정률</button>
-              <button class="dock-btn active" data-tuning="equal" type="button">평균율</button>
-            </div>
-          </div>
-          <div class="field"><span class="field-label">템포</span>
-            <div class="seg-pill" role="group" aria-label="템포">
-              <button class="dock-btn active" data-tempo="60" type="button">원곡 60</button>
-              <button class="dock-btn" data-tempo="96" type="button">빠르게 96</button>
-            </div>
-          </div>
-          <div class="field"><span class="field-label">베이스 강조</span>
-            <div class="seg-pill" role="group" aria-label="베이스 강조">
-              <button class="dock-btn" data-bass="soft" type="button">약</button>
-              <button class="dock-btn active" data-bass="mid" type="button">보통</button>
-              <button class="dock-btn" data-bass="rich" type="button">풍부</button>
-            </div>
+            <div class="button-row"><button id="btnRandomOnce" class="dock-btn" type="button" title="단축키 R">임의 각도 한 번</button></div>
           </div>
         </section>
-        <label class="field"><span class="field-label">성부 솔로</span>
-          <select id="solo">
-            <option value="-1">전체</option><option value="0">1성부</option>
-            <option value="1">2성부</option><option value="2">3성부</option>
-          </select>
-        </label>
-        <div class="field local-audio">
-          <label class="field"><span class="field-label">내 음원 파일</span> <input id="local-file" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav"></label>
-          <button id="local-back" type="button" hidden>내장 캐논으로 복귀</button>
-          <p id="local-status" role="status"></p>
-        </div>
         <details>
           <summary>도움말</summary>
           <p>스튜디오를 닫으면 매듭을 드래그해 돌리고 스페이스바로 재생하거나 정지할 수 있습니다. R 키를 누르면 바로 회전합니다.</p>
-          <p>스튜디오를 닫고 바소 콘티누오의 저음 칩을 누르면 매듭이 회전합니다. 사운드를 켜면 해당 저음도 들립니다.</p>
         </details>
       </section>
     <section id="exports" role="tabpanel" aria-labelledby="tab-exports" hidden>
@@ -1176,7 +1134,7 @@
         <button id="btnPng2048" class="exp-btn" type="button"><span>이미지 2048px</span><span class="mono">2048 × 2048</span></button>
         <button id="btnSvg512" class="exp-btn" type="button"><span>벡터 파일 512px</span><span class="mono">512 × 512</span></button>
         <button id="btnSvg1024" class="exp-btn" type="button"><span>벡터 파일 1024px</span><span class="mono">1024 × 1024</span></button>
-        <button id="btnSheet8" class="exp-btn" type="button"><span>8구간 시트 이미지</span><span class="mono">2400 × 1320</span></button>
+        <button id="btnSheet" class="exp-btn" type="button" hidden disabled><span>구간 시트 이미지</span><span class="mono">2400 × 1320</span></button>
       </div>
 
       <fieldset>
@@ -1215,17 +1173,14 @@
       <div class="about-item">
         <h3>형태</h3>
         <p id="about-shape">끊기지 않는 선 하나가 같은 모양의 세 부분을 만듭니다. Canon도 색, 글자, 간격의 기준을 한곳에서 정합니다.</p>
-        <button type="button" class="dock-btn" data-demo="shape" data-label="분해해 보기" aria-describedby="about-shape">분해해 보기</button>
       </div>
       <div class="about-item">
         <h3>움직임</h3>
         <p id="about-voice">빛은 하나의 선을 시간차를 두고 따라갑니다. 같은 기준에서 출발한 화면은 늘어나도 결이 이어집니다.</p>
-        <button type="button" class="dock-btn" data-demo="voice" data-label="흐름 보기" aria-describedby="about-voice">흐름 보기</button>
       </div>
       <div class="about-item">
         <h3>소리</h3>
-        <p id="about-bass">저음이 바뀌면 보는 각도는 달라지지만 형태는 그대로입니다. 제품마다 상황이 달라도 같은 규칙에서 출발합니다.</p>
-        <button type="button" class="dock-btn" data-demo="bass" data-label="음 눌러 보기" aria-describedby="about-bass">음 눌러 보기</button>
+        <p id="about-bass">박을 따라 보는 각도가 달라집니다. 제품마다 상황이 달라도 같은 규칙에서 출발합니다.</p>
       </div>
       <p>개발자도, 디자이너도, AI로 제품을 만드는 사람도 같은 기준에서 시작합니다.</p>
     </section>
@@ -1251,7 +1206,15 @@
         '대표 각도로 돌아가기': 'Return to the saved angle',
         '캐논 매듭 3D 쿼터니언 회전 심볼': 'Rotating 3D Canon knot symbol',
         '다각도 동시 보기': 'Multiple angles',
-        '8구간 갤러리': 'Gallery of 8 sections',
+        '캐논 구간 이동': 'Jump to a Canon stage',
+        'MIDI 구간 이동': 'Jump to a MIDI stage',
+        '재생 위치': 'Playback position',
+        '파헬벨의 캐논': 'Pachelbel’s Canon',
+        '음원을 준비할 수 없습니다.': 'The track is unavailable.',
+        'MIDI를 준비하는 중입니다.': 'Preparing MIDI playback.',
+        'MIDI가 준비되었습니다. 재생을 눌러 시작하십시오.': 'MIDI is ready. Press Play to start.',
+        '이 MIDI를 열 수 없습니다.': 'This MIDI file could not be opened.',
+        'MIDI 재생을 마쳤습니다.': 'MIDI playback finished.',
         '바소 콘티누오 8음': 'Eight basso continuo notes',
         '캐논 디자인 시스템 인터랙티브 심볼': 'Canon design system interactive symbol',
         '닫기': 'Close',
@@ -1266,24 +1229,21 @@
         '보기 전환': 'Switch view',
         '매듭 감상': 'Knot',
         '다각도': 'Angles',
-        '구간 갤러리': 'Gallery',
+        '구간 이동': 'Sections',
         '재생과 회전': 'Playback and rotation',
         '재생': 'Play',
         '정지': 'Pause',
-        '베이스 회전 방식': 'Bass rotation',
+        '회전 방식': 'Rotation mode',
         '끔': 'Off',
         '임의 회전': 'Random',
         '탄성 도약': 'Spring',
-        '화음 고정각': 'Chord angle',
+        '고정 각도': 'Fixed angles',
         '대기': 'Idle',
         '저음': 'Low',
         '중음': 'Mid',
         '회전': 'Turn',
         '조형 및 세부 설정': 'Shape and details',
-        '매듭 형태': 'Knot shape',
-        '3엽 매듭': 'Trefoil',
-        '리본 고리': 'Ribbon',
-        '공명 고리': 'Crown',
+        '선 굵기': 'Stroke width',
         '분해 보기': 'Exploded view',
         '붓 필압': 'Brush pressure',
         '은은': 'Soft',
@@ -1296,7 +1256,6 @@
         '경쾌함': 'Light',
         '시점': 'Viewpoint',
         '입체': 'Oblique',
-        '정면 대칭': 'Front',
         '화면 표시': 'Display',
         '회전 축 표시': 'Rotation axis',
         '성부 구분': 'Voices',
@@ -1334,7 +1293,7 @@
         '이미지 2048px': 'Image 2048px',
         '벡터 파일 512px': 'Vector 512px',
         '벡터 파일 1024px': 'Vector 1024px',
-        '8구간 시트 이미지': '8-section sheet image',
+        '구간 시트 이미지': 'Stage sheet image',
         '단색 심볼과 웹 이미지': 'Mono symbol and web images',
         '심볼 색상': 'Symbol color',
         '흰색': 'White',
@@ -1372,29 +1331,13 @@
         '대표 선율': 'Main melody',
         '도약 절정': 'Leap climax',
         '종지': 'Cadence',
-        '주제 A': 'Theme A',
-        '주제 B': 'Theme B',
-        '8분음표': '8th notes',
-        '도약': 'Leaps',
-        '16분음표': '16th notes',
-        '절정': 'Climax',
-        '2옥타브': '2 octaves',
-        '수렴': 'Resolve',
-        '차분하게 하행하는 첫 주제 A': 'Theme A descends calmly',
-        '3도 아래에서 화음을 이루는 주제 B': 'Theme B harmonizes a third below',
-        '세 성부가 맞물리는 대표 3성부': 'Three voices interlock',
-        '화음을 가로지르는 유려한 도약': 'Fluid leaps across the chords',
-        '상하로 흐르는 16분음표 물결': '16th notes flow up and down',
-        '2분 지점의 비상하는 대표 선율': 'The soaring melody at the two-minute mark',
-        '2옥타브를 넘나드는 장엄한 화음': 'Grand harmony across two octaves',
-        '고요한 호흡으로 처음 고리에 회귀': 'A quiet return to the first loop',
         'Canon은 설치하면 바로 좋은 기본 디자인을 갖추는 디자인 시스템입니다. 심볼은 파헬벨의 《캐논》에서 출발했습니다. 이 매듭에는 Canon이 일하는 방식을 담았습니다.': 'Canon is a design system with good design built in from the moment you install it. The mark starts from Pachelbel\'s Canon and reflects how Canon works.',
         '형태': 'Shape',
         '움직임': 'Motion',
         '소리': 'Sound',
         '끊기지 않는 선 하나가 같은 모양의 세 부분을 만듭니다. Canon도 색, 글자, 간격의 기준을 한곳에서 정합니다.': 'A single line forms three matching parts. Canon defines color, type, and spacing in one place, too.',
         '빛은 하나의 선을 시간차를 두고 따라갑니다. 같은 기준에서 출발한 화면은 늘어나도 결이 이어집니다.': 'Light follows the same line, a beat apart. Screens that start from the same standard stay consistent as they grow.',
-        '저음이 바뀌면 보는 각도는 달라지지만 형태는 그대로입니다. 제품마다 상황이 달라도 같은 규칙에서 출발합니다.': 'Each bass note changes the view, not the shape. Products differ, but they start from the same rules.',
+        '저음이 바뀌면 보는 각도는 달라지지만 형태는 그대로입니다. 제품마다 상황이 달라도 같은 규칙에서 출발합니다.': 'The view turns with the beat. Products differ, but they start from the same rules.',
         '분해해 보기': 'Take it apart',
         '흐름 보기': 'Show the motion',
         '음 눌러 보기': 'Try a note',
@@ -1433,20 +1376,12 @@
       try { if (localStorage.getItem(langKey) === 'en') lang = 'en'; } catch (_) {}
       const t = (korean) => lang === 'en' ? EN[korean] ?? korean : korean;
 
-      const TOTAL_BEATS = 64; // 8구간 × 8박
-
       const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
       const lerp = (a, b, t) => a + (b - a) * t;
       const smoothstep = (e0, e1, x) => {
         const t = clamp((x - e0) / (e1 - e0), 0, 1);
         return t * t * (3 - 2 * t);
       };
-      function wrapSigned(angle) {
-        let a = (angle + Math.PI) % TWO_PI;
-        if (a < 0) a += TWO_PI;
-        return a - Math.PI;
-      }
-
       // 단위 쿼터니언 q = [w, x, y, z]
       function qNorm(q) {
         const l = Math.hypot(q[0], q[1], q[2], q[3]);
@@ -1521,151 +1456,36 @@
       }
 
       /* =====================================================================
-       * 2. 파헬벨 《캐논 in D》 실제 악보 (8구간 × 8박 = 64박)
+       * 2. MIDI 주파수
        * ===================================================================== */
-      const NOTE_SEMI = { 'C':0,'C#':1,'D':2,'D#':3,'E':4,'F':5,'F#':6,'G':7,'G#':8,'A':9,'A#':10,'B':11 };
-      function nameToMidi(name) {
-        const m = /^([A-G]#?)(-?\d)$/.exec(name);
-        return m ? (Number(m[2]) + 1) * 12 + NOTE_SEMI[m[1]] : 69;
-      }
-
-      const JUST_RATIOS = { 2:1, 4:9/8, 6:5/4, 7:4/3, 9:3/2, 11:5/3, 1:15/8 };
-      function midiToFreq(midi, tuning) {
-        if (tuning === 'just') {
-          const pc = ((midi % 12) + 12) % 12;
-          const oct = Math.floor((midi - 62) / 12);
-          if (JUST_RATIOS[pc]) return 293.6648 * JUST_RATIOS[pc] * Math.pow(2, oct);
-        }
-        return 440 * Math.pow(2, (midi - 69) / 12);
-      }
-
-      // 8음 바소 콘티누오 오스티나토 + 화음 고정각 쿼터니언
-      const BASSO_LINE = [
-        { chord: 'D',   note: 'D3',  midi: nameToMidi('D3'),  minor: false, weight: 0.92, qPreset: qFromEuler( 0.42, -0.34,  0.06) },
-        { chord: 'A',   note: 'A2',  midi: nameToMidi('A2'),  minor: false, weight: 0.80, qPreset: qFromEuler(-0.36,  0.78,  0.18) },
-        { chord: 'Bm',  note: 'B2',  midi: nameToMidi('B2'),  minor: true,  weight: 0.86, qPreset: qFromEuler( 0.62,  1.24, -0.32) },
-        { chord: 'F#m', note: 'F#2', midi: nameToMidi('F#2'), minor: true,  weight: 1.02, qPreset: qFromEuler(-0.58, -1.08,  0.24) },
-        { chord: 'G',   note: 'G2',  midi: nameToMidi('G2'),  minor: false, weight: 1.16, qPreset: qFromEuler( 0.18,  2.10, -0.14) },
-        { chord: 'D',   note: 'D2',  midi: nameToMidi('D2'),  minor: false, weight: 1.28, qPreset: qFromEuler( 0.42, -0.34,  0.06) },
-        { chord: 'G',   note: 'G2',  midi: nameToMidi('G2'),  minor: false, weight: 1.14, qPreset: qFromEuler( 0.18,  2.10, -0.14) },
-        { chord: 'A',   note: 'A2',  midi: nameToMidi('A2'),  minor: false, weight: 0.84, qPreset: qFromEuler(-0.36,  0.78,  0.18) }
-      ];
-
-      function mkSeq(pairs) {
-        let t = 0;
-        return pairs.map(([name, dur, vel = 0.80]) => {
-          const ev = { name, midi: nameToMidi(name), start: t, dur, end: t + dur, vel };
-          t += dur;
-          return ev;
-        });
-      }
-
-      const STAGES = [
-        { id:0, num:'01', name:'도입', badge:'주제 A', desc:'차분하게 하행하는 첫 주제 A',
-          events: mkSeq([['F#5',1,.82],['E5',1,.78],['D5',1,.80],['C#5',1,.78],['B4',1,.76],['A4',1,.78],['B4',1,.78],['C#5',1,.82]]) },
-        { id:1, num:'02', name:'2성부', badge:'주제 B', desc:'3도 아래에서 화음을 이루는 주제 B',
-          events: mkSeq([['D5',1,.80],['C#5',1,.76],['B4',1,.78],['A4',1,.76],['G4',1,.74],['F#4',1,.76],['G4',1,.76],['E4',1,.78]]) },
-        { id:2, num:'03', name:'3성부', badge:'8분음표', desc:'세 성부가 맞물리는 대표 3성부',
-          events: mkSeq([['D4',.5,.72],['F#4',.5,.76],['A4',.5,.80],['E4',.5,.74],['F#4',.5,.76],['D4',.5,.72],['F#4',.5,.76],['A4',.5,.80],['B4',.5,.82],['G4',.5,.76],['A4',.5,.80],['D5',.5,.84],['B4',.5,.80],['D5',.5,.84],['C#5',.5,.82],['A4',.5,.76]]) },
-        { id:3, num:'04', name:'아르페지오', badge:'도약', desc:'화음을 가로지르는 유려한 도약',
-          events: mkSeq([['A4',.5,.78],['D5',.5,.84],['E5',.5,.86],['C#5',.5,.80],['F#5',.5,.88],['D5',.5,.82],['C#5',.5,.80],['A4',.5,.74],['D5',.5,.82],['B4',.5,.78],['A4',.5,.76],['F#4',.5,.72],['G4',.5,.74],['B4',.5,.80],['A4',.5,.78],['E5',.5,.86]]) },
-        { id:4, num:'05', name:'물결', badge:'16분음표', desc:'상하로 흐르는 16분음표 물결',
-          events: mkSeq([
-            ['F#5',.25,.80],['E5',.25,.76],['D5',.25,.78],['F#5',.25,.82],['E5',.25,.78],['C#5',.25,.74],['A4',.25,.72],['E5',.25,.80],
-            ['D5',.25,.78],['F#5',.25,.84],['B5',.25,.88],['F#5',.25,.82],['C#5',.25,.76],['A4',.25,.72],['F#4',.25,.70],['C#5',.25,.78],
-            ['B4',.25,.76],['D5',.25,.80],['G5',.25,.86],['D5',.25,.80],['A4',.25,.74],['D5',.25,.80],['F#5',.25,.84],['D5',.25,.78],
-            ['B4',.25,.76],['D5',.25,.80],['G5',.25,.86],['B5',.25,.90],['A5',.25,.88],['E5',.25,.80],['C#5',.25,.76],['E5',.25,.80]
-          ]) },
-        { id:5, num:'06', name:'대표 선율', badge:'절정', desc:'2분 지점의 비상하는 대표 선율',
-          events: mkSeq([
-            ['A5',.5,.94],['F#5',.25,.84],['G5',.25,.86],['A5',.5,.94],['E5',.25,.80],['C#5',.25,.78],
-            ['F#5',.25,.84],['D5',.25,.80],['E5',.25,.82],['F#5',.25,.84],['F#4',.25,.70],['A4',.25,.74],['C#5',.25,.78],['A4',.25,.74],
-            ['B4',.25,.78],['G4',.25,.72],['B4',.25,.78],['D5',.25,.82],['A4',.25,.74],['F#4',.25,.70],['A4',.25,.74],['D5',.25,.82],
-            ['B4',.25,.78],['D5',.25,.82],['B4',.25,.78],['G5',.25,.90],['E5',.25,.84],['A5',.25,.94],['C#6',.25,.98],['A5',.25,.92]
-          ]) },
-        { id:6, num:'07', name:'도약 절정', badge:'2옥타브', desc:'2옥타브를 넘나드는 장엄한 화음',
-          events: mkSeq([
-            ['D5',.5,.86],['A5',.25,.92],['F#5',.25,.86],['E5',.5,.88],['C#6',.25,.98],['A5',.25,.92],
-            ['F#5',.5,.90],['D6',.25,1.0],['B5',.25,.94],['C#5',.5,.82],['A5',.25,.92],['F#5',.25,.86],
-            ['D5',.5,.84],['B5',.25,.94],['G5',.25,.86],['A4',.5,.76],['F#5',.25,.88],['D5',.25,.82],
-            ['G4',.5,.72],['B4',.25,.78],['D5',.25,.82],['E5',.5,.86],['C#5',.25,.80],['A4',.25,.76]
-          ]) },
-        { id:7, num:'08', name:'종지', badge:'수렴', desc:'고요한 호흡으로 처음 고리에 회귀',
-          events: mkSeq([['F#5',1,.80],['E5',1,.76],['D5',1,.78],['C#5',1,.74],['B4',1,.72],['A4',1,.74],['B4',1,.72],['A4',1,.76]]) }
-      ];
-
-      const ALL_NOTES = [];
-      STAGES.forEach((st, sIdx) => {
-        st.events.forEach((ev) => ALL_NOTES.push({ ...ev, t0: sIdx * 8 + ev.start, t1: sIdx * 8 + ev.end, stage: sIdx }));
-      });
-
-      function getNoteAtBeat(beatTime) {
-        const bw = ((beatTime % TOTAL_BEATS) + TOTAL_BEATS) % TOTAL_BEATS;
-        let lo = 0, hi = ALL_NOTES.length - 1;
-        while (lo <= hi) {
-          const mid = (lo + hi) >> 1;
-          const n = ALL_NOTES[mid];
-          if (bw < n.t0) hi = mid - 1;
-          else if (bw >= n.t1) lo = mid + 1;
-          else return { ...n, age: bw - n.t0 };
-        }
-        const fb = ALL_NOTES[clamp(lo, 0, ALL_NOTES.length - 1)];
-        return { ...fb, age: Math.max(0, bw - fb.t0) };
-      }
+      const midiToFreq = midi => 440 * Math.pow(2, (midi - 69) / 12);
 
       /* =====================================================================
-       * 3. 120° 대칭 3종 고요한 3D 조형 뼈대 (진동·고주파 리플 완전 배제)
+       * 3. 120° 대칭 3엽 매듭의 3D 뼈대
        * ===================================================================== */
-      const SHAPE_DEFS = {
-        trefoil: {
-          label: '3엽 매듭',
-          eval(t) { return { x: Math.sin(t) + 2 * Math.sin(2 * t), y: Math.cos(t) - 2 * Math.cos(2 * t), z: -1.35 * Math.sin(3 * t) }; }
-        },
-        ribbon: {
-          label: '리본 고리',
-          eval(t) { return { x: 0.88 * Math.cos(t) + 0.24 * Math.cos(2 * t), y: 0.88 * Math.sin(t) - 0.24 * Math.sin(2 * t), z: 0.62 * Math.cos(3 * t) }; }
-        },
-        crown: {
-          label: '공명 고리',
-          eval(t) { const r = 0.92 + 0.22 * Math.cos(3 * t); return { x: r * Math.cos(t), y: r * Math.sin(t), z: 0.34 * Math.sin(3 * t + 0.45) }; }
-        }
-      };
-
       const GEOM_CACHE = new Map();
-      function getShapeGeometry(shapeKey, N) {
-        const key = `${shapeKey}:${N}`;
-        if (GEOM_CACHE.has(key)) return GEOM_CACHE.get(key);
-        const def = SHAPE_DEFS[shapeKey];
+      function getTrefoilGeometry(N) {
+        if (GEOM_CACHE.has(N)) return GEOM_CACHE.get(N);
         const pts = new Array(N);
-        const centroids = [{x:0,y:0,z:0},{x:0,y:0,z:0},{x:0,y:0,z:0}];
-        const counts = [0, 0, 0];
         let maxR = 0;
 
         for (let i = 0; i < N; i++) {
           const t = (i / N) * TWO_PI;
-          const p = def.eval(t);
-          const d = Math.hypot(p.x, p.y, p.z);
+          const x = Math.sin(t) + 2 * Math.sin(2 * t);
+          const y = Math.cos(t) - 2 * Math.cos(2 * t);
+          const z = -1.35 * Math.sin(3 * t);
+          const d = Math.hypot(x, y, z);
           if (d > maxR) maxR = d;
-          pts[i] = { t, x: p.x, y: p.y, z: p.z };
+          pts[i] = { t, x, y, z };
         }
         const invR = maxR > 1e-5 ? 1 / maxR : 1;
         for (let i = 0; i < N; i++) {
           const p = pts[i];
           p.x *= invR; p.y *= invR; p.z *= invR;
           p.baseCallig = 1.0 + 0.34 * Math.cos(3 * p.t - 0.52) + 0.10 * Math.sin(6 * p.t + 0.25);
-          p.petal = Math.min(2, Math.floor((p.t / TWO_PI) * 3));
-          centroids[p.petal].x += p.x; centroids[p.petal].y += p.y; centroids[p.petal].z += p.z;
-          counts[p.petal]++;
         }
-        for (let k = 0; k < 3; k++) {
-          const c = centroids[k], cnt = Math.max(1, counts[k]);
-          c.x /= cnt; c.y /= cnt; c.z /= cnt;
-          const l = Math.hypot(c.x, c.y, c.z) || 1;
-          c.x /= l; c.y /= l; c.z /= l;
-        }
-        const res = { pts, centroids, N };
-        GEOM_CACHE.set(key, res);
-        return res;
+        GEOM_CACHE.set(N, pts);
+        return pts;
       }
 
       /* =====================================================================
@@ -1683,8 +1503,7 @@
 
       const state = {
         view: 'main',            // 'main' | 'multi' | 'gallery'
-        theme: CONFIG.theme,      // 'dark' | 'light'
-        shape: CONFIG.shape,      // 'trefoil' | 'ribbon' | 'crown'
+        theme: document.documentElement.dataset.theme,
         camPreset: 'oblique',    // 'oblique' | 'front'
         rotMode: 'random',       // 'off' | 'random' | 'spring' | 'chord'
         rotStrengthPct: 100,     // 30..160
@@ -1693,30 +1512,21 @@
         showVoiceDist: true,
         showLogHud: false,
         pressureMode: 'clear',   // 'off' | 'soft' | 'clear' | 'bold'
-        explode: 0.0,
+        decomposition: 0,
         baseWidth: 3.5,
-        tempo: 60,
-        tuning: 'equal',
-        timbre: 'strings',
-        bassLevel: 'mid',        // 'soft' | 'mid' | 'rich'
+        strokeWidthScale: 1,
 
-        beatTime: 18.2,          // 초기 로드: 03 3성부 구간, 일시정지
-        introMode: false,
         isPlaying: false,
         audioOn: false,
-        solo: -1,
-        activeBassIdx: 0,
-        bassGauge: 0,
 
         // 쿼터니언 회전 물리 상태
         q: [...Q_OBLIQUE],
-        qTarget: null,           // 슬러프 복귀/화음 고정각 목표
+        qTarget: null,           // 슬러프 복귀/고정 각도 목표
         angAxis: [0, 1, 0],
         angVel: 0,
         axisShowTimer: 0,        // 1.2s 페이드아웃
         lastBassAxis: [0, 1, 0],
         lastRotDeg: 0,
-        lastBassLabel: '대기 · D3',
         manualPauseUntil: 0,     // 수동 드래그 종료 후 0.6s 대기
 
         isDragging: false,
@@ -1725,13 +1535,13 @@
         clock: 0
       };
 
+      let midiPlayback = null;
       const els = {
         html: document.documentElement,
         viewBtns: Array.from(document.querySelectorAll('[data-view]')),
         btnTheme: document.getElementById('btnTheme'),
         btnOpenExport: document.getElementById('btnOpenExport'),
         rotLogHud: document.getElementById('rotLogHud'),
-        hudNote: document.getElementById('hudNote'),
         hudAngle: document.getElementById('hudAngle'),
         hudMode: document.getElementById('hudMode'),
         heroCanvas: document.getElementById('heroCanvas'),
@@ -1740,6 +1550,8 @@
         galleryView: document.getElementById('galleryView'),
         galleryGrid: document.getElementById('galleryGrid'),
         detailDrawer: document.getElementById('detailDrawer'),
+        rngStrokeWidth: document.getElementById('rngStrokeWidth'),
+        valStrokeWidth: document.getElementById('valStrokeWidth'),
         rngExplode: document.getElementById('rngExplode'),
         valExplode: document.getElementById('valExplode'),
         rngStrength: document.getElementById('rngStrength'),
@@ -1748,11 +1560,9 @@
         btnVoiceDist: document.getElementById('btnVoiceDist'),
         btnLogHud: document.getElementById('btnLogHud'),
         btnRandomOnce: document.getElementById('btnRandomOnce'),
-        btnIntro: document.getElementById('btnIntro'),
         btnPlay: document.getElementById('btnPlay'),
         playIcon: document.getElementById('playIcon'),
         playLabel: document.getElementById('playLabel'),
-        bassoStrip: document.getElementById('bassoStrip'),
         studio: document.getElementById('studio'),
         btnCloseExport: document.getElementById('btnCloseExport'),
         pvIcon24: document.getElementById('pvIcon24'),
@@ -1761,7 +1571,7 @@
         btnPng1024: document.getElementById('btnPng1024'),
         btnPng2048: document.getElementById('btnPng2048'),
         btnSvg512: document.getElementById('btnSvg512'),
-        btnSheet8: document.getElementById('btnSheet8'),
+        btnSheet: document.getElementById('btnSheet'),
         toast: document.getElementById('toast')
       };
 
@@ -1778,255 +1588,178 @@
       }
 
       /* =====================================================================
-       * 5. 사운드 엔진 · Web Audio 룩어헤드 합성기 + 저역(40~220Hz) AnalyserNode
+       * 5. MIDI 출력과 3D 회전
        * ===================================================================== */
-      let audioCtx = null, masterGain = null, lpFilter = null;
+      let audioCtx = null, masterGain = null;
       let bassAnalyser = null, bassFreqBuf = null;
-      let schedulerTimer = null, lastScheduledStep = -1;
-
-      function createImpulse(ac, dur = 1.5, decay = 2.6) {
-        const len = Math.floor(ac.sampleRate * dur);
-        const buf = ac.createBuffer(2, len, ac.sampleRate);
-        for (let ch = 0; ch < 2; ch++) {
-          const d = buf.getChannelData(ch);
-          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
-        }
-        return buf;
-      }
 
       function ensureAudio() {
-        if (!state.audioOn) return null;
         try {
           if (!audioCtx) {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!AC) return null;
             audioCtx = new AC();
-            const comp = audioCtx.createDynamicsCompressor();
-            comp.threshold.value = -16; comp.ratio.value = 3;
-            lpFilter = audioCtx.createBiquadFilter();
-            lpFilter.type = 'lowpass'; lpFilter.frequency.value = 2600;
-            const conv = audioCtx.createConvolver();
-            conv.buffer = createImpulse(audioCtx, 1.5, 2.6);
-            const wet = audioCtx.createGain(); wet.gain.value = 0.25;
-            masterGain = audioCtx.createGain(); masterGain.gain.value = 0.44;
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = state.audioOn ? .44 : 0;
+            masterGain.connect(audioCtx.destination);
 
-            // 저역(40~220Hz) 분석기 분리
             const bassLP = audioCtx.createBiquadFilter();
-            bassLP.type = 'lowpass'; bassLP.frequency.value = 220;
+            bassLP.type = 'lowpass';
+            bassLP.frequency.value = 220;
             bassAnalyser = audioCtx.createAnalyser();
             bassAnalyser.fftSize = 256;
             bassFreqBuf = new Uint8Array(bassAnalyser.frequencyBinCount);
-
-            lpFilter.connect(comp);
-            lpFilter.connect(conv).connect(wet).connect(comp);
-            comp.connect(masterGain).connect(audioCtx.destination);
             masterGain.connect(bassLP).connect(bassAnalyser);
           }
-          if (audioCtx.state === 'suspended') audioCtx.resume();
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
           return audioCtx;
-        } catch (_) { return null; }
+        } catch (_) {
+          return null;
+        }
       }
 
-      const BASS_GAIN_MAP = { soft: 0.16, mid: 0.26, rich: 0.36 };
+      const ROTATION_POSES = [
+        Q_OBLIQUE, qFromEuler(-.36, .78, .18), qFromEuler(.62, 1.24, -.32),
+        qFromEuler(-.58, -1.08, .24), qFromEuler(.18, 2.10, -.14)
+      ];
 
-      function playBassTone(midi, durSec = 0.95) {
-        const ac = ensureAudio();
-        if (!ac || !state.audioOn) return;
-        const t0 = ac.currentTime + 0.01;
-        const freq = midiToFreq(midi, state.tuning);
-        const peak = BASS_GAIN_MAP[state.bassLevel] ?? 0.26;
-
-        const env = ac.createGain();
-        env.gain.setValueAtTime(0.0001, t0);
-        env.gain.linearRampToValueAtTime(peak, t0 + 0.032);
-        env.gain.exponentialRampToValueAtTime(0.0001, t0 + durSec * 1.15);
-
-        const o1 = ac.createOscillator(), o2 = ac.createOscillator();
-        const g2 = ac.createGain();
-        o1.type = 'sine';
-        o2.type = state.timbre === 'organ' ? 'sine' : 'triangle';
-        o1.frequency.setValueAtTime(freq, t0);
-        o2.frequency.setValueAtTime(freq * 2, t0);
-        g2.gain.value = 0.24;
-
-        o1.connect(env); o2.connect(g2).connect(env);
-        env.connect(lpFilter);
-        o1.start(t0); o2.start(t0);
-        o1.stop(t0 + durSec * 1.2 + 0.05);
-        o2.stop(t0 + durSec * 1.2 + 0.05);
-      }
-
-      function playVoiceTone(voiceIdx, midi, durSec, vel, pan) {
-        if (!audioCtx || !state.audioOn) return;
-        const t0 = audioCtx.currentTime + 0.015;
-        const peak = vel * (voiceIdx === 0 ? 0.12 : (voiceIdx === 1 ? 0.105 : 0.095));
-        const freq = midiToFreq(midi, state.tuning);
-
-        const env = audioCtx.createGain();
-        env.gain.setValueAtTime(0.0001, t0);
-        env.gain.linearRampToValueAtTime(peak, t0 + Math.min(0.04, durSec * 0.24));
-        env.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.max(0.10, durSec * 1.16));
-
-        const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator();
-        if (state.timbre === 'organ') {
-          o1.type = 'sine'; o2.type = 'sine';
-          o1.frequency.setValueAtTime(freq, t0); o2.frequency.setValueAtTime(freq * 2, t0);
-          const g2 = audioCtx.createGain(); g2.gain.value = 0.25;
-          o1.connect(env); o2.connect(g2).connect(env);
-        } else {
-          o1.type = 'sawtooth'; o2.type = 'triangle';
-          o1.frequency.setValueAtTime(freq * 0.9985, t0); o2.frequency.setValueAtTime(freq * 1.0015, t0);
-          const vf = audioCtx.createBiquadFilter(); vf.type = 'lowpass';
-          vf.frequency.value = lerp(1100, 2400, clamp(vel, 0, 1));
-          o1.connect(vf).connect(env); o2.connect(vf);
-        }
-        if (audioCtx.createStereoPanner) {
-          const p = audioCtx.createStereoPanner(); p.pan.value = pan; env.connect(p).connect(lpFilter);
-        } else env.connect(lpFilter);
-        o1.start(t0); o2.start(t0);
-        o1.stop(t0 + Math.max(0.12, durSec * 1.24) + 0.04);
-        o2.stop(t0 + Math.max(0.12, durSec * 1.24) + 0.04);
-      }
-
-      /* =====================================================================
-       * 6. 바소 콘티누오 3D 쿼터니언 회전 임펄스 엔진
-       * ===================================================================== */
-      function triggerBassImpulse(bIdx, withAudio = true) {
-        const b = BASSO_LINE[bIdx % 8];
-        state.activeBassIdx = bIdx % 8;
-        state.bassGauge = 1.0;
-
-        if (withAudio) {
-          const spb = 60 / state.tempo;
-          playBassTone(b.midi, spb * 1.02);
-        }
-
-        const isLow = b.midi <= 43; // G2, D2
-        state.lastBassLabel = `${b.note} · ${isLow ? '저음' : '중음'}`;
-
-        if (state.rotMode === 'off' || state.clock < state.manualPauseUntil || state.isDragging) {
-          syncUI();
-          return;
-        }
-
+      function triggerRotation(pulse = 0) {
+        if (state.rotMode === 'off' || state.clock < state.manualPauseUntil || state.isDragging) return;
         const strength = state.rotStrengthPct / 100;
+        const weight = .88 + .36 * state.bassEnergy;
         if (state.rotMode === 'chord') {
-          state.qTarget = [...b.qPreset];
+          state.qTarget = [...ROTATION_POSES[pulse % ROTATION_POSES.length]];
           state.angVel = 0;
-          state.lastRotDeg = Math.round(b.weight * 40 * strength);
-          state.axisShowTimer = 0.9;
+          state.lastRotDeg = Math.round(weight * 40 * strength);
+          state.axisShowTimer = .9;
         } else {
           const axis = sampleRandomAxis(state.lastBassAxis);
           state.lastBassAxis = axis;
           state.angAxis = axis;
           state.qTarget = null;
-          const baseRad = state.rotMode === 'spring' ? 1.15 : 0.95;
-          const imp = baseRad * b.weight * strength * (state.rotFeel === 'heavy' ? 0.85 : (state.rotFeel === 'light' ? 1.25 : 1.0));
-          state.angVel = clamp(imp * (state.rotMode === 'spring' ? 2.4 : 1.75), 0.3, 4.8);
-          state.lastRotDeg = Math.round((imp * 180) / Math.PI);
+          const baseRad = state.rotMode === 'spring' ? 1.15 : .95;
+          const feel = state.rotFeel === 'heavy' ? .85 : state.rotFeel === 'light' ? 1.25 : 1;
+          const impulse = baseRad * weight * strength * feel;
+          state.angVel = clamp(impulse * (state.rotMode === 'spring' ? 2.4 : 1.75), .3, 4.8);
+          state.lastRotDeg = Math.round((impulse * 180) / Math.PI);
           state.axisShowTimer = 1.2;
         }
         syncUI();
       }
 
-      function startScheduler() {
-        if (schedulerTimer) return;
-        ensureAudio();
-        lastScheduledStep = -1;
-        schedulerTimer = setInterval(() => {
-          if (!state.isPlaying || !canRender() || localAudio) return;
-          const step = Math.floor(state.beatTime * 4);
-          if (step === lastScheduledStep) return;
-          lastScheduledStep = step;
+      const PRESSURE_MULT = { off: 0, soft: .45, clear: .85, bold: 1.32 };
+      const VOICE_DELAY_SECONDS = 1.45;
 
-          const spb = 60 / state.tempo;
-          const bIdx = Math.floor(((state.beatTime % 8) + 8) % 8);
-          if (step % 4 === 0) triggerBassImpulse(bIdx, true);
+      const MIDI_CURVES = [
+        // 세 잎 사이로 비껴 지나는 열린 중심, 세로 겹침, 안으로 말린 고리.
+        t => [.29 * Math.sin(t) + .71 * Math.sin(2 * t), .29 * Math.cos(t) - .64 * Math.cos(2 * t) + .11, -.43 * Math.sin(3 * t) + .34 * Math.cos(t - .25)],
+        t => [.59 * Math.sin(2 * t) + .14 * Math.cos(t), .91 * Math.cos(3 * t) + .10 * Math.sin(t + .36), .55 * Math.cos(2 * t - .10) + .23 * Math.sin(t + .24)],
+        t => {
+          const r = .62 + 1.46 * Math.cos(t);
+          return [.67 * r * Math.sin(t) + .14 * Math.cos(t), .59 * (r * Math.cos(t) - .74 * Math.sin(t) ** 2) - .34, .48 * Math.sin(t - .3) + .27 * Math.sin(2 * t + .8)];
+        },
+        // 넓게 벌어지는 교차와 그 아래를 가로지르는 고리.
+        stageLoop([[-.94, .41, .14], [-.65, .68, .34], [-.14, .29, .64], [.46, -.07, .40],
+          [.94, .44, .07], [.80, .67, -.21], [.29, .31, -.49], [-.16, -.68, -.40],
+          [-.49, -.65, -.07], [.36, -.21, .17], [.72, -.45, -.13], [.40, -.72, -.43], [-.52, -.56, -.31]]),
+        // 좌우에 작은 고리가 둘씩 달린 비대칭 직조.
+        stageLoop([[-.93, -.16, .10], [-.74, .20, -.19], [-.29, .54, -.54], [-.50, .76, -.32],
+          [-.79, .52, .08], [-.53, .21, .44], [.18, -.03, .54], [.76, -.40, .19],
+          [.59, -.70, -.22], [.28, -.58, -.45], [.47, -.24, -.26], [.95, .16, .09],
+          [.74, .51, .41], [.43, .35, .55], [.66, .14, .22], [.37, -.07, -.07],
+          [-.32, -.34, -.48], [-.52, -.69, -.34], [-.75, -.51, .08], [-.47, -.34, .37]]),
+        // 양쪽 바깥 고리의 안으로 각각 한 번 더 감긴다.
+        stageLoop([[-.94, .16, .15], [-.78, .54, .44], [-.36, .68, .38], [.23, .40, .11],
+          [.57, -.17, -.43], [.38, -.38, -.57], [.14, -.15, -.20], [.26, .42, .26],
+          [.67, .69, .55], [.92, .30, .48], [.79, -.34, .15], [.45, -.59, -.29],
+          [-.08, -.49, -.49], [-.50, -.13, -.33], [-.57, .28, .07], [-.32, .26, .56],
+          [-.29, -.19, .45], [-.61, -.53, -.01], [-.92, -.36, -.29]]),
+        // 작은 윗고리와 넓은 아랫고리가 비스듬히 맞물린다.
+        stageLoop([[-.80, -.34, .18], [-.33, .20, .49], [.13, .65, .35], [-.02, .87, .06],
+          [-.39, .63, -.22], [-.41, .08, -.44], [.05, -.48, -.51], [.62, -.69, -.18],
+          [.86, -.35, .12], [.64, .18, .44], [.27, .10, .63], [.34, -.29, .37],
+          [.69, -.49, -.06], [.22, -.78, -.33], [-.53, -.70, -.13]]),
+        t => {
+          const lobe = .76 + .20 * Math.sin(t + .35);
+          return [lobe * Math.cos(3 * t) + .19 * Math.sin(t), .77 * Math.sin(2 * t) + .14 * Math.cos(3 * t), .46 * Math.cos(t + .45) + .34 * Math.sin(3 * t - .6)];
+        },
+        t => [.63 * Math.sin(2 * t) + (.28 + .11 * Math.cos(t)) * Math.sin(5 * t + .48),
+          .52 * Math.cos(2 * t) - .35 * Math.cos(5 * t + .48) + .16 * Math.sin(t), .43 * Math.sin(3 * t + .12) + .28 * Math.cos(t - .4)],
+        // 마지막은 바깥으로 넓게 편 두 획 사이를 사선으로 한 번 지난다.
+        stageLoop([[-.96, -.11, .16], [-.65, .30, .43], [.10, .61, .54], [.72, .56, .19],
+          [.89, .20, -.33], [.55, -.28, -.51], [-.08, -.57, -.22], [-.57, -.45, .34],
+          [-.45, -.16, .56], [.10, .19, .05], [.66, .12, -.28], [.87, -.24, -.45],
+          [.52, -.56, -.10], [-.23, -.61, .15], [-.72, -.45, .27]])
+      ];
 
-          const pans = [-0.28, 0.0, 0.28];
-          for (let v = 0; v < 3; v++) {
-            if (state.solo >= 0 && state.solo !== v) continue;
-            const vb = state.beatTime - v * 8;
-            if (state.introMode && vb < 0) continue;
-            const n = getNoteAtBeat(vb);
-            if (Math.abs(n.age) < 0.24) {
-              playVoiceTone(v, n.midi, Math.max(0.14, n.dur * spb), n.vel, pans[v]);
-            }
-          }
-        }, 22);
+      function stageLoop(points) {
+        const count = points.length;
+        const at = index => points[(index + count) % count];
+        return phase => {
+          const position = ((phase % TWO_PI + TWO_PI) % TWO_PI) / TWO_PI * count;
+          const index = Math.floor(position);
+          const u = position - index;
+          const a = at(index - 1), b = at(index), c = at(index + 1), d = at(index + 2);
+          return b.map((value, i) => value + .5 * u * (c[i] - a[i] + u *
+            (2 * a[i] - 5 * value + 4 * c[i] - d[i] + u * (3 * value - a[i] - 3 * c[i] + d[i]))));
+        };
+      }
+      // 1.45초 늦게 같은 경로를 읽으면 한 바퀴에서 정확히 120°가 뒤따른다.
+      const MIDI_CYCLE_SECONDS = 3 * VOICE_DELAY_SECONDS;
+      const MIDI_TRAIL_SECONDS = VOICE_DELAY_SECONDS * 2 / 3;
+      const MIDI_MORPH_SECONDS = 1.6;
+
+      function midiStageAt(stages, time) {
+        return Math.max(0, stages.findLastIndex(stage => time >= stage.start));
       }
 
-      function stopScheduler() {
-        if (schedulerTimer) { clearInterval(schedulerTimer); schedulerTimer = null; }
+      function midiCurvePoint(stages, time, phaseTime = time) {
+        const index = midiStageAt(stages, time);
+        const stage = stages[index];
+        const phase = phaseTime / MIDI_CYCLE_SECONDS * TWO_PI;
+        const next = MIDI_CURVES[stage.shape](phase);
+        if (!index || time >= stage.start + MIDI_MORPH_SECONDS) return next;
+        // 위상을 유지하면서 경계 이후의 실제 궤적만 서서히 새 형태로 바꾼다.
+        const previous = MIDI_CURVES[stages[index - 1].shape](phase);
+        const amount = smoothstep(0, MIDI_MORPH_SECONDS, time - stage.start);
+        return previous.map((coordinate, i) => lerp(coordinate, next[i], amount));
       }
 
-      /* =====================================================================
-       * 7. 무결점 실키 리본 + 선택적 3D 회전축 렌더러
-       * ===================================================================== */
-      const PRESSURE_MULT = { off: 0, soft: 0.45, clear: 0.85, bold: 1.32 };
+      function midiContourPoint(stages, time, age) {
+        const pathTime = time - age;
+        const point = midiCurvePoint(stages, pathTime);
+        const seam = 2 * VOICE_DELAY_SECONDS + MIDI_TRAIL_SECONDS;
+        if (age <= seam) return point;
+        // 세 성부의 획 뒤에서만 같은 위상의 현재 곡선으로 이어서 이음새를 닫는다.
+        const nextStart = stages[midiStageAt(stages, time) + 1]?.start ?? Infinity;
+        const current = midiCurvePoint(stages, Math.min(pathTime + MIDI_CYCLE_SECONDS, nextStart), pathTime);
+        const amount = smoothstep(seam, MIDI_CYCLE_SECONDS, age);
+        return point.map((coordinate, i) => lerp(coordinate, current[i], amount));
+      }
 
-      function computeVertices(shapeKey, N, opts) {
-        const { beatTime, introMode, pressureMode, baseWidth, explode } = opts;
-        const geom = getShapeGeometry(shapeKey, N);
-        const { pts, centroids } = geom;
-        const pMult = PRESSURE_MULT[pressureMode] ?? 0.85;
-
-        const voices = [0, 1, 2].map((v) => {
-          const vb = beatTime - v * 8;
-          const active = !introMode || vb >= 0;
-          const tHead = (((vb % 24) + 24) % 24) / 24 * TWO_PI;
-          const note = active ? getNoteAtBeat(vb) : null;
-          return { v, active, tHead, note };
+      function computeMidiVertices(N, { midiScene, pressureMode, baseWidth }) {
+        const { time, stages } = midiScene;
+        const pressure = PRESSURE_MULT[pressureMode];
+        const verts = Array.from({ length: N }, (_, i) => {
+          const age = MIDI_CYCLE_SECONDS * (1 - i / N);
+          const routeTime = time - age;
+          const [x, y, z] = midiContourPoint(stages, time, age);
+          const voice = Math.floor(age / VOICE_DELAY_SECONDS);
+          const distance = age - voice * VOICE_DELAY_SECONDS;
+          const emphasis = routeTime >= 0 && voice < 3
+            ? smoothstep(0, .22, distance) * (1 - smoothstep(.42, MIDI_TRAIL_SECONDS, distance))
+            : 0;
+          const variation = 1 + pressure * (.18 * Math.cos(routeTime * TWO_PI * 3 / MIDI_CYCLE_SECONDS) + .14 * emphasis);
+          return { x, y, z, w: Math.max(.75, baseWidth * variation), glow: emphasis, domV: voice };
         });
+        return verts;
+      }
 
-        const verts = new Array(N);
-        const tmpW = new Float32Array(N);
-
-        for (let i = 0; i < N; i++) {
-          const p = pts[i];
-          let gx = p.x, gy = p.y, gz = p.z;
-          let glowSum = 0, swellSum = 0, domV = -1, domG = 0;
-
-          for (let v = 0; v < 3; v++) {
-            const vo = voices[v];
-            if (!vo.active || !vo.note) continue;
-            const delta = wrapSigned(p.t - vo.tHead);
-            const behind = -delta;
-            const rise = 0.5 * (1 + Math.tanh((behind + 0.06) / 0.055));
-            const durC = clamp(vo.note.dur, 0.25, 1.5);
-            const tailLen = 0.42 + 0.24 * durC;
-            const edgeFade = smoothstep(Math.PI, Math.PI - 0.55, Math.abs(delta));
-            const headCore = Math.exp(-(delta * delta) / (2 * 0.075 * 0.075));
-            const wake = rise * Math.exp(-Math.max(0, behind) / tailLen) * edgeFade;
-            const glow = clamp(0.68 * headCore + 0.80 * wake, 0, 1.0);
-            glowSum = Math.min(1.0, glowSum + glow);
-            if (glow > domG) { domG = glow; domV = v; }
-
-            const vel = vo.note.vel || 0.8;
-            swellSum += wake * ((0.60 + 0.65 * durC) * (0.65 + 0.55 * vel) + 0.22 * Math.exp(-vo.note.age * 2.5) * vel);
-          }
-
-          if (explode > 0.001) {
-            const c = centroids[p.petal];
-            gx += c.x * explode * 0.40; gy += c.y * explode * 0.40; gz += c.z * explode * 0.40;
-          }
-
-          if (pressureMode === 'off') tmpW[i] = baseWidth;
-          else {
-            const callig = lerp(1.0, p.baseCallig, clamp(0.4 + 0.45 * pMult, 0, 1));
-            tmpW[i] = clamp(baseWidth * callig * (0.72 + swellSum * 0.72 * pMult), 0.75, baseWidth * 2.35);
-          }
-          verts[i] = { t: p.t, x: gx, y: gy, z: gz, petal: p.petal, glow: glowSum, domV };
-        }
-
-        const sm = new Float32Array(N);
-        for (let i = 0; i < N; i++) sm[i] = 0.2 * tmpW[(i - 1 + N) % N] + 0.6 * tmpW[i] + 0.2 * tmpW[(i + 1) % N];
-        for (let i = 1; i < N; i++) {
-          const d = sm[i] - sm[i - 1];
-          if (Math.abs(d) > 0.14) sm[i] = sm[i - 1] + Math.sign(d) * 0.14;
-        }
-        for (let i = 0; i < N; i++) verts[i].w = sm[i];
-        return { verts, voices };
+      function computeStaticVertices(N, { pressureMode, baseWidth }) {
+        const pressure = PRESSURE_MULT[pressureMode];
+        return getTrefoilGeometry(N).map(point => ({
+          ...point, w: Math.max(.75, baseWidth * lerp(1, point.baseCallig, pressure * .55)), glow: 0, domV: -1
+        }));
       }
 
       function shadeRgb(theme, zNorm, glow, domV, showVoiceDist) {
@@ -2045,11 +1778,55 @@
         return [Math.round(lerp(br, tr, g)), Math.round(lerp(bg, tg, g)), Math.round(lerp(bb, tb, g))];
       }
 
+      function ribbonRgb(theme, depth, point, showVoiceDist, amount = 0) {
+        const base = shadeRgb(theme, depth, 0, -1, false);
+        if (!point.glow && !amount) return base;
+        const accent = shadeRgb(theme, depth, .9, point.domV, showVoiceDist);
+        const mutedInk = theme === 'dark' ? [112, 117, 130] : [149, 154, 166];
+        return base.map((channel, i) => {
+          const muted = lerp(channel, mutedInk[i], .69 * amount);
+          return Math.round(lerp(muted, accent[i], point.glow));
+        });
+      }
+
+      function openRibbonSeam(points) {
+        // 투영된 호 길이로 둥근 두 끝과 끝 사이의 여백을 확보한다.
+        const first = points[0];
+        const trimDistance = first.w * .5 + Math.max(.9, first.w * .13);
+        const trim = path => {
+          let remaining = trimDistance;
+          for (let i = 1; i < path.length - 1; i++) {
+            const a = path[i - 1], b = path[i];
+            const length = Math.hypot(b.x - a.x, b.y - a.y);
+            if (length > remaining) {
+              const fraction = remaining / length;
+              const end = { ...b };
+              for (const key of ['x', 'y', 'z', 'w', 'glow']) end[key] = lerp(a[key], b[key], fraction);
+              return [end, ...path.slice(i)];
+            }
+            remaining -= length;
+          }
+          return path;
+        };
+        return trim(trim([...points, first]).reverse()).reverse();
+      }
+
+      function ribbonEdges(points, open) {
+        const last = points.length - 1;
+        return points.map((p, i) => {
+          const a = points[i - 1] ?? (open ? p : points[last]);
+          const b = points[i + 1] ?? (open ? p : points[0]);
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const factor = p.w * .5 / (Math.hypot(dx, dy) || 1);
+          return { lx: p.x - dy * factor, ly: p.y + dx * factor, rx: p.x + dy * factor, ry: p.y - dx * factor };
+        });
+      }
+
       function renderKnot(ctx, width, height, opts) {
         const {
-          shape, N, theme, q, centerY = height * 0.5, radiusScale = 1.0,
-          transparentBg = false, isMini = false, isExport = false, showVoiceMarkers = true,
-          explode = 0, showVoiceDist = true, showAxis = false
+          N, theme, q, centerY = height * 0.5, radiusScale = 1.0, strokeWidthScale,
+          transparentBg = false, isMini = false, isExport = false, midiScene,
+          showVoiceDist = true, showAxis = false
         } = opts;
 
         const isDark = theme === 'dark';
@@ -2059,9 +1836,9 @@
           ctx.fillRect(0, 0, width, height);
         }
 
-        const cx = width * 0.5;
-        const scale = Math.min(width, height) * 0.30 * radiusScale;
-        const { verts, voices } = computeVertices(shape, N, opts);
+        const cx = width * .5;
+        const scale = Math.min(width, height) * .30 * radiusScale;
+        const verts = midiScene ? computeMidiVertices(N, opts) : computeStaticVertices(N, opts);
 
         // 선택적 3D 회전 축 표시 (1.2초 페이드아웃 점선)
         if (showAxis && !isExport && !isMini && state.axisShowTimer > 0.01) {
@@ -2084,91 +1861,60 @@
           ctx.restore();
         }
 
-        let zMin = Infinity, zMax = -Infinity;
-        for (let i = 0; i < N; i++) {
-          const v = verts[i];
-          const rp = rotateVecByQ(v, q);
-          v.sx = cx + rp.x * scale;
-          v.sy = centerY - rp.y * scale;
-          v.rz = rp.z;
-          if (rp.z < zMin) zMin = rp.z;
-          if (rp.z > zMax) zMax = rp.z;
+        const projected = verts.map(vertex => {
+          const p = rotateVecByQ(vertex, q);
+          return { ...vertex, x: cx + p.x * scale, y: centerY - p.y * scale,
+            z: p.z, w: Math.max(.75, vertex.w) * strokeWidthScale };
+        });
+        const open = Boolean(midiScene);
+        const points = open ? openRibbonSeam(projected) : projected;
+        const low = Math.min(...projected.map(p => p.z));
+        const span = Math.max(.25, Math.max(...projected.map(p => p.z)) - low);
+        const colors = points.map(point => `rgb(${ribbonRgb(theme, (point.z - low) / span, point, showVoiceDist, midiScene?.amount).join(',')})`);
+        const edges = ribbonEdges(points, open);
+        const segments = (open ? points.slice(0, -1) : points).map((point, i) => {
+          const j = (i + 1) % points.length;
+          return { i, j, depth: (point.z + points[j].z) / 2 };
+        });
+        if (open) {
+          for (const i of [0, points.length - 1]) segments.push({ i, j: i, depth: points[i].z });
         }
+        segments.sort((a, b) => a.depth - b.depth);
 
-        const zSpan = Math.max(0.25, zMax - zMin);
-        const rgbs = new Array(N);
-        for (let i = 0; i < N; i++) {
-          rgbs[i] = shadeRgb(theme, clamp((verts[i].rz - zMin) / zSpan, 0, 1), verts[i].glow, verts[i].domV, showVoiceDist);
-        }
-
-        const segs = [];
-        for (let i = 0; i < N; i++) {
-          const j = (i + 1) % N;
-          if (explode > 0.02 && verts[i].petal !== verts[j].petal) continue;
-          segs.push({ i, j, zMid: 0.5 * (verts[i].rz + verts[j].rz) });
-        }
-        segs.sort((a, b) => a.zMid - b.zMid);
-
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        for (let s = 0; s < segs.length; s++) {
-          const { i, j } = segs[s];
-          const p0 = verts[i], p1 = verts[j];
-          const c0 = rgbs[i], c1 = rgbs[j];
-          const len = Math.hypot(p1.sx - p0.sx, p1.sy - p0.sy);
-          if (len < 0.08) ctx.strokeStyle = `rgb(${c1[0]},${c1[1]},${c1[2]})`;
-          else {
-            const grad = ctx.createLinearGradient(p0.sx, p0.sy, p1.sx, p1.sy);
-            grad.addColorStop(0, `rgb(${c0[0]},${c0[1]},${c0[2]})`);
-            grad.addColorStop(1, `rgb(${c1[0]},${c1[1]},${c1[2]})`);
-            ctx.strokeStyle = grad;
+        // Y면에서 같은 꼭짓점을 쓰고 깊이 순으로 채워 선 끝 캡과 교차점의 중복 강조를 없앤다.
+        for (const { i, j } of segments) {
+          const a = points[i], b = points[j];
+          if (i === j) {
+            ctx.fillStyle = colors[i];
+            ctx.beginPath();
+            ctx.arc(a.x, a.y, a.w * .5, 0, TWO_PI);
+            ctx.fill();
+            continue;
           }
-          ctx.lineWidth = Math.max(0.75, 0.5 * (p0.w + p1.w));
-          ctx.beginPath(); ctx.moveTo(p0.sx, p0.sy); ctx.lineTo(p1.sx, p1.sy); ctx.stroke();
-        }
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const length = Math.hypot(dx, dy);
+          if (length < .02) continue;
+          const gradient = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+          gradient.addColorStop(0, colors[i]);
+          gradient.addColorStop(1, colors[j]);
+          ctx.fillStyle = gradient;
 
-        if (!isExport && showVoiceDist && showVoiceMarkers) {
-          voices.forEach((vo) => {
-            if (!vo.active) return;
-            const idx = Math.floor((vo.tHead / TWO_PI) * N) % N;
-            const hv = verts[idx];
-            const col = isDark ? (vo.v === 0 ? '#FFFFFF' : (vo.v === 1 ? '#C8D6E8' : '#96A8C4')) : (vo.v === 0 ? '#121216' : (vo.v === 1 ? '#4A5568' : '#7A8294'));
-            if (isMini) {
-              ctx.fillStyle = col;
-              ctx.beginPath(); ctx.arc(hv.sx, hv.sy, 2.5, 0, TWO_PI); ctx.fill();
-            } else {
-              const r = 8.6;
-              ctx.fillStyle = isDark ? 'rgba(0,0,0,0.88)' : 'rgba(255,255,255,0.94)';
-              ctx.strokeStyle = col; ctx.lineWidth = vo.v === 0 ? 1.5 : 1.1;
-              ctx.beginPath(); ctx.arc(hv.sx, hv.sy, r, 0, TWO_PI); ctx.fill(); ctx.stroke();
-              ctx.font = '700 9.5px ui-monospace, Menlo, monospace';
-              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-              ctx.fillStyle = col; ctx.fillText(String(vo.v + 1), hv.sx, hv.sy + 0.5);
-            }
-          });
+          // 맞댄 픽셀 경계에서 안티앨리어싱으로 생기는 틈만 덮는다.
+          const pad = .32 / length;
+          const u = edges[i], v = edges[j];
+          ctx.beginPath();
+          ctx.moveTo(u.lx - dx * pad, u.ly - dy * pad);
+          ctx.lineTo(u.rx - dx * pad, u.ry - dy * pad);
+          ctx.lineTo(v.rx + dx * pad, v.ry + dy * pad);
+          ctx.lineTo(v.lx + dx * pad, v.ly + dy * pad);
+          ctx.closePath();
+          ctx.fill();
         }
-        ctx.restore();
       }
 
       /* =====================================================================
-       * 8. 동적 UI 빌드 (바소 콘티누오 8음, 다각도 2×2, 갤러리 4×2)
+       * 8. 동적 UI 빌드 (바소 콘티누오 8음, 다각도 2×2, 구간 이동)
        * ===================================================================== */
-      const bassoBtns = [], bassoGauges = [];
-      BASSO_LINE.forEach((b, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'basso-chip' + (b.minor ? ' is-minor' : '');
-        btn.innerHTML = `<span class="b-gauge"></span><span>${b.chord}</span>`;
-        btn.addEventListener('click', () => {
-          ensureAudio();
-          triggerBassImpulse(idx, true);
-        });
-        els.bassoStrip.appendChild(btn);
-        bassoBtns.push(btn);
-        bassoGauges.push(btn.querySelector('.b-gauge'));
-      });
-
       const multiCanvases = [];
       MULTI_VIEWS.forEach((mv) => {
         const card = document.createElement('div');
@@ -2177,20 +1923,6 @@
         attachDrag(card);
         els.multiGrid.appendChild(card);
         multiCanvases.push(card.querySelector('canvas'));
-      });
-
-      const galCards = [], galCanvases = [];
-      STAGES.forEach((st, idx) => {
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'gal-card';
-        card.innerHTML = `<div class="gal-head"><span class="gal-title">${st.num} <span>${st.name}</span></span><span class="gal-badge">${st.badge}</span></div><div class="gal-canvas-wrap"><canvas></canvas></div><div class="gal-desc">${st.desc}</div>`;
-        card.addEventListener('click', () => {
-          state.introMode = false; state.beatTime = idx * 8 + 2.2; lastScheduledStep = -1; setView('main');
-        });
-        els.galleryGrid.appendChild(card);
-        galCards.push(card);
-        galCanvases.push(card.querySelector('canvas'));
       });
 
       /* =====================================================================
@@ -2205,43 +1937,38 @@
         syncUI();
       }
 
-      const MODE_LABELS = { off: '끔', random: '임의 회전', spring: '탄성 도약', chord: '화음 고정각' };
+      const MODE_LABELS = { off: '끔', random: '임의 회전', spring: '탄성 도약', chord: '고정 각도' };
 
       function syncUI() {
         els.btnTheme.textContent = t(state.theme === 'dark' ? '밝은 테마' : '어두운 테마');
 
-        bassoBtns.forEach((b, i) => b.classList.toggle('active', i === state.activeBassIdx));
-        const stageIdx = clamp(Math.floor(((state.beatTime % TOTAL_BEATS) + TOTAL_BEATS) % TOTAL_BEATS / 8), 0, 7);
-        galCards.forEach((c, i) => c.classList.toggle('active', i === stageIdx));
-
-        els.hudNote.textContent = state.lastBassLabel.split(' · ').map(t).join(' · ');
+        if (midiPlayback) syncMidiUI();
         els.hudAngle.textContent = `${t('회전')} +${state.lastRotDeg}°`;
         els.hudMode.textContent = t(MODE_LABELS[state.rotMode] || '임의 회전');
         els.rotLogHud.classList.toggle('hidden', !state.showLogHud);
 
-        els.playLabel.textContent = t(state.isPlaying ? '정지' : '재생');
-        els.playIcon.innerHTML = state.isPlaying
+        const playing = state.isPlaying;
+        els.playLabel.textContent = t(playing ? '정지' : '재생');
+        els.playIcon.innerHTML = playing
           ? '<path d="M200,28H160a20,20,0,0,0-20,20V208a20,20,0,0,0,20,20h40a20,20,0,0,0,20-20V48A20,20,0,0,0,200,28Zm-4,176H164V52h32ZM96,28H56A20,20,0,0,0,36,48V208a20,20,0,0,0,20,20H96a20,20,0,0,0,20-20V48A20,20,0,0,0,96,28ZM92,204H60V52H92Z"></path>'
           : '<path d="M234.49,111.07,90.41,22.94A20,20,0,0,0,60,39.87V216.13a20,20,0,0,0,30.41,16.93l144.08-88.13a19.82,19.82,0,0,0,0-33.86ZM84,208.85V47.15L216.16,128Z"></path>';
 
         document.querySelectorAll('[data-rotmode]').forEach((b) => b.classList.toggle('active', b.dataset.rotmode === state.rotMode));
-        document.querySelectorAll('[data-shape]').forEach((b) => b.classList.toggle('active', b.dataset.shape === state.shape));
         document.querySelectorAll('[data-pressure]').forEach((b) => b.classList.toggle('active', b.dataset.pressure === state.pressureMode));
         document.querySelectorAll('[data-feel]').forEach((b) => b.classList.toggle('active', b.dataset.feel === state.rotFeel));
         document.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('active', b.dataset.cam === state.camPreset));
-        document.querySelectorAll('[data-timbre]').forEach((b) => b.classList.toggle('active', b.dataset.timbre === state.timbre));
-        document.querySelectorAll('[data-tuning]').forEach((b) => b.classList.toggle('active', b.dataset.tuning === state.tuning));
-        document.querySelectorAll('[data-tempo]').forEach((b) => b.classList.toggle('active', Number(b.dataset.tempo) === state.tempo));
-        document.querySelectorAll('[data-bass]').forEach((b) => b.classList.toggle('active', b.dataset.bass === state.bassLevel));
 
         els.btnAxis.classList.toggle('active', state.showAxis);
         els.btnVoiceDist.classList.toggle('active', state.showVoiceDist);
         els.btnLogHud.classList.toggle('active', state.showLogHud);
-        els.valExplode.textContent = `${Math.round(state.explode * 100)}%`;
-        els.rngExplode.value = Math.round(state.explode * 100);
+        const strokeWidthPct = Math.round(state.strokeWidthScale * 100);
+        els.valStrokeWidth.textContent = `${strokeWidthPct}%`;
+        els.rngStrokeWidth.setAttribute('aria-valuetext', `${strokeWidthPct}%`);
+        els.valExplode.textContent = `${Math.round(state.decomposition * 100)}%`;
+        els.rngExplode.value = Math.round(state.decomposition * 100);
         els.valStrength.textContent = `${state.rotStrengthPct}%`;
         els.rngStrength.value = state.rotStrengthPct;
-        els.detailDrawer.querySelectorAll('button[data-shape], button[data-pressure], button[data-feel], button[data-cam], button[data-timbre], button[data-tuning], button[data-tempo], button[data-bass], #btnAxis, #btnVoiceDist, #btnLogHud')
+        els.detailDrawer.querySelectorAll('button[data-pressure], button[data-feel], button[data-cam], #btnAxis, #btnVoiceDist, #btnLogHud')
           .forEach(button => button.setAttribute('aria-pressed', button.classList.contains('active')));
         for (const button of document.querySelectorAll('[data-view], [data-rotmode]')) {
           button.setAttribute('aria-pressed', button.classList.contains('active'));
@@ -2265,9 +1992,9 @@
         if (!els.studio.open || get('exports').hidden || state.clock - lastPreview < 0.09) return;
         lastPreview = state.clock;
         renderLockups();
-        const base = { shape: state.shape, N: 240, beatTime: state.beatTime, introMode: state.introMode, pressureMode: state.pressureMode, explode: state.explode, q: state.q, isExport: true, isMini: true };
-        renderKnot(els.pvIcon24.getContext('2d'), 72, 72, { ...base, theme: state.theme, baseWidth: 3.0, radiusScale: 1.15 });
-        renderKnot(els.pvIcon44.getContext('2d'), 110, 110, { ...base, theme: state.theme === 'dark' ? 'light' : 'dark', baseWidth: 3.6, radiusScale: 1.15 });
+        const base = { ...knotOptions(), N: 240, isMini: true, transparentBg: false, showVoiceDist: true, radiusScale: 1.15 };
+        renderKnot(els.pvIcon24.getContext('2d'), 72, 72, { ...base, baseWidth: 3.0 });
+        renderKnot(els.pvIcon44.getContext('2d'), 110, 110, { ...base, theme: state.theme === 'dark' ? 'light' : 'dark', baseWidth: 3.6 });
       }
 
       const DAMP_MAP = { heavy: 2.2, balanced: 3.3, light: 4.8 };
@@ -2278,10 +2005,10 @@
         lastNow = now;
         frame = null;
         state.clock += dt;
+        const midiTime = midiPlayback ? midiPosition() : 0;
 
         // 실시간 저역(40~220Hz) 에너지 읽기
-        sampleLocalBass();
-        if (bassAnalyser && bassFreqBuf && !localAudio) {
+        if (bassAnalyser && bassFreqBuf) {
           bassAnalyser.getByteFrequencyData(bassFreqBuf);
           let sum = 0; for (let i = 1; i < 10; i++) sum += bassFreqBuf[i];
           state.bassEnergy = lerp(state.bassEnergy, sum / (9 * 255), 0.25);
@@ -2289,25 +2016,19 @@
           state.bassEnergy *= Math.exp(-5 * dt);
         }
 
-        // 베이스 칩 잔향 게이지 감쇠
-        state.bassGauge *= Math.exp(-2.8 * dt);
-        bassoGauges.forEach((g, i) => {
-          g.style.height = i === state.activeBassIdx ? `${Math.round(clamp(state.bassGauge, 0, 1) * 100)}%` : '0%';
-        });
-
         if (state.axisShowTimer > 0) state.axisShowTimer = Math.max(0, state.axisShowTimer - dt);
 
-        if (state.isPlaying) {
-          state.beatTime += dt * (state.tempo / 60);
-          if (state.beatTime >= TOTAL_BEATS) {
-            state.beatTime %= TOTAL_BEATS;
-            state.introMode = false;
-            lastScheduledStep = -1;
+        if (midiPlayback) {
+          if (midiPlayback.source) {
+            const pulse = midiPlayback.pulseAt(midiTime);
+            if (pulse !== midiPlayback.lastPulse) {
+              midiPlayback.lastPulse = pulse;
+              if (!reducedMotion.matches) triggerRotation(pulse);
+            }
+            syncMidiUI(midiTime);
           }
-          syncUI();
         }
 
-        // 쿼터니언 회전 물리 업데이트
         if (!state.isDragging && !frozen) {
           if (state.qTarget) {
             state.q = qSlerp(state.q, state.qTarget, 1 - Math.exp(-6.0 * dt));
@@ -2325,9 +2046,9 @@
         }
 
         const common = {
-          shape: state.shape, theme: state.theme,
-          beatTime: state.beatTime, introMode: state.introMode,
-          pressureMode: state.pressureMode, explode: state.explode,
+          theme: state.theme, strokeWidthScale: state.strokeWidthScale,
+          pressureMode: state.pressureMode,
+          midiScene: currentMidiScene(midiTime),
           showVoiceDist: state.showVoiceDist, showAxis: state.showAxis
         };
 
@@ -2336,7 +2057,7 @@
           if (d.w > 0) {
             heroCtx.setTransform(d.dpr, 0, 0, d.dpr, 0, 0);
             renderKnot(heroCtx, d.w, d.h, {
-              ...common, N: 900, q: state.q, showVoiceMarkers: els.studio.open && (!get('explore').hidden || demo === 'voice'),
+              ...common, N: 900, q: state.q,
               baseWidth: state.baseWidth * (Math.min(d.w, d.h) / 680),
               centerY: d.h * 0.50
             });
@@ -2352,17 +2073,6 @@
               radiusScale: 1.08, transparentBg: true, isMini: true
             });
           });
-        } else {
-          galCanvases.forEach((cv, idx) => {
-            const d = resizeCanvas(cv);
-            if (d.w <= 0) return;
-            const c = cv.getContext('2d'); c.setTransform(d.dpr, 0, 0, d.dpr, 0, 0);
-            renderKnot(c, d.w, d.h, {
-              ...common, N: 240, beatTime: idx * 8 + 2.2, introMode: false,
-              q: state.q, baseWidth: state.baseWidth * 0.56,
-              radiusScale: 1.12, transparentBg: true, isMini: true
-            });
-          });
         }
 
         renderExportPreviews();
@@ -2372,33 +2082,31 @@
       /* =====================================================================
        * 11. 이벤트 바인딩 & 내보내기
        * ===================================================================== */
-      els.viewBtns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+      els.viewBtns.forEach((button) => button.addEventListener('click', () => {
+        setView(button.dataset.view);
+        if (button.dataset.view === 'gallery') els.studio.close('gallery');
+      }));
       els.btnTheme.addEventListener('click', () => {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        els.html.setAttribute('data-theme', state.theme);
+        applyTheme(state.theme);
+        try { localStorage.setItem(themeKey, state.theme); } catch (_) {}
+        drawMidiCards();
         syncUI();
       });
 
       function togglePlay() {
-        state.isPlaying = !state.isPlaying;
-        if (state.isPlaying) { ensureAudio(); startScheduler(); }
-        else stopScheduler();
+        if (!midiPlayback) return;
+        if (midiPlayback.source) pauseMidi();
+        else startMidi();
         syncUI();
       }
       els.btnPlay.addEventListener('click', togglePlay);
-
-
-      els.btnIntro.addEventListener('click', () => {
-        state.beatTime = 0; state.introMode = true; state.isPlaying = true;
-        lastScheduledStep = -1; ensureAudio(); startScheduler(); syncUI();
-        showToast('1성부 출발 → 2마디마다 2·3성부 합류');
-      });
 
       els.btnRandomOnce.addEventListener('click', () => {
         ensureAudio();
         const prev = state.rotMode;
         if (prev === 'off') state.rotMode = 'random';
-        triggerBassImpulse(state.activeBassIdx, true);
+        triggerRotation();
         if (prev === 'off') state.rotMode = 'off';
       });
 
@@ -2407,13 +2115,8 @@
       els.btnLogHud.addEventListener('click', () => { state.showLogHud = !state.showLogHud; syncUI(); });
 
       document.querySelectorAll('[data-rotmode]').forEach((b) => b.addEventListener('click', () => { state.rotMode = b.dataset.rotmode; state.qTarget = null; syncUI(); }));
-      document.querySelectorAll('[data-shape]').forEach((b) => b.addEventListener('click', () => { state.shape = b.dataset.shape; syncUI(); }));
       document.querySelectorAll('[data-pressure]').forEach((b) => b.addEventListener('click', () => { state.pressureMode = b.dataset.pressure; syncUI(); }));
       document.querySelectorAll('[data-feel]').forEach((b) => b.addEventListener('click', () => { state.rotFeel = b.dataset.feel; syncUI(); }));
-      document.querySelectorAll('[data-timbre]').forEach((b) => b.addEventListener('click', () => { state.timbre = b.dataset.timbre; syncUI(); }));
-      document.querySelectorAll('[data-tuning]').forEach((b) => b.addEventListener('click', () => { state.tuning = b.dataset.tuning; syncUI(); }));
-      document.querySelectorAll('[data-tempo]').forEach((b) => b.addEventListener('click', () => { state.tempo = Number(b.dataset.tempo); syncUI(); }));
-      document.querySelectorAll('[data-bass]').forEach((b) => b.addEventListener('click', () => { state.bassLevel = b.dataset.bass; syncUI(); }));
       document.querySelectorAll('[data-cam]').forEach((b) => b.addEventListener('click', () => {
         state.camPreset = b.dataset.cam;
         const angle = state.camPreset === 'front' ? Q_FRONT : Q_OBLIQUE;
@@ -2422,7 +2125,16 @@
         state.angVel = 0; syncUI();
       }));
 
-      els.rngExplode.addEventListener('input', (e) => { state.explode = Number(e.target.value) / 100; syncUI(); });
+      function setDecomposition(amount) {
+        state.decomposition = amount;
+        syncUI();
+      }
+      els.rngExplode.addEventListener('input', (e) => setDecomposition(Number(e.target.value) / 100));
+      els.rngStrokeWidth.addEventListener('input', (e) => {
+        state.strokeWidthScale = e.target.valueAsNumber / 100;
+        drawMidiCards();
+        syncUI();
+      });
       els.rngStrength.addEventListener('input', (e) => { state.rotStrengthPct = Number(e.target.value); syncUI(); });
 
       // 수동 드래그 쿼터니언 회전 (베이스 임펄스 0.6s 일시 중지)
@@ -2468,61 +2180,62 @@
       function exportPng(size) {
         const off = document.createElement('canvas'); off.width = size; off.height = size;
         renderKnot(off.getContext('2d'), size, size, {
-          shape: state.shape, N: 900, theme: state.theme, q: state.q,
-          beatTime: state.beatTime, introMode: state.introMode,
-          pressureMode: state.pressureMode, explode: state.explode,
+          ...knotOptions(),
           baseWidth: state.baseWidth * (size / 680),
-          showVoiceDist: state.showVoiceDist, isExport: true,
           transparentBg: els.chkTransparent.checked
         });
         off.toBlob((b) => { if (b) downloadBlob(`canon-symbol-studio-${size}.png`, b); }, 'image/png');
       }
 
-      function exportSheet8() {
+      function exportStageSheet() {
+        if (!midiPlayback) return;
         const W = 2400, H = 1320;
-        const off = document.createElement('canvas'); off.width = W; off.height = H;
+        const off = surface(W, H);
         const c = off.getContext('2d');
         const isDark = state.theme === 'dark';
         const bg = isDark ? '#000000' : '#FFFFFF', ink = isDark ? '#FFFFFF' : '#121216';
         const muted = isDark ? 'rgba(255,255,255,0.62)' : 'rgba(18,18,22,0.62)';
         const border = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(18,18,22,0.12)';
         const font = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        c.fillStyle = bg;
+        c.fillRect(0, 0, W, H);
+        c.fillStyle = ink;
+        c.font = `700 28px ${font}`;
+        c.fillText(t('구간 시트 이미지'), 72, 82);
 
-        c.fillStyle = bg; c.fillRect(0, 0, W, H);
-        c.fillStyle = ink; c.font = `700 28px ${font}`; c.fillText('캐논 매듭', 72, 82);
-        c.fillStyle = muted; c.font = `500 19px ${font}`; c.fillText(`바소 콘티누오 3D 회전 — ${SHAPE_DEFS[state.shape].label} 8구간 시트`, 220, 80);
-        c.strokeStyle = border; c.lineWidth = 1.5; c.beginPath(); c.moveTo(72, 114); c.lineTo(W - 72, 114); c.stroke();
-
-        const cols = 4, gap = 28, padX = 72, startY = 152;
+        const cols = 5, gap = 28, padX = 72, startY = 152;
         const cw = (W - padX * 2 - gap * (cols - 1)) / cols;
         const ch = 530;
+        const options = knotOptions();
+        const card = surface(360, 360);
+        midiPlayback.stages.forEach((stage, index) => {
+          const x = padX + (index % cols) * (cw + gap);
+          const y = startY + Math.floor(index / cols) * (ch + gap);
+          c.strokeStyle = border;
+          c.lineWidth = 1.4;
+          c.beginPath();
+          c.roundRect(x, y, cw, ch, 20);
+          c.stroke();
 
-        STAGES.forEach((st, i) => {
-          const x = padX + (i % cols) * (cw + gap);
-          const y = startY + Math.floor(i / cols) * (ch + gap);
-          c.strokeStyle = border; c.lineWidth = 1.4;
-          c.beginPath(); c.roundRect(x, y, cw, ch, 20); c.stroke();
-
-          const tmp = document.createElement('canvas'); tmp.width = 400; tmp.height = 400;
-          renderKnot(tmp.getContext('2d'), 400, 400, {
-            shape: state.shape, N: 420, theme: state.theme, q: BASSO_LINE[i].qPreset,
-            beatTime: i * 8 + 2.2, introMode: false, pressureMode: state.pressureMode,
-            explode: 0, baseWidth: 4.5, showVoiceDist: state.showVoiceDist, isExport: true, transparentBg: true
+          renderKnot(card.getContext('2d'), 360, 360, {
+            ...options, N: 420, q: Q_FRONT, midiScene: stagePreviewScene(stage), baseWidth: 4.5
           });
-          c.drawImage(tmp, x + (cw - 360) / 2, y + 66, 360, 360);
-
-          c.fillStyle = ink; c.font = `600 22px ${font}`; c.fillText(`${st.num} ${st.name}`, x + 28, y + 48);
-          c.fillStyle = muted; c.font = `500 18px ${font}`; c.textAlign = 'right'; c.fillText(st.badge, x + cw - 28, y + 48); c.textAlign = 'left';
-          c.fillStyle = muted; c.font = `400 16px ${font}`; c.fillText(st.desc, x + 28, y + ch - 28);
+          c.drawImage(card, x + (cw - 360) / 2, y + 66);
+          c.fillStyle = ink;
+          c.font = `600 22px ${font}`;
+          c.fillText(midiStageName(stage), x + 28, y + 48);
+          c.fillStyle = muted;
+          c.font = `400 16px ${font}`;
+          c.fillText(`${midiBarLabel(stage)} · ${formatTime(stage.start)}`, x + 28, y + ch - 28);
         });
 
-        off.toBlob((b) => { if (b) downloadBlob('canon-symbol-studio-8구간시트.png', b); }, 'image/png');
+        off.toBlob(blob => { if (blob) downloadBlob('canon-symbol-studio-stage-sheet.png', blob); }, 'image/png');
       }
 
       els.btnPng1024.addEventListener('click', () => exportPng(1024));
       els.btnPng2048.addEventListener('click', () => exportPng(2048));
       els.btnSvg512.addEventListener('click', () => exportSvg(512));
-      els.btnSheet8.addEventListener('click', exportSheet8);
+      els.btnSheet.addEventListener('click', exportStageSheet);
 
       const get = id => document.getElementById(id);
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -2568,8 +2281,8 @@
 
       function knotOptions() {
         return {
-          shape: state.shape, theme: state.theme, q: [...state.q], N: 900,
-          beatTime: state.beatTime, introMode: state.introMode, explode: state.explode,
+          theme: state.theme, q: [...state.q], N: 900, strokeWidthScale: state.strokeWidthScale,
+          midiScene: currentMidiScene(),
           pressureMode: state.pressureMode, baseWidth: state.baseWidth,
           showVoiceDist: state.showVoiceDist, isExport: true, transparentBg: true
         };
@@ -2588,26 +2301,32 @@
       }
       const vectorBlob = svg => new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
 
-      function vectorGeometry(size, options, minWidth = 0, count = 360, strokeScale = 1) {
-        const { verts } = computeVertices(options.shape, count, options);
-        const points = verts.map(v => {
-          const p = rotateVecByQ(v, options.q);
-          return { x: size * (.5 + p.x * .3), y: size * (.5 - p.y * .3),
-            z: p.z, w: Math.max(minWidth, v.w * strokeScale), glow: v.glow, voice: v.domV };
+      function vectorGeometry(size, options, minWidth = 0, count = 360, sizeScale = 1) {
+        const { midiScene } = options;
+        const verts = midiScene ? computeMidiVertices(count, options) : computeStaticVertices(count, options);
+        const projected = verts.map(vertex => {
+          const p = rotateVecByQ(vertex, options.q);
+          return { ...vertex, x: size * (.5 + p.x * .3), y: size * (.5 - p.y * .3),
+            z: p.z, w: Math.max(minWidth, vertex.w * sizeScale) * options.strokeWidthScale };
         });
+        const open = Boolean(midiScene);
+        const points = open ? openRibbonSeam(projected) : projected;
         const format = (x, y) => `${x.toFixed(2)},${y.toFixed(2)}`;
-        const edges = points.map((p, i) => {
-          const a = points[(i + count - 1) % count], b = points[(i + 1) % count];
-          const dx = b.x - a.x, dy = b.y - a.y;
-          const factor = p.w * .5 / (Math.hypot(dx, dy) || 1);
-          return [format(p.x - dy * factor, p.y + dx * factor), format(p.x + dy * factor, p.y - dx * factor)];
+        const edges = ribbonEdges(points, open);
+        const strips = (open ? edges.slice(0, -1) : edges).map((edge, i) => {
+          const j = (i + 1) % points.length;
+          const next = edges[j];
+          const d = `M${format(edge.lx, edge.ly)}L${format(edge.rx, edge.ry)}L${format(next.rx, next.ry)}L${format(next.lx, next.ly)}Z`;
+          return { d, z: (points[i].z + points[j].z) / 2, p: points[i] };
         });
-        const strips = edges.flatMap(([left, right], i) => {
-          const j = (i + 1) % count;
-          if (options.explode > .02 && verts[i].petal !== verts[j].petal) return [];
-          return { d: `M${left}L${right}L${edges[j][1]}L${edges[j][0]}Z`, z: (points[i].z + points[j].z) / 2, p: points[i] };
-        });
-        return { points, strips, center: `M${points.map(p => format(p.x, p.y)).join('L')}Z` };
+        if (open) {
+          for (const p of [points[0], points.at(-1)]) {
+            const r = p.w * .5;
+            const from = format(p.x - r, p.y), to = format(p.x + r, p.y);
+            strips.push({ d: `M${from}A${r},${r} 0 0 1 ${to}A${r},${r} 0 0 1 ${from}Z`, z: p.z, p });
+          }
+        }
+        return { points, strips, center: `M${points.map(p => format(p.x, p.y)).join('L')}${open ? '' : 'Z'}` };
       }
       function svgRoot(width, height, body) {
         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${body}</svg>`;
@@ -2624,7 +2343,7 @@
         const span = Math.max(...points.map(p => p.z)) - low || 1;
         strips.sort((a, b) => a.z - b.z);
         const paths = strips.map(({ d, z, p }) => {
-          const rgb = shadeRgb(state.theme, (z - low) / span, p.glow, p.voice, state.showVoiceDist);
+          const rgb = ribbonRgb(state.theme, (z - low) / span, p, state.showVoiceDist, state.decomposition);
           return `<path d="${d}" fill="rgb(${rgb.join(',')})" stroke="rgb(${rgb.join(',')})" stroke-width=".3"/>`;
         }).join('');
         const bg = els.chkTransparent.checked ? '' : `<rect width="100%" height="100%" fill="${pageColor()}"/>`;
@@ -2672,7 +2391,7 @@
         const accents = state.theme === 'dark' ? ['#FFFFFF', '#D0DEF4', '#9AAED0'] : ['#15151B', '#3A4A68', '#687898'];
         const strokes = accents.map((accent, i) => `<path class="voice" style="animation-delay:-${i * 2}s" d="${geometry.center}" pathLength="100" stroke="${accent}"/>`).join('');
         const d = geometry.strips.map(strip => strip.d).join('');
-        const css = '<style>.voice{fill:none;stroke-width:14;stroke-linecap:round;stroke-dasharray:9 91;animation:chase 6s linear infinite}@keyframes chase{to{stroke-dashoffset:-100}}@media(prefers-reduced-motion:reduce){.voice{animation:none}}</style>';
+        const css = `<style>.voice{fill:none;stroke-width:${14 * state.strokeWidthScale};stroke-linecap:round;stroke-dasharray:9 91;animation:chase 6s linear infinite}@keyframes chase{to{stroke-dashoffset:-100}}@media(prefers-reduced-motion:reduce){.voice{animation:none}}</style>`;
         return vectorBlob(svgRoot(size, size, `${css}<defs><clipPath id="knot"><path d="${d}"/></clipPath></defs><path d="${d}" fill="${color}" opacity=".42"/><g clip-path="url(#knot)">${strokes}</g>`));
       }
       function faviconBlob() {
@@ -2750,13 +2469,16 @@
         }
         const duration = Number(get('duration').value) * 1000;
         const options = { ...knotOptions(), transparentBg: false };
+        const end = midiPlayback?.duration;
         let stream, recorder, renderId;
         try {
           const draw = progress => {
             const phase = TWO_PI * progress;
             const q = qMul(qFromAxisAngle(.35, 1, .12, .33 * Math.sin(phase)), options.q);
-            renderKnot(ctx, size, size, { ...options, q,
-              beatTime: options.beatTime + .42 * (1 - Math.cos(phase)) });
+            const midiScene = options.midiScene && {
+              ...options.midiScene, time: Math.min(end, options.midiScene.time + .42 * (1 - Math.cos(phase)))
+            };
+            renderKnot(ctx, size, size, { ...options, q, midiScene });
           };
           draw(0);
           stream = cv.captureStream(60);
@@ -2822,74 +2544,372 @@
         }
       }
 
-      // 로컬 음원은 브라우저에서만 읽고 바소 회전 입력으로 사용한다.
-      let localAudio = null;
-      let localAnalyser = null;
-      let localSpectrum = null;
-      let localUrl = null;
-      let lastLocalImpulse = -Infinity;
-      let previousLocalBass = 0;
+      /* 로컬 MIDI의 이벤트를 읽고 박자·템포 맵을 초 단위로 변환한다. */
+      function readMidi(buffer) {
+        const data = new DataView(buffer);
+        let offset = 0, limit = data.byteLength;
+        const invalid = () => { throw new Error('Invalid or unsupported MIDI'); };
+        function read(bytes) {
+          if (offset + bytes > limit) invalid();
+          const value = bytes === 4 ? data.getUint32(offset) : bytes === 2 ? data.getUint16(offset) : data.getUint8(offset);
+          offset += bytes;
+          return value;
+        }
+        function variable() {
+          let value = 0;
+          for (let i = 0; i < 4; i++) {
+            const byte = read(1);
+            value = value * 128 + (byte & 127);
+            if (byte < 128) return value;
+          }
+          invalid();
+        }
+        if (read(4) !== 0x4d546864) invalid();
+        const headerSize = read(4);
+        if (headerSize < 6 || 8 + headerSize > limit) invalid();
+        const format = read(2), tracks = read(2), ppq = read(2);
+        if (format > 1 || !tracks || !ppq || ppq >= 0x8000) invalid();
+        offset = 8 + headerSize;
 
-      function stopLocalAudio() {
-        if (localAudio) {
-          localAudio.pause();
-          localAudio.removeAttribute('src');
-          localAudio.load();
-          URL.revokeObjectURL(localUrl);
+        const notes = [], tempos = [{ tick: 0, us: 500000 }];
+        const meters = [{ tick: 0, beats: 4 }], markers = [];
+        let endTick = 0;
+        for (let track = 0; track < tracks; track++) {
+          const chunk = read(4), size = read(4);
+          if (chunk !== 0x4d54726b || offset + size > limit) invalid();
+          limit = offset + size;
+          const active = new Map();
+          const channels = Array.from({ length: 16 }, () => ({ program: 0, volume: 100, pan: 0 }));
+          let tick = 0, running = 0;
+          while (offset < limit) {
+            tick += variable();
+            let status = read(1);
+            if (status < 128) {
+              if (!running) invalid();
+              offset--;
+              status = running;
+            }
+            if (status === 0xff || status === 0xf0 || status === 0xf7) {
+              running = 0;
+              const kind = status === 0xff ? read(1) : -1;
+              const length = variable(), next = offset + length;
+              if (next > limit) invalid();
+              if (kind === 0x51 && length === 3) {
+                const us = read(2) * 256 + read(1);
+                if (!us) invalid();
+                tempos.push({ tick, us });
+              } else if (kind === 0x58 && length === 4) {
+                const numerator = read(1), denominator = 2 ** read(1);
+                if (!numerator || denominator > 128) invalid();
+                meters.push({ tick, beats: numerator * 4 / denominator });
+              } else if (kind === 0x06 || kind === 0x07) {
+                // 마커 문구를 노출하지 않고 위치만 구간 후보로 삼는다.
+                markers.push(tick);
+              }
+              offset = next;
+              if (kind === 0x2f) break;
+              continue;
+            }
+            if (status >= 0xf0) invalid();
+            running = status;
+            const kind = status >> 4, channel = status & 15;
+            const first = read(1);
+            const second = kind === 0xc || kind === 0xd ? 0 : read(1);
+            if (first > 127 || second > 127) invalid();
+
+            const voice = channels[channel];
+            if (kind === 0xc) voice.program = first;
+            else if (kind === 0xb && first === 7) voice.volume = second;
+            else if (kind === 0xb && first === 10) voice.pan = clamp((second - 64) / 63, -1, 1);
+            else if (kind === 9 || kind === 8) {
+              const key = channel * 128 + first;
+              if (kind === 9 && second) {
+                if (!active.has(key)) active.set(key, []);
+                active.get(key).push({ tick, pitch: first, velocity: second, part: track * 16 + channel, ...voice });
+              } else {
+                const note = active.get(key)?.shift();
+                if (note && tick > note.tick) notes.push({ ...note, endTick: tick });
+              }
+            }
+          }
+          // 끝 이벤트 뒤의 패딩은 읽지 않는다.
+          offset = limit;
+          limit = data.byteLength;
+          endTick = Math.max(endTick, tick);
         }
-        if (localAnalyser) localAnalyser.disconnect();
-        localAudio = localAnalyser = localSpectrum = localUrl = null;
-        previousLocalBass = 0;
-        lastLocalImpulse = -Infinity;
-        get('local-file').value = '';
-        get('local-back').hidden = true;
-        lastScheduledStep = -1;
-      }
-      function sampleLocalBass() {
-        if (!localAudio || localAudio.paused || !localSpectrum || !state.audioOn) return;
-        localAnalyser.getByteFrequencyData(localSpectrum);
-        const step = audioCtx.sampleRate / localAnalyser.fftSize;
-        const min = Math.ceil(40 / step), max = Math.floor(220 / step);
-        let sum = 0;
-        for (let i = min; i <= max; i++) sum += localSpectrum[i];
-        const level = sum / ((max - min + 1) * 255);
-        if (level > .26 && level > previousLocalBass + .035 && state.clock - lastLocalImpulse > .24) {
-          triggerBassImpulse((state.activeBassIdx + 1) % 8, false);
-          lastLocalImpulse = state.clock;
+        if (!notes.length || !endTick || endTick / ppq > 200000) invalid();
+        tempos.sort((a, b) => a.tick - b.tick);
+        let time = 0;
+        for (let i = 0; i < tempos.length; i++) {
+          const prev = tempos[i - 1], tempo = tempos[i];
+          if (prev) time += (tempo.tick - prev.tick) * prev.us / (ppq * 1e6);
+          tempo.time = time;
         }
-        previousLocalBass = level;
-        state.bassEnergy = lerp(state.bassEnergy, level, .25);
+        function secondsAt(tick) {
+          const tempo = tempos.findLast(entry => entry.tick <= tick);
+          return tempo.time + (tick - tempo.tick) * tempo.us / (ppq * 1e6);
+        }
+        function pulseAt(seconds) {
+          const tempo = tempos.findLast(entry => entry.time <= seconds);
+          return Math.floor(tempo.tick / ppq + (seconds - tempo.time) * 1e6 / tempo.us);
+        }
+        const duration = secondsAt(endTick);
+        // 오프라인 버퍼가 브라우저 메모리를 과도하게 쓰는 파일은 읽지 않는다.
+        if (duration > 900 || notes.length > 50000) invalid();
+        meters.sort((a, b) => a.tick - b.tick);
+        const bars = [];
+        let meter = 0;
+        for (let tick = 0; tick < endTick;) {
+          while (meters[meter + 1]?.tick <= tick) meter++;
+          const next = Math.min(endTick, meters[meter + 1]?.tick ?? endTick, tick + ppq * meters[meter].beats);
+          bars.push({ tick, next, activity: new Map(), parts: new Map() });
+          tick = next;
+        }
+        let bar = 0;
+        notes.sort((a, b) => a.tick - b.tick);
+        for (const note of notes) {
+          while (bars[bar].next <= note.tick) bar++;
+          const { activity, parts, tick } = bars[bar];
+          const subdivision = Math.floor(((note.tick - tick) % ppq) * 8 / ppq);
+          const key = note.part * 1024 + subdivision;
+          activity.set(key, (activity.get(key) || 0) + 1);
+          parts.set(note.part, (parts.get(note.part) || 0) + 1);
+          note.start = secondsAt(note.tick);
+          note.end = secondsAt(note.endTick);
+        }
+
+        function difference(a, b) {
+          const keys = new Set([...a.keys(), ...b.keys()]);
+          return [...keys].reduce((sum, key) => sum + Math.abs((a.get(key) || 0) - (b.get(key) || 0)), 0);
+        }
+        const heard = new Set(bars[0].parts.keys());
+        let foundEntrance = false;
+        const candidates = bars.slice(1).map((bar, i) => {
+          const prev = bars[i];
+          const firstEntry = !foundEntrance && [...bar.parts].some(([part, count]) => count >= 3 && !heard.has(part));
+          foundEntrance ||= firstEntry;
+          for (const part of bar.parts.keys()) heard.add(part);
+          return {
+            index: i + 1, time: secondsAt(bar.tick),
+            score: difference(prev.activity, bar.activity) + difference(prev.parts, bar.parts)
+              + (firstEntry ? 64 : 0) + (markers.some(tick => tick >= bar.tick && tick < bar.next) ? 128 : 0)
+          };
+        });
+        const starts = [{ index: 0, time: 0 }];
+        for (const candidate of candidates.sort((a, b) => b.score - a.score)) {
+          if (starts.length === MIDI_CURVES.length) break;
+          if (candidate.index > bars.length - 2 || duration - candidate.time < 4) continue;
+          if (starts.every(start => Math.abs(start.index - candidate.index) >= 2)) starts.push(candidate);
+        }
+        starts.sort((a, b) => a.index - b.index);
+        const stages = starts.map(({ index, time }, i) => ({
+          shape: i, start: time, end: starts[i + 1]?.time ?? duration,
+          firstBar: index + 1, lastBar: starts[i + 1]?.index ?? bars.length
+        }));
+        return { notes, duration, stages, pulseAt };
       }
-      get('local-file').addEventListener('change', async event => {
-        const file = event.target.files[0];
-        if (!file) return;
-        if (!state.audioOn) {
-          event.target.value = '';
-          get('local-status').textContent = t('스튜디오를 닫고 상단에서 사운드를 켠 다음 음원을 선택해 주십시오.');
+
+      async function renderMidi(midi) {
+        const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (!Offline) throw new Error('OfflineAudioContext is unavailable');
+        const sampleRate = 24000;
+        const context = new Offline(2, Math.ceil(midi.duration * sampleRate), sampleRate);
+        for (const note of midi.notes) {
+          if (!note.volume) continue;
+          const oscillator = context.createOscillator(), gain = context.createGain();
+          oscillator.type = note.program >= 64 ? 'sine' : 'triangle';
+          oscillator.frequency.value = midiToFreq(note.pitch);
+          const duration = note.end - note.start;
+          gain.gain.setValueAtTime(0, note.start);
+          gain.gain.linearRampToValueAtTime(.085 * (note.velocity / 127) * (note.volume / 127), note.start + Math.min(.008, duration * .2));
+          gain.gain.setTargetAtTime(0, note.end - Math.min(.018, duration * .3), Math.min(.005, duration * .08));
+          oscillator.connect(gain);
+          if (note.pan && context.createStereoPanner) {
+            const pan = context.createStereoPanner();
+            pan.pan.value = note.pan;
+            gain.connect(pan).connect(context.destination);
+          } else {
+            gain.connect(context.destination);
+          }
+          oscillator.start(note.start);
+          oscillator.stop(note.end);
+        }
+        return context.startRendering();
+      }
+
+      function midiPosition(playback = midiPlayback) {
+        if (!playback.source) return playback.offset;
+        return clamp(audioCtx.currentTime - playback.origin, playback.offset, playback.duration);
+      }
+
+      function currentMidiScene(time = midiPlayback ? midiPosition() : 0) {
+        return midiPlayback && { stages: midiPlayback.seekStages ?? midiPlayback.stages, time, amount: state.decomposition };
+      }
+
+      function pauseMidi() {
+        midiPlayback.offset = midiPosition();
+        const source = midiPlayback.source;
+        midiPlayback.source = null;
+        if (source) {
+          source.onended = null;
+          source.stop();
+          source.disconnect();
+        }
+        state.isPlaying = false;
+      }
+
+      function startMidi() {
+        const context = ensureAudio();
+        if (!context) {
+          showToast('이 브라우저에서는 사운드를 켤 수 없습니다.');
           return;
         }
-        stopLocalAudio();
-        localUrl = URL.createObjectURL(file);
-        const audio = new Audio(localUrl);
-        try {
-          const analyser = audioCtx.createAnalyser();
-          analyser.fftSize = 2048;
-          audioCtx.createMediaElementSource(audio).connect(analyser).connect(masterGain);
-          localAudio = audio;
-          localAnalyser = analyser;
-          localSpectrum = new Uint8Array(analyser.frequencyBinCount);
-          get('local-back').hidden = false;
-          await audio.play();
-          if (audio !== localAudio) return;
-          get('local-status').textContent = t('내 음원을 재생 중입니다.');
-          audio.addEventListener('ended', () => { get('local-status').textContent = t('내 음원 재생을 마쳤습니다.'); });
-        } catch (_) {
-          if (localAudio && audio !== localAudio) return;
-          if (!localAudio && localUrl) URL.revokeObjectURL(localUrl);
-          stopLocalAudio();
-          get('local-status').textContent = t('이 음원을 재생할 수 없습니다.');
+        const playback = midiPlayback;
+        if (playback.offset >= playback.duration) {
+          playback.offset = 0;
+          playback.seekStages = null;
         }
-      });
+        const source = context.createBufferSource();
+        source.buffer = playback.buffer;
+        source.connect(masterGain);
+        const startAt = context.currentTime + .025;
+        playback.origin = startAt - playback.offset;
+        playback.source = source;
+        state.isPlaying = true;
+        source.onended = () => {
+          if (midiPlayback !== playback || playback.source !== source) return;
+          playback.source = null;
+          playback.offset = playback.duration;
+          source.disconnect();
+          state.isPlaying = false;
+          get('playback-status').textContent = t('MIDI 재생을 마쳤습니다.');
+          syncUI();
+        };
+        source.start(startAt, playback.offset, playback.duration - playback.offset);
+        get('playback-status').textContent = '';
+      }
+
+      function seekMidi(position) {
+        const playing = Boolean(midiPlayback.source);
+        pauseMidi();
+        midiPlayback.offset = clamp(position, 0, midiPlayback.duration);
+        // 직접 탐색에서는 선택한 구간부터 새로 그려 앞 구간의 궤적을 건너뛴다.
+        midiPlayback.seekStages = midiPlayback.stages.slice(midiStageAt(midiPlayback.stages, midiPlayback.offset));
+        if (playing && midiPlayback.offset < midiPlayback.duration) startMidi();
+        syncUI();
+      }
+
+      function formatTime(time) {
+        const seconds = Math.floor(time);
+        return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+      }
+
+      function midiStageName(stage) {
+        return lang === 'en' ? `Stage ${stage.shape + 1}` : `구간 ${stage.shape + 1}`;
+      }
+
+      function midiBarLabel(stage) {
+        const range = stage.firstBar === stage.lastBar ? stage.firstBar : `${stage.firstBar}–${stage.lastBar}`;
+        return lang === 'en' ? `Bars ${range}` : `${range}마디`;
+      }
+
+      function makeMidiCards() {
+        return midiPlayback.stages.map(stage => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'gal-card';
+          card.innerHTML = '<span class="gal-title"></span><canvas class="gal-preview" width="220" height="86" aria-hidden="true"></canvas><span class="gal-time mono"></span>';
+          card.addEventListener('click', () => {
+            seekMidi(stage.start);
+            setView('main');
+            els.btnOpenExport.focus();
+          });
+          return card;
+        });
+      }
+
+      function drawMidiCards() {
+        if (!midiPlayback) return;
+        const options = { ...knotOptions(), N: 220, q: Q_FRONT, isMini: true, baseWidth: 2.8, radiusScale: 1.42 };
+        midiPlayback.cards.forEach((card, index) => {
+          const stage = midiPlayback.stages[index];
+          const canvas = card.querySelector('canvas');
+          renderKnot(canvas.getContext('2d'), canvas.width, canvas.height, {
+            ...options,
+            midiScene: stagePreviewScene(stage)
+          });
+        });
+      }
+
+      function stagePreviewScene(stage) {
+        return { stages: [{ ...stage, start: 0 }], time: MIDI_CYCLE_SECONDS, amount: .35 };
+      }
+
+      function localizeMidiGallery() {
+        if (!midiPlayback) return;
+        midiPlayback.cards.forEach((card, index) => {
+          const stage = midiPlayback.stages[index];
+          card.querySelector('.gal-title').textContent = midiStageName(stage);
+          card.querySelector('.gal-time').textContent = `${midiBarLabel(stage)} · ${formatTime(stage.start)}`;
+        });
+      }
+
+      function syncMidiUI(time = midiPosition()) {
+        const { stages, duration, cards } = midiPlayback;
+        const stageIndex = midiStageAt(stages, time);
+        const range = get('midi-position');
+        if (!range.matches(':active')) range.value = time;
+        const progress = `${formatTime(time)} / ${formatTime(duration)}`;
+        if (range.getAttribute('aria-valuetext') !== progress) {
+          range.setAttribute('aria-valuetext', progress);
+          get('midi-progress').textContent = progress;
+        }
+        const stage = stages[stageIndex];
+        const label = `${midiStageName(stage)} · ${midiBarLabel(stage)}`;
+        if (get('midi-stage').textContent !== label) {
+          get('midi-stage').textContent = label;
+          cards.forEach((card, index) => card.setAttribute('aria-current', index === stageIndex));
+          syncSourceLabel(label);
+        }
+      }
+
+      function syncSourceLabel(stageLabel) {
+        get('tagline').textContent = midiPlayback
+          ? `${t('파헬벨의 캐논')} · ${formatTime(midiPlayback.duration)} · ${stageLabel}`
+          : get('playback-status').textContent || t(CONFIG.description);
+      }
+
+      async function loadDefaultMidi() {
+        const status = get('playback-status');
+        status.textContent = t('MIDI를 준비하는 중입니다.');
+        try {
+          const response = await fetch('./default.mid', {
+            cache: 'no-store', mode: 'same-origin', redirect: 'error'
+          });
+          if (!response.ok) throw new Error();
+          const file = await response.blob();
+          if (file.size > 10 * 1024 * 1024) throw new Error();
+          const { notes, ...midi } = readMidi(await file.arrayBuffer());
+          const buffer = await renderMidi({ ...midi, notes });
+          midiPlayback = { ...midi, buffer, offset: 0, source: null };
+        } catch (_) {
+          status.textContent = t('음원을 준비할 수 없습니다.');
+          get('tagline').textContent = status.textContent;
+          return;
+        }
+        midiPlayback.cards = makeMidiCards();
+        els.galleryGrid.replaceChildren(...midiPlayback.cards);
+        get('midi-transport').hidden = false;
+        get('midi-position').max = midiPlayback.duration;
+        for (const control of [document.querySelector('[data-view="gallery"]'), els.btnSheet, els.btnPlay, get('sound')]) {
+          control.hidden = false;
+          control.disabled = false;
+        }
+        drawMidiCards();
+        localizeMidiGallery();
+        status.textContent = '';
+        syncUI();
+      }
 
       // UI
       async function copyEmbed() {
@@ -2941,10 +2961,7 @@
       bind('btnSvg1024', () => exportSvg(1024));
       bind('record', recordLoop);
       bind('embed', copyEmbed);
-      bind('local-back', () => {
-        stopLocalAudio();
-        get('local-status').textContent = t('내장 캐논으로 돌아왔습니다.');
-      });
+      get('midi-position').addEventListener('input', event => seekMidi(event.target.valueAsNumber));
 
       for (const size of [24, 44, 56]) {
         const canvas = surface(1, 1);
@@ -2977,26 +2994,22 @@
         }
         if (audioCtx && masterGain) masterGain.gain.setTargetAtTime(state.audioOn ? .44 : 0, audioCtx.currentTime, .015);
         get('sound').textContent = t(state.audioOn ? '사운드 끄기' : '사운드 켜기');
-        if (localAudio) {
-          if (state.audioOn) localAudio.play().catch(() => showToast('내 음원을 재생할 수 없습니다.'));
-          else localAudio.pause();
-        } else if (state.audioOn && !state.isPlaying) togglePlay();
       });
-      get('solo').addEventListener('change', event => { state.solo = Number(event.target.value); });
 
       bind('btnOpenExport', () => {
+        els.studio.returnValue = '';
         els.studio.showModal();
         els.btnOpenExport.setAttribute('aria-expanded', 'true');
       });
       bind('btnCloseExport', () => els.studio.close());
       els.studio.addEventListener('close', () => {
-        stopDemo();
         els.btnOpenExport.setAttribute('aria-expanded', 'false');
-        els.btnOpenExport.focus();
+        const currentCard = els.studio.returnValue === 'gallery' && state.view === 'gallery'
+          && els.galleryView.querySelector('[aria-current="true"]');
+        (currentCard || els.btnOpenExport).focus();
       });
       const tabs = Array.from(document.querySelectorAll('[data-panel]'));
       function selectTab(selected) {
-        stopDemo();
         for (const tab of tabs) {
           const active = tab === selected;
           tab.setAttribute('aria-selected', active);
@@ -3016,74 +3029,6 @@
           target.focus();
         });
       });
-      // 소개 탭의 보기: 이미 있는 기능을 잠시 켜고, 돌아갈 때 이전 상태를 되돌린다.
-      let demo = null;
-      let demoSaved = null;
-      let demoTimer = null;
-      const demoButtons = Array.from(document.querySelectorAll('[data-demo]'));
-      function startDemo(name) {
-        demoSaved = {
-          frozen, view: state.view, q: [...state.q], isPlaying: state.isPlaying, beatTime: state.beatTime,
-          settings: {
-            shape: state.shape, explode: state.explode, showVoiceDist: state.showVoiceDist, rotMode: state.rotMode,
-            introMode: state.introMode, activeBassIdx: state.activeBassIdx, lastBassLabel: state.lastBassLabel, lastRotDeg: state.lastRotDeg
-          }
-        };
-        demo = name;
-        setView('main');
-
-        if (name === 'shape') {
-          // 120° 대칭은 3엽 매듭을 정면에서 볼 때 드러난다.
-          state.shape = 'trefoil';
-          state.explode = 0.6;
-          frozen = true;
-          placeAngle(Q_FRONT);
-        } else if (name === 'voice') {
-          state.showVoiceDist = true;
-          state.introMode = false;
-          if (!state.isPlaying) togglePlay();
-        } else {
-          if (state.rotMode === 'off') state.rotMode = 'random';
-          state.manualPauseUntil = 0;
-          frozen = false;
-          let remaining = 8;
-          const ringNext = () => {
-            bassoBtns[(state.activeBassIdx + 1) % 8].click();
-            if (--remaining === 0) clearInterval(demoTimer);
-          };
-          demoTimer = setInterval(ringNext, 1200);
-          ringNext();
-        }
-
-        syncUI();
-      }
-      function stopDemo() {
-        if (!demo) return;
-        clearInterval(demoTimer);
-
-        if (state.isPlaying !== demoSaved.isPlaying) {
-          togglePlay();
-          state.beatTime = demoSaved.beatTime;
-          lastScheduledStep = -1;
-        }
-        Object.assign(state, demoSaved.settings);
-        frozen = demoSaved.frozen;
-        placeAngle(demoSaved.q);
-
-        demo = null;
-        demoButtons.forEach(button => { button.textContent = t(button.dataset.label); });
-        setView(demoSaved.view);
-      }
-      demoButtons.forEach(button => button.addEventListener('click', () => {
-        const wasShowing = demo === button.dataset.demo;
-        stopDemo();
-        if (wasShowing) return;
-
-        startDemo(button.dataset.demo);
-        button.textContent = t('돌아가기');
-        button.scrollIntoView({ block: 'nearest' });
-      }));
-
       window.addEventListener('keydown', event => {
         if (event.ctrlKey || event.altKey || event.metaKey) return;
         if (event.target.closest('input, select, textarea, [contenteditable]')) return;
@@ -3096,7 +3041,6 @@
       });
 
       get('home').textContent = CONFIG.brand;
-      get('tagline').textContent = CONFIG.description;
 
       // 처음 화면의 한국어 문구를 기억해 두고 언어를 바꿀 때 다시 쓴다.
       const staticTexts = [];
@@ -3121,12 +3065,6 @@
         for (const { node, korean } of staticTexts) node.nodeValue = korean.replace(korean.trim(), t(korean.trim()));
         for (const { element, name, korean } of staticAttributes) element.setAttribute(name, t(korean));
 
-        bassoBtns.forEach((button, index) => {
-          const { chord, note } = BASSO_LINE[index];
-          button.setAttribute('aria-label', lang === 'en'
-            ? `${chord} chord, ${note} bass, beat ${index + 1}`
-            : `${chord} 화음, ${note} 저음, ${index + 1}번째 박`);
-        });
         for (const canvas of get('lockups').children) {
           const size = Number(canvas.dataset.size);
           const label = size === 56 ? (lang === 'en' ? 'Header wordmark' : '헤더 워드마크') : (lang === 'en' ? `${size}px wordmark` : `${size}픽셀 워드마크`);
@@ -3134,11 +3072,12 @@
         }
         get('sound').textContent = t(state.audioOn ? '사운드 끄기' : '사운드 켜기');
         get('freeze').textContent = t(frozen ? '회전 다시 시작' : '현재 각도 고정');
-        for (const status of [get('local-status'), get('record-status')]) {
+        for (const status of [get('playback-status'), get('record-status')]) {
           const korean = Object.keys(EN).find(key => [key, EN[key]].includes(status.textContent));
           if (korean) status.textContent = t(korean);
         }
-        demoButtons.forEach(button => { button.textContent = t(button.dataset.label); });
+        localizeMidiGallery();
+        if (!midiPlayback) syncSourceLabel();
         syncUI();
       }
       bind('btnLang', () => {
@@ -3147,13 +3086,14 @@
         applyLanguage();
       });
 
-      els.html.dataset.theme = CONFIG.theme;
       if (['http:', 'https:'].includes(location.protocol)) get('embed-url').value = location.href;
       setFrozen(frozen);
       applyLanguage();
       get('site-icon').href = URL.createObjectURL(vectorBlob(svgRoot(64, 64, flatMark(64, '#7C879A', 4.8, 144))));
       syncUI();
-      reducedMotion.addEventListener('change', event => { if (event.matches) placeAngle(state.q); });
+      reducedMotion.addEventListener('change', event => {
+        if (event.matches) placeAngle(state.q);
+      });
       document.addEventListener('visibilitychange', updateVisibility);
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(([entry]) => {
@@ -3162,6 +3102,7 @@
         }).observe(document.body);
       }
       scheduleFrame();
+      loadDefaultMidi();
 
     })();
   </script>
