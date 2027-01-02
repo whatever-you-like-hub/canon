@@ -43,7 +43,7 @@ async function packedConsumer(t) {
 test('the tokens package ships only the public outputs even when stale build files exist', async (t) => {
   const temp = await tempDir(t, 'canon-pack-files-')
   const source = path.join(root, 'packages/tokens')
-  for (const entry of ['package.json', 'dist', 'tokens', 'scripts']) {
+  for (const entry of ['package.json', 'css.d.cts', 'dist', 'tokens', 'scripts']) {
     await cp(path.join(source, entry), path.join(temp, entry), { recursive: true })
   }
   await writeFile(path.join(temp, 'dist/index.js'), '// stale tsup output\n')
@@ -52,7 +52,7 @@ test('the tokens package ships only the public outputs even when stale build fil
   const packed = JSON.parse(run('npm', ['pack', '--dry-run', '--ignore-scripts', '--json', '--cache', path.join(temp, 'npm-cache')], temp))[0]
   const tokenFiles = (await readdir(path.join(source, 'tokens'))).map((file) => `tokens/${file}`)
   assert.deepEqual(packed.files.map((file) => file.path).sort(), [
-    'dist/css/variables.css', 'dist/index.cjs', 'dist/index.d.cts', 'dist/index.d.ts', 'dist/index.mjs',
+    'css.d.cts', 'dist/css/variables.css', 'dist/index.cjs', 'dist/index.d.cts', 'dist/index.d.ts', 'dist/index.mjs',
     'dist/tailwind/preset.js', 'package.json', 'scripts/build.js', ...tokenFiles,
   ].sort())
 })

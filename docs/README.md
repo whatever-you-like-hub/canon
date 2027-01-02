@@ -35,12 +35,6 @@ npm install ../packs/*.tgz
 `.npmrc`의 `legacy-peer-deps=true`는 npm의 peer 버전 검사를 끕니다.
 배포 전의 `@canon/react`는 아직 매기지 않은 `@canon/tokens` 3.0.0을 요구하므로 이 설정이 없으면 설치가 멈춥니다.
 
-`src/canon.d.ts`를 만듭니다. 이 선언이 없으면 `npm run build`의 타입 검사가 토큰 CSS import에서 실패합니다.
-
-```ts
-declare module '@canon/tokens/css'
-```
-
 `src/main.tsx`를 다음으로 바꿉니다.
 
 ```tsx

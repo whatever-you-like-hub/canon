@@ -5,7 +5,10 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    "./css": "./dist/css/variables.css",
+    "./css": {
+      "types": "./css.d.cts",
+      "default": "./dist/css/variables.css"
+    },
     "./tailwind": "./dist/tailwind/preset.js",
     ".": {
       "import": {
@@ -21,6 +24,7 @@
     "./build": "./scripts/build.js"
   },
   "files": [
+    "css.d.cts",
     "dist/css",
     "dist/tailwind",
     "dist/index.mjs",
