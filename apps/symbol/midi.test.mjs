@@ -5,10 +5,10 @@ import vm from 'node:vm'
 
 const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8')
 const script = page.slice(page.indexOf('      function readMidi('), page.indexOf('      async function renderMidi('))
-const geometry = page.slice(page.indexOf('      const MIDI_CURVES'), page.indexOf('      function computeStaticVertices('))
-const { readMidi, midiCurvePoint, midiContourPoint, MIDI_CURVES, MIDI_CYCLE_SECONDS } = vm.runInNewContext(`
+const geometry = page.slice(page.indexOf('      const PRESSURE_MULT'), page.indexOf('      function computeStaticVertices('))
+const seam = page.slice(page.indexOf('      function openRibbonSeam('), page.indexOf('      function ribbonEdges('))
+const { readMidi, midiCurvePoint, midiContourPoint, computeMidiVertices, openRibbonSeam, MIDI_CURVES, MIDI_CYCLE_SECONDS } = vm.runInNewContext(`
   const TWO_PI = 2 * Math.PI
-  const VOICE_DELAY_SECONDS = 1.45
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
   const smoothstep = (low, high, x) => {
     const t = clamp((x - low) / (high - low), 0, 1)
@@ -16,8 +16,9 @@ const { readMidi, midiCurvePoint, midiContourPoint, MIDI_CURVES, MIDI_CYCLE_SECO
   }
   const lerp = (a, b, t) => a + (b - a) * t
   ${geometry}
+  ${seam}
   ${script}
-  ;({ readMidi, midiCurvePoint, midiContourPoint, MIDI_CURVES, MIDI_CYCLE_SECONDS })
+  ;({ readMidi, midiCurvePoint, midiContourPoint, computeMidiVertices, openRibbonSeam, MIDI_CURVES, MIDI_CYCLE_SECONDS })
 `)
 
 function chunk(name, bytes) {
@@ -99,4 +100,20 @@ test('all voices use the same spatial path at one third of a lap apart', () => {
       assert.ok(distance(point, MIDI_CURVES[shape](-i * 2 * Math.PI / 3)) < 1e-9)
     }
   }
+})
+
+test('the outer opening trims only the ends and keeps pressure-off width constant', () => {
+  const midiScene = { time: 13, stages: [{ shape: 0, start: 0 }, { shape: 1, start: 12 }] }
+  const baseWidth = 5
+  const vertices = computeMidiVertices(900, { midiScene, baseWidth, pressureMode: 'off' })
+  for (const scale of [.7, 1]) {
+    const projected = vertices.map(p => ({ ...p, x: p.x * 180, y: p.y * 180, w: p.w * scale }))
+    const open = openRibbonSeam(projected)
+    assert.ok(open.every(point => point.w === baseWidth * scale))
+    assert.ok(open.slice(1, -1).every(point => projected.includes(point)))
+    const separation = Math.hypot(open[0].x - open.at(-1).x, open[0].y - open.at(-1).y)
+    assert.ok(separation - baseWidth * scale > 1)
+  }
+  const pressure = computeMidiVertices(900, { midiScene, baseWidth, pressureMode: 'clear' })
+  assert.ok(pressure.some(point => point.w < baseWidth) && pressure.some(point => point.w > baseWidth))
 })

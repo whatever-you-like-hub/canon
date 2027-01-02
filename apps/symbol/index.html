@@ -829,6 +829,7 @@
     .multi-view, .gallery-view { position: fixed; inset: var(--spacing-800) 0 calc(var(--spacing-1200) + var(--spacing-300)) 0; padding: var(--spacing-100) var(--spacing-300); display: flex; align-items: center; z-index: 2; }
     .multi-view { justify-content: center; }
     .gallery-view { flex-direction: column; justify-content: safe center; gap: var(--spacing-150); overflow-y: auto; }
+    body:has(#studio[open]) .gallery-view { visibility: hidden; }
     .multi-grid { width: 100%; max-width: 1080px; height: 100%; max-height: 600px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--spacing-150); }
     .gallery-grid { width: 100%; max-width: 720px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-150); }
     .gallery-view h2 { font: var(--typography-body-14-semibold-font-weight) var(--typography-body-14-semibold-font-size) / var(--typography-body-14-semibold-line-height) var(--typography-body-14-semibold-font-family); }
@@ -926,7 +927,7 @@
       .studio-top { position: sticky; top: 0; z-index: 1; padding-top: var(--spacing-200); background: var(--semantic-surface-raised); }
       body:has(#studio[open]) .site-actions { visibility: hidden; } /* 모달 뒤라 누를 수 없고 매듭 자리를 가린다. */
       body:has(#studio[open]) #heroCanvas { top: var(--spacing-800); height: calc(50dvh - var(--spacing-800) - var(--spacing-800)); }
-      body:has(#studio[open]) :is(.multi-view, .gallery-view) { top: var(--spacing-800); bottom: calc(50dvh + var(--spacing-800)); }
+      body:has(#studio[open]) .multi-view { top: var(--spacing-800); bottom: calc(50dvh + var(--spacing-800)); }
     }
     /* 낮은 가로 화면에서는 제목 영역을 고정하면 시트 본문이 거의 남지 않는다. */
     @media (max-width: 819px) and (max-height: 499px) {
@@ -973,7 +974,7 @@
     @media (min-width: 820px) {
       #studio::backdrop { background: transparent; } /* 넓은 화면은 매듭을 보면서 조정하므로 가리지 않는다. */
       body:has(#studio[open]) #heroCanvas { width: calc(100% - 448px); }
-      body:has(#studio[open]) :is(.multi-view, .gallery-view) { right: 448px; }
+      body:has(#studio[open]) .multi-view { right: 448px; }
     }
     @media (max-width: 1020px) {
       .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1012,7 +1013,7 @@
     <div id="multiGrid" class="multi-grid"></div>
   </section>
 
-  <!-- VIEW 3: 내장 곡의 구간 이동 -->
+  <!-- VIEW 3: 구간 이동 -->
   <section id="galleryView" class="gallery-view hidden" aria-labelledby="gallery-title">
     <h2 id="gallery-title">캐논 구간 이동</h2>
     <div id="galleryGrid" class="gallery-grid"></div>
@@ -1649,31 +1650,60 @@
       const PRESSURE_MULT = { off: 0, soft: .45, clear: .85, bold: 1.32 };
       const VOICE_DELAY_SECONDS = 1.45;
 
-      // 첫 세 경로는 세 잎, 세로 교차선, 안쪽 고리의 실루엣을 따른다.
       const MIDI_CURVES = [
-        t => [(Math.sin(t) + 2 * Math.sin(2 * t)) / 3, (Math.cos(t) - 2 * Math.cos(2 * t)) / 3 + .12, -.39 * Math.sin(3 * t) + .38 * Math.cos(t - .25)],
-        t => [.79 * Math.sin(2 * t), .86 * Math.cos(3 * t) + .085 * Math.sin(t + .36), .54 * Math.cos(2 * t - .10) + .21 * Math.sin(t + .24)],
+        // 세 잎 사이로 비껴 지나는 열린 중심, 세로 겹침, 안으로 말린 고리.
+        t => [.29 * Math.sin(t) + .71 * Math.sin(2 * t), .29 * Math.cos(t) - .64 * Math.cos(2 * t) + .11, -.43 * Math.sin(3 * t) + .34 * Math.cos(t - .25)],
+        t => [.59 * Math.sin(2 * t) + .14 * Math.cos(t), .91 * Math.cos(3 * t) + .10 * Math.sin(t + .36), .55 * Math.cos(2 * t - .10) + .23 * Math.sin(t + .24)],
         t => {
-          const r = .82 + 1.44 * Math.cos(t);
-          return [.66 * r * Math.sin(t), .56 * (r * Math.cos(t) - .83 * Math.sin(t) ** 2) - .37, .44 * Math.sin(t - .3) + .24 * Math.sin(2 * t + .8)];
+          const r = .62 + 1.46 * Math.cos(t);
+          return [.67 * r * Math.sin(t) + .14 * Math.cos(t), .59 * (r * Math.cos(t) - .74 * Math.sin(t) ** 2) - .34, .48 * Math.sin(t - .3) + .27 * Math.sin(2 * t + .8)];
         },
-        t => [.98 * Math.sin(t), .51 * Math.sin(2 * t), .47 * Math.cos(t) + .16 * Math.sin(3 * t + .3)],
+        // 넓게 벌어지는 교차와 그 아래를 가로지르는 고리.
+        stageLoop([[-.94, .41, .14], [-.65, .68, .34], [-.14, .29, .64], [.46, -.07, .40],
+          [.94, .44, .07], [.80, .67, -.21], [.29, .31, -.49], [-.16, -.68, -.40],
+          [-.49, -.65, -.07], [.36, -.21, .17], [.72, -.45, -.13], [.40, -.72, -.43], [-.52, -.56, -.31]]),
+        // 좌우에 작은 고리가 둘씩 달린 비대칭 직조.
+        stageLoop([[-.93, -.16, .10], [-.74, .20, -.19], [-.29, .54, -.54], [-.50, .76, -.32],
+          [-.79, .52, .08], [-.53, .21, .44], [.18, -.03, .54], [.76, -.40, .19],
+          [.59, -.70, -.22], [.28, -.58, -.45], [.47, -.24, -.26], [.95, .16, .09],
+          [.74, .51, .41], [.43, .35, .55], [.66, .14, .22], [.37, -.07, -.07],
+          [-.32, -.34, -.48], [-.52, -.69, -.34], [-.75, -.51, .08], [-.47, -.34, .37]]),
+        // 양쪽 바깥 고리의 안으로 각각 한 번 더 감긴다.
+        stageLoop([[-.94, .16, .15], [-.78, .54, .44], [-.36, .68, .38], [.23, .40, .11],
+          [.57, -.17, -.43], [.38, -.38, -.57], [.14, -.15, -.20], [.26, .42, .26],
+          [.67, .69, .55], [.92, .30, .48], [.79, -.34, .15], [.45, -.59, -.29],
+          [-.08, -.49, -.49], [-.50, -.13, -.33], [-.57, .28, .07], [-.32, .26, .56],
+          [-.29, -.19, .45], [-.61, -.53, -.01], [-.92, -.36, -.29]]),
+        // 작은 윗고리와 넓은 아랫고리가 비스듬히 맞물린다.
+        stageLoop([[-.80, -.34, .18], [-.33, .20, .49], [.13, .65, .35], [-.02, .87, .06],
+          [-.39, .63, -.22], [-.41, .08, -.44], [.05, -.48, -.51], [.62, -.69, -.18],
+          [.86, -.35, .12], [.64, .18, .44], [.27, .10, .63], [.34, -.29, .37],
+          [.69, -.49, -.06], [.22, -.78, -.33], [-.53, -.70, -.13]]),
         t => {
-          const r = .88 * Math.cos(2 * t);
-          return [r * Math.cos(t), r * Math.sin(t), .51 * Math.cos(t - .92) + .15 * Math.sin(2 * t - .96)];
+          const lobe = .76 + .20 * Math.sin(t + .35);
+          return [lobe * Math.cos(3 * t) + .19 * Math.sin(t), .77 * Math.sin(2 * t) + .14 * Math.cos(3 * t), .46 * Math.cos(t + .45) + .34 * Math.sin(3 * t - .6)];
         },
-        t => {
-          const r = .72 + .23 * Math.cos(3 * t);
-          return [r * Math.cos(2 * t), .86 * r * Math.sin(2 * t), .48 * Math.sin(3 * t) + .34 * Math.sin(t + .4)];
-        },
-        t => {
-          const ratio = 1 + .35 * Math.sin(t);
-          return [.83 * Math.sin(t) * ratio - .19, .58 * Math.sin(2 * t) * ratio, .43 * Math.cos(t + .4) + .23 * Math.sin(2 * t + .8)];
-        },
-        t => [.74 * Math.tanh(1.55 * Math.sin(2 * t)) / Math.tanh(1.55), .79 * Math.sin(t + .25), .48 * Math.cos(t + .22) + .16 * Math.sin(2 * t - .45)],
-        t => [.73 * Math.sin(t) + .28 * Math.sin(4 * t), .67 * Math.cos(t) - .28 * Math.cos(4 * t), .44 * Math.sin(2 * t + .32) + .27 * Math.sin(t - .4)],
-        t => [.87 * Math.cos(t) + .10 * Math.sin(2 * t), .68 * Math.sin(t) - .12 * Math.cos(2 * t), .44 * Math.sin(2 * t + .15) + .22 * Math.cos(t + .55) + .10 * Math.sin(3 * t - .2)]
+        t => [.63 * Math.sin(2 * t) + (.28 + .11 * Math.cos(t)) * Math.sin(5 * t + .48),
+          .52 * Math.cos(2 * t) - .35 * Math.cos(5 * t + .48) + .16 * Math.sin(t), .43 * Math.sin(3 * t + .12) + .28 * Math.cos(t - .4)],
+        // 마지막은 바깥으로 넓게 편 두 획 사이를 사선으로 한 번 지난다.
+        stageLoop([[-.96, -.11, .16], [-.65, .30, .43], [.10, .61, .54], [.72, .56, .19],
+          [.89, .20, -.33], [.55, -.28, -.51], [-.08, -.57, -.22], [-.57, -.45, .34],
+          [-.45, -.16, .56], [.10, .19, .05], [.66, .12, -.28], [.87, -.24, -.45],
+          [.52, -.56, -.10], [-.23, -.61, .15], [-.72, -.45, .27]])
       ];
+
+      function stageLoop(points) {
+        const count = points.length;
+        const at = index => points[(index + count) % count];
+        return phase => {
+          const position = ((phase % TWO_PI + TWO_PI) % TWO_PI) / TWO_PI * count;
+          const index = Math.floor(position);
+          const u = position - index;
+          const a = at(index - 1), b = at(index), c = at(index + 1), d = at(index + 2);
+          return b.map((value, i) => value + .5 * u * (c[i] - a[i] + u *
+            (2 * a[i] - 5 * value + 4 * c[i] - d[i] + u * (3 * value - a[i] - 3 * c[i] + d[i]))));
+        };
+      }
       // 1.45초 늦게 같은 경로를 읽으면 한 바퀴에서 정확히 120°가 뒤따른다.
       const MIDI_CYCLE_SECONDS = 3 * VOICE_DELAY_SECONDS;
       const MIDI_TRAIL_SECONDS = VOICE_DELAY_SECONDS * 2 / 3;
@@ -1759,10 +1789,33 @@
         });
       }
 
-      function ribbonEdges(points) {
-        const count = points.length;
+      function openRibbonSeam(points) {
+        // 투영된 호 길이로 둥근 두 끝과 끝 사이의 여백을 확보한다.
+        const first = points[0];
+        const trimDistance = first.w * .5 + Math.max(.9, first.w * .13);
+        const trim = path => {
+          let remaining = trimDistance;
+          for (let i = 1; i < path.length - 1; i++) {
+            const a = path[i - 1], b = path[i];
+            const length = Math.hypot(b.x - a.x, b.y - a.y);
+            if (length > remaining) {
+              const fraction = remaining / length;
+              const end = { ...b };
+              for (const key of ['x', 'y', 'z', 'w', 'glow']) end[key] = lerp(a[key], b[key], fraction);
+              return [end, ...path.slice(i)];
+            }
+            remaining -= length;
+          }
+          return path;
+        };
+        return trim(trim([...points, first]).reverse()).reverse();
+      }
+
+      function ribbonEdges(points, open) {
+        const last = points.length - 1;
         return points.map((p, i) => {
-          const a = points[(i + count - 1) % count], b = points[(i + 1) % count];
+          const a = points[i - 1] ?? (open ? p : points[last]);
+          const b = points[i + 1] ?? (open ? p : points[0]);
           const dx = b.x - a.x, dy = b.y - a.y;
           const factor = p.w * .5 / (Math.hypot(dx, dy) || 1);
           return { lx: p.x - dy * factor, ly: p.y + dx * factor, rx: p.x + dy * factor, ry: p.y - dx * factor };
@@ -1808,23 +1861,36 @@
           ctx.restore();
         }
 
-        const points = verts.map(vertex => {
+        const projected = verts.map(vertex => {
           const p = rotateVecByQ(vertex, q);
           return { ...vertex, x: cx + p.x * scale, y: centerY - p.y * scale,
             z: p.z, w: Math.max(.75, vertex.w) * strokeWidthScale };
         });
-        const low = Math.min(...points.map(p => p.z));
-        const span = Math.max(.25, Math.max(...points.map(p => p.z)) - low);
+        const open = Boolean(midiScene);
+        const points = open ? openRibbonSeam(projected) : projected;
+        const low = Math.min(...projected.map(p => p.z));
+        const span = Math.max(.25, Math.max(...projected.map(p => p.z)) - low);
         const colors = points.map(point => `rgb(${ribbonRgb(theme, (point.z - low) / span, point, showVoiceDist, midiScene?.amount).join(',')})`);
-        const edges = ribbonEdges(points);
-        const segments = points.map((point, i) => {
-          const j = (i + 1) % N;
+        const edges = ribbonEdges(points, open);
+        const segments = (open ? points.slice(0, -1) : points).map((point, i) => {
+          const j = (i + 1) % points.length;
           return { i, j, depth: (point.z + points[j].z) / 2 };
-        }).sort((a, b) => a.depth - b.depth);
+        });
+        if (open) {
+          for (const i of [0, points.length - 1]) segments.push({ i, j: i, depth: points[i].z });
+        }
+        segments.sort((a, b) => a.depth - b.depth);
 
         // Y면에서 같은 꼭짓점을 쓰고 깊이 순으로 채워 선 끝 캡과 교차점의 중복 강조를 없앤다.
         for (const { i, j } of segments) {
           const a = points[i], b = points[j];
+          if (i === j) {
+            ctx.fillStyle = colors[i];
+            ctx.beginPath();
+            ctx.arc(a.x, a.y, a.w * .5, 0, TWO_PI);
+            ctx.fill();
+            continue;
+          }
           const dx = b.x - a.x, dy = b.y - a.y;
           const length = Math.hypot(dx, dy);
           if (length < .02) continue;
@@ -2016,7 +2082,10 @@
       /* =====================================================================
        * 11. 이벤트 바인딩 & 내보내기
        * ===================================================================== */
-      els.viewBtns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+      els.viewBtns.forEach((button) => button.addEventListener('click', () => {
+        setView(button.dataset.view);
+        if (button.dataset.view === 'gallery') els.studio.close('gallery');
+      }));
       els.btnTheme.addEventListener('click', () => {
         state.theme = state.theme === 'dark' ? 'light' : 'dark';
         applyTheme(state.theme);
@@ -2235,20 +2304,29 @@
       function vectorGeometry(size, options, minWidth = 0, count = 360, sizeScale = 1) {
         const { midiScene } = options;
         const verts = midiScene ? computeMidiVertices(count, options) : computeStaticVertices(count, options);
-        const points = verts.map(vertex => {
+        const projected = verts.map(vertex => {
           const p = rotateVecByQ(vertex, options.q);
           return { ...vertex, x: size * (.5 + p.x * .3), y: size * (.5 - p.y * .3),
             z: p.z, w: Math.max(minWidth, vertex.w * sizeScale) * options.strokeWidthScale };
         });
+        const open = Boolean(midiScene);
+        const points = open ? openRibbonSeam(projected) : projected;
         const format = (x, y) => `${x.toFixed(2)},${y.toFixed(2)}`;
-        const edges = ribbonEdges(points);
-        const strips = edges.map((edge, i) => {
-          const j = (i + 1) % count;
+        const edges = ribbonEdges(points, open);
+        const strips = (open ? edges.slice(0, -1) : edges).map((edge, i) => {
+          const j = (i + 1) % points.length;
           const next = edges[j];
           const d = `M${format(edge.lx, edge.ly)}L${format(edge.rx, edge.ry)}L${format(next.rx, next.ry)}L${format(next.lx, next.ly)}Z`;
           return { d, z: (points[i].z + points[j].z) / 2, p: points[i] };
         });
-        return { points, strips, center: `M${points.map(p => format(p.x, p.y)).join('L')}Z` };
+        if (open) {
+          for (const p of [points[0], points.at(-1)]) {
+            const r = p.w * .5;
+            const from = format(p.x - r, p.y), to = format(p.x + r, p.y);
+            strips.push({ d: `M${from}A${r},${r} 0 0 1 ${to}A${r},${r} 0 0 1 ${from}Z`, z: p.z, p });
+          }
+        }
+        return { points, strips, center: `M${points.map(p => format(p.x, p.y)).join('L')}${open ? '' : 'Z'}` };
       }
       function svgRoot(width, height, body) {
         return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${body}</svg>`;
@@ -2919,13 +2997,16 @@
       });
 
       bind('btnOpenExport', () => {
+        els.studio.returnValue = '';
         els.studio.showModal();
         els.btnOpenExport.setAttribute('aria-expanded', 'true');
       });
       bind('btnCloseExport', () => els.studio.close());
       els.studio.addEventListener('close', () => {
         els.btnOpenExport.setAttribute('aria-expanded', 'false');
-        els.btnOpenExport.focus();
+        const currentCard = els.studio.returnValue === 'gallery' && state.view === 'gallery'
+          && els.galleryView.querySelector('[aria-current="true"]');
+        (currentCard || els.btnOpenExport).focus();
       });
       const tabs = Array.from(document.querySelectorAll('[data-panel]'));
       function selectTab(selected) {
